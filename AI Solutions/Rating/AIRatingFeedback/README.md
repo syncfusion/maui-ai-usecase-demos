@@ -1,7 +1,5 @@
 # AI Feedback Rating with .NET MAUI Rating
 
-## Demo GIF
-
 ![AI feedback rating in Syncfusion Rating](AIRatingFeedback.gif)
 
 ## Overview

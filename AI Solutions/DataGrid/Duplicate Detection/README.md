@@ -1,7 +1,5 @@
 # AI-Assisted Duplicate Review with .NET MAUI DataGrid
 
-## Demo GIF
-
 ![Duplicate review in Syncfusion DataGrid](duplicate-detection-datagrid.gif)
 
 ## Overview

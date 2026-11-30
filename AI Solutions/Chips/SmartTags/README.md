@@ -1,7 +1,5 @@
 # AI Tag Generator with .NET MAUI Chips
 
-## Demo GIF
-
 ![AI tag generator with Syncfusion Chips](SmartAITag.gif)
 
 ## Overview

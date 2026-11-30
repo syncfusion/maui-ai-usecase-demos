@@ -1,7 +1,5 @@
 # AI-Assisted Education Forms with .NET MAUI DataForm
 
-## Demo GIF
-
 ![Education forms in Syncfusion DataForm](DataForm_Windows.gif)
 
 ## Overview

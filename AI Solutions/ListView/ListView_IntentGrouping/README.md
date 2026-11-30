@@ -1,7 +1,5 @@
 # AI-Assisted Feedback Analysis with .NET MAUI ListView
 
-## Demo GIF
-
 ![Feedback grouping in Syncfusion ListView](ListView_Windows.gif)
 
 ## Overview

@@ -1,7 +1,5 @@
 # AI Project Timeline with .NET MAUI Scheduler
 
-## Demo GIF
-
 ![AI project timeline in Syncfusion Scheduler](AI-Powered-Smart-Project-Planning-Scheduler.gif)
 
 ## Overview

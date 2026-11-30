@@ -1,7 +1,5 @@
 # AI Form Generation from Text with .NET MAUI DataForm
 
-## Demo GIF
-
 ![AI form generation in Syncfusion DataForm](AI-Powered-Smart-Form-Generation-DataForm.gif)
 
 ## Overview

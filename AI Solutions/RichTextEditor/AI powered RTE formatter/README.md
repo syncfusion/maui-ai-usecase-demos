@@ -1,7 +1,5 @@
 # AI Content Formatting with .NET MAUI Rich Text Editor
 
-## Demo GIF
-
 ![AI formatting in Syncfusion Rich Text Editor](AI-Powered-RTE-formatter.gif)
 
 ## Overview

@@ -1,7 +1,5 @@
 # AI-Powered Food Search with .NET MAUI AutoComplete
 
-## Demo GIF
-
 ![AI-powered food search in AutoComplete](ai_smart_filter_autocomplete.gif)
 
 ## Overview

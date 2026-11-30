@@ -1,7 +1,5 @@
 # AI Fruit Selection with .NET MAUI ComboBox
 
-## Demo GIF
-
 ![AI fruit selection in the Syncfusion ComboBox](smartcombobox_fruits.gif)
 
 ## Overview

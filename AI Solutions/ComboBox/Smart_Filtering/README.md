@@ -1,7 +1,5 @@
 # AI-Powered Food Filtering with .NET MAUI ComboBox
 
-## Demo GIF
-
 ![AI-powered food filtering in ComboBox](ai_smart_filter.gif)
 
 ## Overview

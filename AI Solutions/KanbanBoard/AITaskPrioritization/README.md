@@ -1,7 +1,5 @@
 # AI Task Prioritization with .NET MAUI Kanban
 
-## Demo GIF
-
 ![AI task prioritization in Syncfusion Kanban](Kanban%20Board.gif)
 
 ## Overview

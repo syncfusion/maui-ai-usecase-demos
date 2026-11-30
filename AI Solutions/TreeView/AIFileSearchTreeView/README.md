@@ -1,7 +1,5 @@
 # AI File Search with .NET MAUI TreeView
 
-## Demo GIF
-
 ![AI file search in Syncfusion TreeView](ai-file-search-treeview.gif)
 
 ## Overview

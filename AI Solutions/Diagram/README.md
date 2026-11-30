@@ -1,8 +1,6 @@
 # AI-Powered Process Diagram Drafting with .NET MAUI Diagram
 
-## Demo GIF
-
-A demo GIF is not currently included in this sample folder. Add a recording of the generate, review, and discard flow here when one is available.
+![Diagram Drafting Demo](DiagramDraftingDemo.gif)
 
 ## Overview
 
