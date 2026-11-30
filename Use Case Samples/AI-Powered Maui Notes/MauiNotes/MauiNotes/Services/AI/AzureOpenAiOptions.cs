@@ -2,9 +2,9 @@ namespace MauiNotes.Services.AI;
 
 public sealed class AzureOpenAiOptions
 {
-    private const string DefaultEndpoint = "https://ai284466.openai.azure.com/";
-    private const string DefaultDeploymentName = "gpt-5.1";
-    private const string DefaultAPIKey = "6lKtUfLBBF9uYBfudVmHEcAD8VS9jh96J43cZbj6ki2F1ox2cSILJQQJ99CJACYeBjFXJ3w3AAABACOGeWPi";
+    private const string DefaultEndpoint = "";
+    private const string DefaultDeploymentName = "";
+    private const string DefaultAPIKey = "";
 
     private string EndpointAddress { get; }
     public string DeploymentName { get; }

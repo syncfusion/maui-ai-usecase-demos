@@ -43,8 +43,23 @@ public partial class NoteEditorDesktopUI : ContentView
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(NotesViewModel.SelectedNote))
+        if (e.PropertyName == nameof(NotesViewModel.SelectedNote) && IsPopupHostReady)
             DismissTransientPopups();
+    }
+
+    private bool IsPopupHostReady
+    {
+        get
+        {
+            if (!IsLoaded || Window is null || Handler is null)
+                return false;
+
+#if WINDOWS
+            return Handler.PlatformView is Microsoft.UI.Xaml.FrameworkElement { XamlRoot: not null };
+#else
+            return true;
+#endif
+        }
     }
 
     private void DismissTransientPopups()
@@ -101,7 +116,7 @@ public partial class NoteEditorDesktopUI : ContentView
 
     private void RepositionOpenPopups()
     {
-        if (EditorToolbar.IsVisible)
+        if (IsPopupHostReady && EditorToolbar.IsVisible)
         {
             FormatPopup.Reposition(EditorToolbar.FormatButton);
             AiEditingPopup.Reposition();

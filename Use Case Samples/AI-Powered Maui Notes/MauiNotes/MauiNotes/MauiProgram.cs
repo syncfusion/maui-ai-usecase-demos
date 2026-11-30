@@ -62,6 +62,7 @@ namespace MauiNotes
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("MauiMaterialAssets.ttf", "MauiMaterialAssets");
+                    fonts.AddFont("materialicon-regular.ttf", "MaterialIconRegular");
                 });
 
 #if MAUI_DEVFLOW
