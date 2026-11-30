@@ -2,184 +2,147 @@
 
 ![AI-Powered Writing Assistant demo](AIPoweredWritingAssistant.gif)
 
-A .NET MAUI rich-text writing sample that combines Syncfusion `RichTextEditor` and `AIAssistView` with Azure OpenAI.
-
 ## Overview
 
-The app provides paraphrasing, grammar checking, elaboration, and shortening actions for rich-text editor content. On Android and iOS it opens the assistant on a dedicated page; Windows and Mac Catalyst use an inline assistant surface.
+AI-Powered Writing Assistant is a .NET MAUI rich-text editor with Azure OpenAI writing actions. It helps users rephrase, correct, elaborate, or shorten a draft, then apply the result to editable content.
+
+Windows and Mac Catalyst show an assistant panel beside the editor. Android and iOS open the assistant on a dedicated page. Syncfusion controls provide the rich-text and chat interfaces.
 
 ## AI Capabilities
 
-### Paraphraser with Four Tones
-- Choosing **Paraphraser** does not call the AI at once. The assistant first replies "Do you want to improve the text?" and shows four suggestions: **Humanize**, **Professional**, **Simple**, and **Academic**.
-- Tapping a tone sends the editor text with the prompt "Please rephrase while preserving meaning". The prompt lists the four tones and asks for the tone named in the user command.
-- The prompt asks the model to keep the length close to the original and to return only the changed text, with no comments.
-- This lets the user restyle a draft for a different reader without retyping it.
+### Paraphraser and Tone Selection
 
-### Grammar Checker
-- The **Grammar Checker** prompt tells the model to act as a strict grammar and copy editor.
-- It allows fixes only for grammar, spelling, subject–verb agreement, punctuation, pronouns, capitalization, and spacing. It does not allow rewording, tone changes, or changes to sentence order.
-- The prompt asks the model to keep line breaks and paragraph breaks.
-- If the text is already correct, the model must return it unchanged. A single misspelled word is corrected, and a correct single word is returned as it is.
-- The model must return only the corrected text, with no notes.
+Paraphraser first offers Humanize, Professional, Simple, and Academic tones. The selected tone is sent with the editor text. The prompt asks the model to preserve meaning, keep length close to the original, and return only revised text.
 
-### Elaborate
-- The **Elaborate** prompt asks the model to expand the ideas and add clarifying detail while keeping the meaning, intent, and facts.
-- It also corrects grammar and punctuation in the source.
-- The prompt does not allow new facts, examples, opinions, or entities. It limits the growth to about 30% and asks the model to keep the tone and paragraph breaks.
+### Grammar, Elaborate, and Shorten
 
-### Shorten
-- The **Shorten** prompt asks the model to remove repeated words and tighten the wording while keeping the meaning, intent, and facts.
-- It aims for a length about 20% to 40% shorter, keeps the tone and paragraph breaks, and corrects grammar in the result.
-- The prompt does not allow the model to drop essential details or add information.
+Grammar Checker limits changes to spelling, grammar, agreement, punctuation, pronouns, capitalization, and spacing. It preserves paragraph breaks and returns already-correct text unchanged. Elaborate requests up to about 30 percent more detail without new facts, examples, opinions, or entities. Shorten targets text about 20–40 percent shorter while preserving essential meaning, tone, and paragraph breaks.
 
-### How Requests Are Built and Handled
-- Every request uses the full editor content. The app removes the HTML tags and sends the plain text with the action name.
-- Each request is sent as a single prompt without earlier messages. The assistant has no conversation memory, and Retry sends a new request with the editor's current content.
-- The reply is shown as text in the assistant, and line breaks become `<br>` tags.
-- **Copy** removes HTML tags and `&nbsp;` and puts the plain text on the clipboard. **Retry** repeats the request. **Apply** sets the editor content to the reply, wrapped in a paragraph if it is plain text.
-- Requests go through `IChatClient`, which is created from `AzureOpenAIClient` with the endpoint, key, and deployment name in `AzureBaseService`.
-- If a request fails, or the credentials have not been validated, the service returns an empty string. The app shows no error message for this case.
+### Request and Response Handling
+
+The app strips HTML and sends the full editor text with one action prompt; earlier chat turns are not sent. Retry sends the editor's current content. Copy removes HTML tags and `&nbsp;`. Apply wraps plain text in paragraph HTML and replaces the editor content.
+
+Credentials are checked with a startup test request. Failed or unvalidated requests return empty text, and provider errors are not shown in the chat.
 
 ## Key Features
 
-### Rich Text Editor
-- The main page is an `SfRichTextEditor` with its toolbar turned on, for formatting text before or after it goes to the AI.
-- The editor content is bound two-way to the view model as HTML. The AI reads from it, and **Apply** writes back to it.
+### Rich-Text Editor
 
-### AI Assistant Panel
-- An AI button opens the assistant. It sits at the top right on Windows and Mac Catalyst. On Android and iOS it sits at the bottom right.
-- On Windows and Mac Catalyst, the assistant opens as a side panel next to the editor. The editor uses about 70% of the width and the panel about 30%. The panel has a title, a close button, and the chat area.
-- On Android and iOS, the button opens `AssistViewPage` as a full page. The page uses the same view model, so the chat history is kept.
-- The close button hides the panel and clears the chat.
-- The chat uses `SfAIAssistView` with a "How can I help you?" header.
+`SfRichTextEditor` lets users format text before and after AI processing. Its HTML content is bound to the view model.
 
-### Choosing an Action
-- Four suggestion chips are shown in the chat: **Paraphraser**, **Grammar Checker**, **Elaborate**, and **Shorten**.
-- An `SfComboBox` in the panel title bar (and in the page title bar on Android and iOS) lists the same four actions. It shows only a dropdown icon.
-- Choosing an action from the combo box adds it to the chat as a request, then adds the response.
+### Assistant Experience
 
-### Response Actions
-- Each response has three buttons: copy, retry, and **Apply**. The buttons use a custom response template that is set on `ResponseActionsView`.
-- **Apply** puts the new text into the editor in one step, so the user can see the result in place and keep editing.
+`SfAIAssistView` displays four writing actions as suggestions. An `SfComboBox` in the assistant header selects the same actions. Windows and Mac Catalyst use an inline side panel; Android and iOS use a full-page assistant with the same view model and chat history.
 
-### Startup Check
-- The first time the AI service is created, it sends a short test request to check the credentials. Until a check succeeds, AI requests return no text.
+### Response Actions and Layout
 
-## Application Workflow
-
-1. The user enters text in `SfRichTextEditor`.
-2. The user opens the assistant and selects a feature or tone.
-3. `AssistViewViewModel` strips HTML and creates an action-specific prompt.
-4. `AzureBaseService` sends the prompt through `IChatClient`.
-5. The response is displayed in `AIAssistView`.
-6. The user can copy or retry the response, or apply it; applied text is converted to HTML and set on the editor.
+Each response offers Copy, Retry, and Apply. Closing the assistant clears its chat. The assistant button is positioned at the top right on desktop and bottom right on mobile.
 
 ## AI Workflow
 
 ```text
-RichTextEditor Content
-    ↓
-AssistViewViewModel
-    ↓
-Action-Specific Prompt
-    ↓
-Azure OpenAI IChatClient
-    ↓
-AIAssistView
-    ↓
-RichTextEditor
+Rich-Text Editor Content
+             ↓
+    AssistViewViewModel
+             ↓
+ Strip HTML and Build Prompt
+             ↓
+ Azure OpenAI through IChatClient
+             ↓
+  Display, Copy, Retry, or Apply
 ```
 
-## AI Architecture
+1. The user enters text and chooses an action or tone.
+2. The view model extracts plain text and builds a prompt.
+3. `AzureBaseService` sends it through `IChatClient`.
+4. The response is shown in the assistant.
+5. The user copies, retries, or applies it to the editor.
 
-- **Views:** `MainPage` and `AssistViewPage`.
-- **ViewModels:** `AssistViewViewModel` and `ComboBoxViewModel`.
-- **Services:** `IAzureAIService` and `AzureBaseService`.
-- **Helper:** `ServiceHelper` resolves the registered AI service for XAML-created pages.
+## AI Models and Services
+
+### Provider and Services
+
+The implementation uses Azure OpenAI through `AzureOpenAIClient` and `IChatClient`. `AzureBaseService` creates the client from an endpoint, key, and deployment. `AssistViewViewModel` builds action-specific prompts and handles response actions.
+
+The project declares text and image deployment constants, but writing actions use only the text deployment. It does not read credentials from environment variables or secure storage.
+
+### Application Architecture
+
+| Component | Purpose |
+| --- | --- |
+| `Views/MainPage` | Rich-text editor and desktop assistant panel. |
+| `Views/AssistViewPage` | Mobile assistant page. |
+| `ViewModel/AssistViewViewModel` | Prompt, response, and assistant state. |
+| `Services/AzureBaseService` | Azure client setup and credential check. |
+| `Services/IAzureAIService` | AI service contract. |
 
 ## Syncfusion Controls Used
 
-- `SfRichTextEditor`
-- `SfAIAssistView`
-- `SfComboBox` (from `Syncfusion.Maui.Inputs`)
-
-## Prerequisites
-
-- .NET 10 SDK.
-- .NET MAUI workloads for target platforms.
-- Syncfusion packages referenced by `AIPoweredWritingAssistant.csproj` (AIAssistView, Core, Inputs, RichTextEditor) and `Microsoft.Extensions.AI.OpenAI`.
-- Target frameworks: `net10.0-android`, `net10.0-ios`, `net10.0-maccatalyst`, plus `net10.0-windows10.0.19041.0` on Windows hosts.
-- Valid Azure OpenAI configuration.
-
-## Configuration
-
-### AI Configuration
-
-Live credentials are constants in `Services/AzureBaseService.cs`:
-
-```csharp
-private const string endpoint = "END_POINT";
-internal const string deploymentName = "DEPLOYMENT_NAME";
-internal const string imageDeploymentName = "IMAGE_MODEL_NAME";
-private const string key = "KEY";
-```
-
-Replace `endpoint`, `deploymentName`, and `key` with valid values before live use (`imageDeploymentName` is declared but not used by this sample's text features). Credentials are validated with a test request at startup; if the client cannot be created, an alert is shown. Failed AI requests return empty text rather than an error message. The sample does not read Azure credentials from environment variables or secure storage.
+- `SfRichTextEditor` — edits content and receives applied responses.
+- `SfAIAssistView` — actions, chat, and response controls.
+- `SfComboBox` — selects a writing action.
 
 ## Getting Started
 
-Run from `Use Case Samples/AI-Powered Writing Assistant/Sample/AIPoweredWritingAssistant`:
+### Prerequisites
 
-```sh
-dotnet restore AIPoweredWritingAssistant.csproj
+- .NET 10 SDK and MAUI workload for the target platform.
+- Syncfusion AIAssistView, Core, Inputs, and RichTextEditor packages.
+- Azure OpenAI endpoint, key, and text deployment.
 
-dotnet build AIPoweredWritingAssistant.csproj -t:Run -f net10.0-android
-dotnet build AIPoweredWritingAssistant.csproj -t:Run -f net10.0-ios
-dotnet build AIPoweredWritingAssistant.csproj -t:Run -f net10.0-maccatalyst
-dotnet build AIPoweredWritingAssistant.csproj -t:Run -f net10.0-windows10.0.19041.0
-```
+### Supported Platforms
 
-## Project Structure
+- Android: `net10.0-android`.
+- iOS: `net10.0-ios`, on macOS.
+- Mac Catalyst: `net10.0-maccatalyst`, on macOS.
+- Windows: `net10.0-windows10.0.19041.0`, added on Windows hosts.
+
+### Configure AI
+
+Replace the placeholder constants in `Services/AzureBaseService.cs`:
+
+| Constant | Purpose |
+| --- | --- |
+| `endpoint` | Azure OpenAI endpoint. |
+| `deploymentName` | Text deployment. |
+| `key` | Azure OpenAI API key. |
+
+`imageDeploymentName` is declared but unused by text features. The app does not load secrets from environment variables or secure storage. Do not commit real credentials; use secure configuration when adapting the sample.
+
+### Restore, Build, and Run
+
+From `Use Case Samples/AI-Powered Writing Assistant/Sample/AIPoweredWritingAssistant`:
 
 ```text
-AIPoweredWritingAssistant/
-├── Helper/
-├── Platforms/
-├── Resources/
-├── Services/
-├── ViewModel/
-├── Views/
-├── App.xaml
-├── AppShell.xaml
-└── MauiProgram.cs
+dotnet restore AIPoweredWritingAssistant.csproj
+dotnet build AIPoweredWritingAssistant.csproj -t:Run -f net10.0-android
 ```
 
-## Troubleshooting
+Use the iOS or Mac Catalyst target on macOS, or the configured Windows target on Windows. Enter text, choose an action, then review the response before applying it.
 
-- **No AI response:** Replace placeholder credentials and verify Azure connectivity. Errors are swallowed, so an empty response usually means a credential or network problem.
-- **Suggestions do not appear:** Verify the suggestion command bindings in `AssistViewViewModel`.
-- **Wrong platform layout:** Android/iOS use `AssistViewPage`; Windows/Mac Catalyst use inline UI.
+### Project Structure
+
+The project contains `Services/`, `ViewModel/`, `Views/`, `Helper/`, `Platforms/`, and `Resources/`, alongside `MauiProgram.cs` and app startup files.
+
+### Troubleshooting and Documentation
+
+- **Empty response:** Check credentials and network; request errors are not displayed.
+- **Startup validation fails:** Replace endpoint, deployment, and key constants.
+- **Layout differs:** Mobile uses a separate assistant page; desktop uses a side panel.
+
+Documentation: [Syncfusion RichTextEditor](https://help.syncfusion.com/maui/rich-text-editor/getting-started), [Syncfusion AIAssistView](https://help.syncfusion.com/maui/aiassistview/getting-started), [Azure OpenAI](https://learn.microsoft.com/azure/ai-services/openai/), and [.NET MAUI](https://learn.microsoft.com/dotnet/maui/).
 
 ## Responsible AI Considerations
 
-- Do not hard-code or commit production credentials.
-- Avoid sending confidential text to Azure OpenAI.
-- Review AI output before accepting it into published content.
+The full editor text is sent to Azure OpenAI. Do not submit confidential drafts or personal records to an unapproved deployment. Generated text may introduce errors or change meaning, so review every response before using it in published or consequential writing.
 
-## Related Documentation
+The prompts limit certain kinds of edits but cannot guarantee correctness. Keep an original draft and treat Apply as an editing aid, not approval of the model's output.
 
-- [Syncfusion RichTextEditor for .NET MAUI](https://help.syncfusion.com/maui/rich-text-editor/getting-started)
-- [Syncfusion AIAssistView for .NET MAUI](https://help.syncfusion.com/maui/aiassistview/getting-started)
-- [.NET MAUI Documentation](https://learn.microsoft.com/dotnet/maui/)
+## Limitations
 
-## Supported Platforms
-
-- Android
-- iOS
-- macOS (Mac Catalyst)
-- Windows
-
-## License
-
-Syncfusion controls require a valid Syncfusion license for production use.
+- Azure credentials are hard-coded and must be replaced for live use.
+- Failed requests may appear as empty responses without provider details.
+- The complete editor content is sent; selection-only edits are not implemented.
+- Chat history is not persisted.
+- Image deployment values are unused by writing features.
+- There is no offline AI fallback.

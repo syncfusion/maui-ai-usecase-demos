@@ -2,197 +2,160 @@
 
 ![Travel Planner demo](TravelPlannerDemo.gif)
 
-A .NET MAUI travel-planning sample that collects trip details in a conversational interface, requests structured Azure OpenAI recommendations, and displays cards and map pins.
-
 ## Overview
 
-The app gathers destination, dates, trip type, and interests, then produces a destination summary and lists of places, hotels, and food spots.
+Travel Planner is a .NET MAUI sample for planning trips through a guided conversation. It collects a destination, dates, trip type, and interests, then displays a summary, attractions, hotels, and food spots.
+
+It combines Syncfusion chat, maps, and clearly labeled fallback data.
 
 ## AI Capabilities
 
-### Structured Trip Recommendations
-- After the guided chat finishes, `OpenAIServices.GetTripRecommendationsAsync` makes one Azure OpenAI chat request. The prompt contains the destination, the start and end dates, the trip type (Couple, Solo, Friends or Family) and the selected interests.
-- The system prompt asks for strict JSON only: a `destinationSummary` plus `topPlaces`, `hotels` and `foodSpots`. Each list should have exactly 5 items with `name`, `address` and `rating`, and the top places also carry a `location` with latitude and longitude.
-- The result is parsed into `TripRecommendation` and shown as the destination summary and three card lists in the Trip Summary drawer. Because the prompt includes the interests and trip type, the suggestions are tailored to the trip and are not a fixed list.
+### Personalized Itinerary Recommendations
 
-### Response Parsing and Cleanup
-- If the model wraps the JSON in a code fence, the app cuts out the part between the first `{` and the last `}` before parsing.
-- The parser accepts several property names for the same value, such as `name`, `title`, `hotelName` or `restaurantName`, and `rating`, `score` or `stars`. This keeps cards filled when the model changes the field names slightly.
-- Coordinates are read from a `{latitude, longitude}` object, a two-number array, a "lat, lon" string, or a `coordinates` array. For the array and string forms, a first value between -90 and 90 is treated as the latitude.
-- A card with a missing name, address or rating gets a default ("Attraction", "Hotel" or "Food Spot", "Address not available", and a rating of 4.2) so each card always shows text. Every card uses the bundled `image_not_available.png` image because the AI does not return pictures.
+The app sends one Azure OpenAI request with destination, dates, trip type, and interests. It asks for strict JSON: a summary and lists of five places, five hotels, and five food spots. Each card requests a name, address, and rating; places also request coordinates. The app, not the model, asks the trip questions.
 
-### Map Pins from AI Data
-- The AI coordinates for the top places become the pins on the Trip Summary map, and the map is fitted to those pins.
-- If a place has no coordinates, the app geocodes its address with the device `Geocoding` service. A place that cannot be located is left off the map.
-- Tapping a place card drops a pin for that place on the main map and zooms to it, using the same coordinates or address lookup.
+### Response Parsing and Map Data
+
+The parser removes Markdown fences and accepts common field names and coordinate formats. Missing names, addresses, or ratings receive defaults. Cards use bundled `image_not_available.png` placeholders. Top-place coordinates become map markers; missing coordinates are geocoded, and unlocated places are omitted.
 
 ### Sample Itinerary Fallback
-- If the Azure OpenAI variables are missing, the request fails, or any of the three lists comes back empty, the app uses a built-in sample itinerary. It has 5 sample attractions, 4 sample hotels and 5 sample food spots, and its summary names the destination, trip type and interests.
-- When sample data is used, the chat says "Sample itinerary ready. Some or all details are demo data…" and adds "Showing sample trip details; these suggestions are not AI-generated or verified for this destination." so the user is never misled.
+
+If credentials are missing, a request fails, or a category is empty, the app shows a built-in itinerary with five attractions, four hotels, and five food spots. A chat notice states that sample details are not AI-generated or verified for the destination.
 
 ## Key Features
 
-### Guided Conversation Planning
-The `SfAIAssistView` chat asks one question at a time and moves through the steps Destination, Dates, Trip type, Interests and Building. The app, not the AI, drives these questions.
-- The assistant starts with "Which place do you want to plan a trip to?" and the user types a destination.
-- Trip type is chosen from the suggestion chips Couple, Solo, Friends and Family, which are shown as `SfChip` items.
-- After the first typed message (the destination), the text box is disabled. The rest of the flow uses the calendar dialog, the suggestion chips and the interests dialog.
-- When the user confirms the interests, the app builds the trip. After the plan is built, the chat is locked, and a restart button appears so the user can plan a new trip.
-- A custom response loader with animated dots (`DotAnimationBehavior`) shows while the app waits, and a "Building your trip..." overlay with a spinner is shown while the plan is generated.
+### Guided Trip Conversation
 
-### Date Range and Interest Pickers
-- A dialog with an `SfCalendar` in Range selection mode opens at the Dates step. Past dates are disabled. The OK button only commits a range that starts after today and ends after the start date, and Cancel clears the selection.
-- A second dialog shows 13 interests as `SfChipGroup` filter chips: Food, Hidden Places, Adventure, Shopping, Culture, Beaches, Mountains, Nightlife, History, Relaxation, Art, Nature and Photography. The user can pick several.
-- The interests dialog opens by itself after the trip type is chosen, and the "Select Interests" suggestion in the chat opens it again. Confirm with nothing selected shows the message "Please select at least one interest."
+The assistant collects a destination, date range, trip type (Couple, Solo, Friends, or Family), and interests. At least one interest is required. After generation, the conversation is locked; Restart clears it for another plan.
 
-### Map and Location
-- An `SfMaps` `MapTileLayer` with OpenStreetMap tiles is the main background of the app.
-- When the user enters a destination, the app geocodes it, drops a pin with a name tooltip and centers the map on it.
-- If location permission is granted, the app also shows a "Your Location" pin and centers on the device position. The Trip Summary drawer has its own `SfMaps` that shows the pins for the top places.
+### Date and Interest Selection
 
-### Trip Summary Drawer
-- When the plan is ready, a right-hand drawer slides in and shows the destination name, the summary map and the AI summary text. A flight icon button reopens it and an arrow button closes it.
-- Top Places, Hotels and Food Spots are shown in separate `SfListView` lists. Each card shows an image, the name, the address and a read-only `SfRating` star rating.
-- The Restart button clears the chat, the lists, the pins and the calendar and chip selections.
+The `SfCalendar` range dialog disables past dates, requires a future start date, and requires the end date to follow the start. The interest dialog offers 13 chips, including food, culture, nature, beaches, and photography.
+
+### Maps and Trip Summary
+
+OpenStreetMap tiles show the destination and available attraction markers. The summary drawer contains a map, summary, and lists of places, hotels, and food spots. Cards show a name, address, placeholder image, and read-only rating. Selecting a place can focus its marker.
 
 ### Adaptive Layout
-- The page uses `OnIdiom`. On phones the map fills the screen, a floating "Build trip with AI ✨" button opens the chat in an `SfBottomSheet`, and the drawer covers the full width.
-- On desktop, the map takes the left side and the Trip Assistant chat is a permanent 600-wide panel on the right, with the summary drawer sliding over that panel.
-- On Android and iOS, the bottom sheet expands to full height when the keyboard opens so the message box stays visible.
 
-## Application Workflow
-
-1. The user enters destination, dates, trip type, and interests.
-2. `TravelPlannerViewModel` creates `TripInput`.
-3. `OpenAIServices` builds and sends the Azure OpenAI chat request.
-4. The response is parsed into `TripRecommendation`.
-5. Cards and map pins are updated.
-6. Missing or failed AI data is replaced with labeled local sample data.
+On phones, a floating action opens the assistant in a bottom sheet over the map. On desktop, the map and assistant are side by side. The summary drawer slides over the assistant panel. Loading animation and overlay appear during generation.
 
 ## AI Workflow
 
 ```text
-Trip Details
-    ↓
-TravelPlannerViewModel
-    ↓
-OpenAIServices
-    ↓
-Azure OpenAI Chat Completions
-    ↓
-TripRecommendation
-    ↓
-Cards and Map
+Destination, Dates, Trip Type, and Interests
+                    ↓
+       TravelPlannerViewModel
+                    ↓
+          OpenAIServices
+                    ↓
+       Azure OpenAI Chat Completion
+                    ↓
+   Parsed Summary, Places, Hotels, Food
+                    ↓
+       Cards and OpenStreetMap Pins
 ```
 
-## AI Architecture
+## AI Models and Services
 
-- **View:** `MainPage.xaml` and `MainPage.xaml.cs`.
-- **ViewModel:** `TravelPlannerViewModel`.
-- **AI service:** `OpenAIServices`.
-- **Models:** `TripInput`, `PlaceCard`, and `TripRecommendation` (in `Models/TripItem.cs`), and `MapMarkerLabel`.
-- **UI support:** XAML converters and `DotAnimationBehavior`.
+### Model and Provider
+
+The implemented live provider is Azure OpenAI chat completions. `OpenAIServices` reads the endpoint, key, deployment name, and API version from environment variables. The default deployment name is `gpt-4o-mini`, and the default API version is `2024-08-01-preview`. Provider switching and local models are not implemented.
+
+### Application Architecture
+
+| `MainPage` | Map, chat, dialogs, and summary. |
+| `TravelPlannerViewModel` | Guided flow and trip state. |
+| `OpenAIServices` | Azure requests and response parsing. |
+| `TripInput`, `TripRecommendation` | Request and itinerary data. |
+| `PlaceCard`, `MapMarkerLabel` | Card and map marker data. |
+| `DotAnimationBehavior` | Animated loading indicator. |
+
+Itineraries remain in memory and are not saved or synchronized.
 
 ## Syncfusion Controls Used
 
-- `SfAIAssistView` (`Syncfusion.Maui.AIAssistView`)
-- `SfBottomSheet` (`Syncfusion.Maui.Toolkit`)
-- `SfChip`/`SfChipGroup` (`Syncfusion.Maui.Toolkit`)
-- `SfCalendar` (`Syncfusion.Maui.Calendar`)
-- `SfListView` (`Syncfusion.Maui.ListView`)
-- `SfRating` (`Syncfusion.Maui.Inputs`)
-- `SfMaps` with `MapTileLayer` (`Syncfusion.Maui.Maps`)
-
-## Prerequisites
-
-- .NET 10 SDK.
-- .NET MAUI workloads for target platforms (the Windows target is built only on Windows).
-- Syncfusion MAUI packages referenced by `TravelPlanner.csproj` (Core, AIAssistView, Toolkit, ListView, Inputs, Calendar, Maps).
-- Azure OpenAI endpoint, key, and deployment for live recommendations.
-
-## Configuration
-
-### AI Configuration
-
-`OpenAIServices` reads:
-
-| Variable | Required | Default |
-| --- | --- | --- |
-| `AZURE_OPENAI_ENDPOINT` | Live AI | None |
-| `AZURE_OPENAI_KEY` | Live AI | None |
-| `AZURE_OPENAI_CHAT_DEPLOYMENT` | No | `gpt-4o-mini` |
-| `AZURE_OPENAI_API_VERSION` | No | `2024-08-01-preview` |
-| `SYNCFUSION_LICENSE_KEY` | Licensing | Falls back to the placeholder `ENTER_YOUR_LICENSE_KEY` in `App.xaml.cs` |
-
-Requests are sent to `{AZURE_OPENAI_ENDPOINT}/openai/deployments/{deployment}/chat/completions`. Set the variables in the environment that launches the app (for example, before starting the IDE) so they are visible to the process. Without an endpoint and key, the app shows a labeled sample itinerary.
+- `SfAIAssistView` — guided conversation and suggestions.
+- `SfBottomSheet` — phone assistant panel.
+- `SfChip` and `SfChipGroup` — trip types and interests.
+- `SfCalendar` — date range.
+- `SfListView` — place, hotel, and food cards.
+- `SfRating` — read-only ratings.
+- `SfMaps` and `MapTileLayer` — OpenStreetMap tiles and trip markers.
 
 ## Getting Started
 
-Run from `Use Case Samples/Travel Planner`:
+### Prerequisites
 
-```sh
-dotnet restore TravelPlanner.slnx
+- .NET 10 SDK and the MAUI workload for your target platform.
+- NuGet access to packages in `TravelPlanner.csproj`.
+- Internet access for Azure OpenAI, map tiles, and geocoding.
+- Azure OpenAI credentials for live itineraries; otherwise sample data is used.
 
-dotnet build TravelPlanner/TravelPlanner.csproj -t:Run -f net10.0-android
-dotnet build TravelPlanner/TravelPlanner.csproj -t:Run -f net10.0-ios
-dotnet build TravelPlanner/TravelPlanner.csproj -t:Run -f net10.0-maccatalyst
-dotnet build TravelPlanner/TravelPlanner.csproj -t:Run -f net10.0-windows10.0.19041.0
-```
+### Supported Platforms
 
-## Project Structure
+- Android: `net10.0-android` (Android workload).
+- iOS: `net10.0-ios` (macOS and Apple toolchain).
+- Mac Catalyst: `net10.0-maccatalyst` (macOS and Apple toolchain).
+- Windows: `net10.0-windows10.0.19041.0` (Windows).
+
+### Configure AI and Licensing
+
+Set these variables in the environment used to launch the app:
+
+- `AZURE_OPENAI_ENDPOINT`: Azure OpenAI endpoint.
+- `AZURE_OPENAI_KEY`: Azure OpenAI key.
+- `AZURE_OPENAI_CHAT_DEPLOYMENT`: Optional deployment; defaults to `gpt-4o-mini`.
+- `AZURE_OPENAI_API_VERSION`: Optional version; defaults to `2024-08-01-preview`.
+- `SYNCFUSION_LICENSE_KEY`: License key read at startup.
+
+Endpoint and key are required for live recommendations. Do not commit credentials. Missing settings select labeled sample data. Syncfusion licensing is registered in `App.xaml.cs`; provide a valid key for licensed use.
+
+### Restore, Build, and Run
+
+From `Use Case Samples/Travel Planner`, restore and run Android:
 
 ```text
-Travel Planner/
-├── TravelPlanner.slnx
-└── TravelPlanner/
-    ├── Converters/
-    ├── Models/
-    ├── Platforms/
-    ├── Properties/
-    ├── Resources/
-    ├── Services/
-    ├── ViewModels/
-    ├── App.xaml
-    ├── AppShell.xaml
-    ├── DotAnimationBehavior.cs
-    ├── MainPage.xaml
-    ├── MauiProgram.cs
-    └── TravelPlanner.csproj
+dotnet restore TravelPlanner.slnx
+dotnet build TravelPlanner/TravelPlanner.csproj -t:Run -f net10.0-android
 ```
 
-## Troubleshooting
+For Windows, use `net10.0-windows10.0.19041.0`. On macOS, use `net10.0-ios` or `net10.0-maccatalyst`. You can also launch from Visual Studio or VS Code.
 
-- **No live recommendations:** Verify Azure endpoint/key/deployment variables.
-- **Empty category:** The app replaces incomplete itinerary data with local sample data.
-- **Build target unavailable:** iOS/Mac Catalyst require the appropriate macOS environment.
-- **License watermark:** Set a valid `SYNCFUSION_LICENSE_KEY`.
+Enter a destination, choose future dates, select a trip type and interest, then open the summary drawer. Restart clears the trip.
+
+### Project Structure
+
+- `TravelPlanner/`: Main page, startup, and shared UI.
+- `TravelPlanner/ViewModels/`: Guided planning state and commands.
+- `TravelPlanner/Models/`: Trip, card, and map marker data.
+- `TravelPlanner/Services/`: Azure requests and parsing.
+- `TravelPlanner/Resources/`: Images, fonts, and styles.
+- `TravelPlanner/Platforms/`: Platform startup and keyboard support.
+
+### Troubleshooting and Documentation
+
+- **Sample itinerary appears:** Check endpoint and key before launch; failed or incomplete results also trigger fallback.
+- **Azure request fails:** Verify endpoint, key, deployment, API version, and network.
+- **No marker appears:** Coordinates may be missing and address geocoding may fail.
+- **Map is blank:** Check access to OpenStreetMap tiles.
+- **Build target unavailable:** iOS and Mac Catalyst require macOS; Windows requires Windows.
+
+Documentation: [Syncfusion AIAssistView](https://help.syncfusion.com/maui/aiassistview/getting-started), [Syncfusion Maps](https://help.syncfusion.com/maui/maps/getting-started), [Syncfusion .NET MAUI Controls](https://help.syncfusion.com/maui/introduction/overview), [Azure OpenAI](https://learn.microsoft.com/azure/ai-services/openai/), and [.NET MAUI](https://learn.microsoft.com/dotnet/maui/).
 
 ## Responsible AI Considerations
 
-- Recommendation addresses, ratings, and availability may be inaccurate.
-- Verify official destination, travel, and booking requirements.
-- Destination data is sent to Azure OpenAI in live mode.
-- Avoid sensitive personal information in prompts.
+Destination, date, trip type, and interests are sent to Azure OpenAI in live mode. Avoid entering sensitive travel details. The model can produce inaccurate locations, ratings, addresses, and summaries; confirm important information through current official sources.
 
-## Related Documentation
-
-- [Syncfusion AIAssistView for .NET MAUI](https://help.syncfusion.com/maui/aiassistview/getting-started)
-- [Syncfusion Maps for .NET MAUI](https://help.syncfusion.com/maui/maps/getting-started)
-- [Azure OpenAI Documentation](https://learn.microsoft.com/azure/ai-services/openai/)
-
-## Supported Platforms
-
-- Android
-- iOS
-- macOS (Mac Catalyst)
-- Windows
+The app does not book travel, check real-time prices, or confirm availability. It is not a source of official visa, safety, health, or transportation guidance. Sample recommendations are explicitly labeled, but users should still check the source label before relying on itinerary data.
 
 ## Limitations
 
-- Local fallback data is demonstration data, not live destination data.
-- Map tiles use OpenStreetMap tile servers.
-- Real-time availability is not queried.
-
-## License
-
-Syncfusion controls require a valid Syncfusion license for production use.
+- Recommendations depend on Azure OpenAI availability and response quality.
+- The generated itinerary is a single response, not an interactive live trip schedule.
+- Real-time booking, opening hours, prices, and availability are not checked.
+- The model does not return images; cards use a bundled placeholder image.
+- Places without coordinates may be omitted from the map if geocoding fails.
+- Map tiles and address geocoding need network access.
+- The fallback itinerary is demonstration data and is not verified for the selected destination.
+- Trip plans are not saved or synchronized between app launches.

@@ -2,222 +2,151 @@
 
 ![NutriLens Demo](NutriLens.gif)
 
-An AI-assisted .NET MAUI food-label analysis sample that extracts label text, analyzes ingredients, stores scan history, and presents trends.
-
 ## Overview
 
-Users capture or select a product image, review extracted ingredients, and receive a structured Azure OpenAI assessment personalized with saved dietary preferences.
+NutriLens is a .NET MAUI food-label analysis sample. Users capture or choose a product image, review extracted ingredients, and view an analysis personalized with dietary preferences.
+
+The app also stores scan history and presents nutrition and score trends. Azure OpenAI supports image extraction, ingredient analysis, and a daily insight; local data supports sample scans and fallback messaging.
 
 ## AI Capabilities
 
-### Label Image Extraction
-- `IngredientImageExtractionService` sends the label photo to the Azure OpenAI deployment as a base64 image with `detail` set to `high`. The prompt asks the model to read the label edge to edge, so text near borders and corners is not skipped.
-- The prompt asks for two labeled sections only: `Ingredients` (the full statement in printed order, with sub-ingredients kept under their parent) and `Nutrition Facts` (serving size, servings per container, calories, and every nutrient row with its amount and % Daily Value).
-- The model is told not to invent or estimate values. Unreadable characters are marked `[unclear]`, and a section that is not visible is returned as `Not visible`. This gives the user a faithful transcript instead of a guess.
-- The returned text is not analyzed at this step. The user reviews it first, which keeps a bad read from turning into a wrong score.
+### Label Text Extraction
+
+`IngredientImageExtractionService` sends a base64 label image to Azure OpenAI with high detail. The prompt requests the full ingredient statement and visible nutrition facts without estimating unreadable values. Unclear text is marked `[unclear]`; an absent section is marked `Not visible`. Users review the extracted text before analysis.
 
 ### Personalized Ingredient Analysis
-- `AzureOpenAIIngredientService` sends the reviewed ingredient list to the model with a system prompt that says to return only valid JSON, not to invent facts, and to use empty arrays for missing values.
-- The prompt includes the saved profile from `UserDietaryPreference`: dietary goals, allergies and preferences, and health considerations. If no profile is saved, the prompt asks for a standard neutral analysis.
-- The prompt has a rule for each profile option. Reduce Sugar flags sugars, syrups, and sweeteners. High Protein highlights protein. Low Carb flags high-carb ingredients. Heart Health looks at saturated fat, trans fat, and sodium. Nut-free, Gluten-free, Vegan, and Dairy-free look for the matching ingredients. Diabetes focuses on glycemic impact, and Hypertension focuses on sodium and blood pressure.
-- The model must return one JSON object that maps to `IngredientAnalysisResult`. It holds a 0-100 `score`, `scoreExplanation`, `confidence`, `recommendation`, `summary`, positive and negative attributes, `metabolicConflict`, alternative recommendations, allergens, artificial colors, additives, preservatives, nutrition values, and a per-ingredient `ingredientBreakdown`.
-- Each item in `ingredientBreakdown` has a name, purpose, `riskLevel` (High, Moderate, Low, or Unknown), and a short explanation.
 
-### Response Validation
-- The service accepts the reply as plain text or as an array of text parts, and removes a Markdown code fence if the model adds one.
-- The score is clamped to 0-100. The app then sets the category from the score, so it does not trust the model's `category` text: 80 and above is Excellent, 60 and above is Good, 40 and above is Moderate, 20 and above is Poor, and anything lower is Unknown.
-- Missing lists are replaced with empty lists and missing nutrition data with an empty `NutritionInfo`, so the result pages do not fail on incomplete JSON.
-- An empty, filtered, or malformed reply and an HTTP error each raise a specific error message. The review page shows that message in an "Analysis Error" alert.
+`AzureOpenAIIngredientService` sends reviewed ingredients and saved dietary goals, allergies, and health considerations. The model returns JSON with a score, explanation, confidence, recommendation, summary, risk attributes, allergens, additives, nutrition, and per-ingredient breakdown.
 
-### Daily Nutrition Insight
-- `DailyInsightGenerator` asks the model for a short insight of at most two sentences, using `AzureOpenAIChatService`. The system prompt asks for plain text with no Markdown, no bullets, and no preamble.
-- The prompt is built from the user's saved scans: scan count, average score, healthiest and least healthy product, the last five products, the three most frequently flagged High or Moderate risk ingredients, and average protein and sugar per serving. The insight can therefore name real products and scores.
-- If there are no scans, the prompt asks for a welcoming insight that encourages the first scan.
-- The prompt uses a fixed placeholder identity ("Alex") with a goal of reducing sugar and a health focus of diabetes-friendly eating. It does not read the saved profile.
+The app clamps the score to 0–100 and derives the category locally: Excellent (80+), Good (60+), Moderate (40+), Poor (20+), or Unknown. Missing lists and nutrition are normalized. Empty, malformed, or failed responses show an analysis error.
 
-### Insight Caching and Fallbacks
-- A successful insight is cached for the day in `Preferences` with the source `ai`. Later dashboard visits on the same day reuse it and make no new AI call.
-- If the AI call fails or returns no text, the generator returns a fixed fallback sentence about fiber and lean protein. This fallback is not cached, so the next dashboard visit tries the AI again.
-- If the generator itself throws, the dashboard shows a second fixed sentence about high-fiber whole foods and pairing carbohydrates with protein.
-- Sample products (Oats, Yogurt, Chips) never call the AI. They open predefined analyses from `SampleIngredientAnalysisService`.
+### Daily Insight and Fallback
+
+The dashboard requests a two-sentence insight using scan counts, average score, healthiest and least healthy products, five recent products, frequently flagged ingredients, and average protein and sugar. A successful response is cached for the day. Failed calls show fixed fallback text and may retry later; an exception also has a separate fallback sentence. The insight prompt uses a fixed Alex profile, sugar-reduction goal, and diabetes-friendly focus rather than the saved profile. Bundled Oats, Yogurt, and Chips analyses are static and do not call AI.
 
 ## Key Features
 
-### Scanning a Label
-`ScanIngredientsPage` is the entry point for a new analysis.
-- The **SCAN** button captures a photo with the camera on Android and iOS. The gallery button picks an existing image.
-- On Windows and Mac Catalyst, both actions open a file picker for an image file instead of the camera.
-- The chosen image is copied to the app cache so it stays available after the picker closes. The page shows it with a scan-frame overlay.
-- An `SfBusyIndicator` in the status pill runs while text is being extracted, and a status message shows the progress and any error. A flash toggle button is on the page, but it only changes its own icon.
+### Scan and Review
 
-### Reviewing Extracted Ingredients
-`ReviewIngredientsPage` lets the user correct the text before it is analyzed.
-- The extracted text is split locally into ingredient items, and the nutrition rows are added as items too. Each item shows a name and a description, and the page shows a count such as "5 Components Found".
-- Each item has a delete button. An `SfPopup` form with two `SfTextInputLayout` fields adds a missing ingredient. The form blocks empty names and duplicates.
-- **Retake** returns to the scan page. **Analyze Now** sends the list with the saved profile to the AI. An overlay shows the status while the request runs, and a message appears if the list is empty.
-- On desktop or a wide window (above 900 px), the scanned image appears in a panel next to the ingredient list.
+Android and iOS use the camera or image picker; Windows and Mac Catalyst use a file picker. The chosen image is copied to app cache. The review page lets users edit extracted text, add missing ingredients, delete entries, and reject empty names or duplicates before analysis.
 
-### Scan Result Page
-`AnalyzeIngredientsResultPage` shows the analysis.
-- An `SfRadialGauge` with a `RangePointer` shows the 0-100 score, with the score and the category in the center.
-- The page shows the profile used, the recommendation, and the summary. It also shows a Positive Attributes card and a Metabolic Conflict card.
-- An Ingredient Breakdown list shows each ingredient with its purpose, explanation, and a risk badge. The badge colors are red for High, amber for Moderate, green for Low, and gray for Unknown.
-- A disclaimer states that the analysis is for education and is not medical advice.
-- **Save Result** stores the scan and opens History. On phones the cards stack in one column. On larger screens they use two columns.
+The scan page shows extraction status and a busy indicator. Its flash button changes only its icon. Retake returns to scanning, while Analyze Now sends the reviewed items and profile.
 
-### Dashboard
-- The dashboard shows a greeting based on the time of day. The name "Alex" is fixed in code.
-- A **Scan an Item** card starts a scan, and a **DAILY AI INSIGHT** card shows the insight.
-- An `SfListView` lists the three newest scans with image, score, rating, and time. Tapping one opens its analysis. **VIEW ALL** opens History.
-- Phones have a bottom navigation bar with Home, History, Trends, Profile, and a central SCAN button. Desktop layouts use a header navigation bar instead.
+### Results, History, and Trends
 
-### Scan History
-- `HistoryPage` lists saved scans and the three bundled sample scans (Yogurt, Chips, Oats) in an `SfListView`, newest first. Each row shows the product image, name, scan time, and a circular score ring (`SfCircularProgressBar`).
-- An `SfTextInputLayout` search box filters by product name. An `SfChipGroup` of choice chips filters by date: All Scans, Today, Yesterday, Last Week, and Last Month. A line shows how many scans match.
-- Scans are saved to `scan_history.json` in the app data directory. The label image is copied to a `scan-images` folder. Saving the same product with the same score again updates the existing entry.
-- The list reloads each time the page appears, so a new scan shows at once. Tapping a row opens the saved analysis.
+The result page shows a score gauge, recommendation, summary, positive and negative attributes, metabolic conflict, and ingredient risks. Users can save results to JSON history with the image stored in a `scan-images` folder. Search and date chips filter the history.
 
-### Health Trends
-- `TrendsPage` has a 7D, 30D, and 90D period selector. If no scan falls in the chosen period, it uses all scans.
-- An `SfCartesianChart` with a `LineSeries` plots the score of up to the 12 latest scans, with markers and tooltips. The page also shows the average score with a percentage change between the older and newer halves of the period.
-- Protein Intake and Sugar Intake cards use `SfLinearProgressBar` to show the average per serving, based on the nutrition values in saved scans.
-- A Frequent Additives card lists the three most common additives or preservatives and the share of scans that contain them. If none were recorded, it lists ingredients rated High risk.
-- This data is computed locally from the saved results. The trend page makes no AI call.
+History combines saved scans with three bundled sample scans and reloads when the page appears. Saving the same product with the same score updates its entry. Trends cover 7, 30, or 90 days and plot up to 12 recent scans. If no scan matches the chosen period, all scans are used. Trend calculations are local and do not call AI.
 
-### Profile and Preferences
-- `ProfilePage` has `SfChipGroup` filter chips for dietary goals (Reduce Sugar, High Protein, Low Carb, Heart Health) and for allergies and preferences (Nut-Free, Gluten-Free, Vegan, Dairy-Free).
-- Two `SfSwitch` controls turn on Diabetes and Hypertension considerations.
-- Every change is saved at once to `Preferences` on the device and is used in the next analysis. The page text says health details stay on the device, although the selected options are sent to Azure OpenAI in the analysis prompt.
-- The user can choose a profile photo, which an `SfAvatarView` shows. The avatar shows the initials "Alex" when no photo is set.
-- **SIGN OUT** asks for confirmation and returns to the dashboard. It does not clear any data.
+### Preferences and Navigation
 
-## Application Workflow
-
-1. `ScanIngredientsViewModel` captures or selects an image.
-2. `IngredientImageExtractionService` requests text extraction from Azure OpenAI.
-3. `ReviewIngredientsViewModel` presents extracted text and ingredient items.
-4. `AzureOpenAIIngredientService` combines reviewed text with `UserDietaryPreference`.
-5. The result is rendered by `AnalyzeIngredientsResultPage`.
-6. `JsonScanHistoryStore` stores the scan.
-7. History and trends read combined saved and sample scans.
+Users can set dietary goals, allergies, vegan or dairy-free preferences, and diabetes or hypertension considerations. These preferences save to device `Preferences` and are sent in analysis prompts. The profile photo is local; the avatar uses Alex initials by default. Dashboard and profile use the fixed name Alex; sign out returns to the dashboard but does not clear data.
 
 ## AI Workflow
 
 ```text
 Label Image
-    ↓
+     ↓
 Azure OpenAI Image Extraction
-    ↓
-Reviewed Ingredients and Profile
-    ↓
+     ↓
+User Reviews Extracted Text
+     ↓
+Ingredients + Dietary Preferences
+     ↓
 Azure OpenAI Structured Analysis
-    ↓
-IngredientAnalysisResult
-    ↓
-Result, History, and Trends
+     ↓
+Result + Local History and Trends
 ```
 
-## AI Architecture
+## AI Models and Services
 
-- **Views:** Dashboard, scan, review, result, history, trends, and profile.
-- **ViewModels:** Dashboard, scan, review, history, trends, and profile view models. The result page is code-behind driven.
-- **Services:** `AIService/` holds image extraction, ingredient analysis, and chat completion; `Services/` holds the daily-insight generator and cache, image picker, scan history, user preferences, and sample data.
-- **Models:** Ingredient, nutrition, profile, history, trend, and cache data.
-- **Sample data:** `SampleIngredientAnalysisService` provides static demo products.
+### Providers and Data Services
+
+Azure OpenAI handles image extraction, structured ingredient analysis, and chat-completion daily insights. `AzureOpenAIConfig` supplies endpoint, deployment, and key settings. `SampleIngredientAnalysisService` supplies static demo results; daily insight cache and scan-history services store local data.
+
+### Application Architecture
+
+| Component | Purpose |
+| --- | --- |
+| `Views/` | Scan, review, result, dashboard, history, trends, and profile pages. |
+| `ViewModels/` | Scan, review, dashboard, history, trends, and profile state. |
+| `AIService/` | Image extraction and ingredient analysis. |
+| `Services/` | Daily insights, cache, image picker, preferences, and history. |
+| `Models/` | Ingredient, nutrition, profile, history, and trend data. |
 
 ## Syncfusion Controls Used
 
-- `SfListView`
-- `SfCartesianChart`
-- `SfRadialGauge`
-- `SfCircularProgressBar` and `SfLinearProgressBar`
-- `SfButton`
-- `SfChipGroup`
-- `SfSwitch`
-- `SfPopup`
-- `SfTextInputLayout`
-- `SfAvatarView`
-- `SfBusyIndicator`
-
-## Prerequisites
-
-- .NET 10 SDK.
-- .NET MAUI workloads for target platforms.
-- Syncfusion MAUI packages referenced by `NutriLens.csproj`.
-- Camera or file-picker support (on Windows, the image picker uses a file/gallery picker instead of the camera).
-- Azure OpenAI credentials for live extraction and analysis.
-
-## Configuration
-
-### AI Configuration
-
-`AzureOpenAIConfig` reads:
-
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `NUTRILENS_AZURE_OPENAI_ENDPOINT` | Live AI | Azure OpenAI endpoint |
-| `NUTRILENS_AZURE_OPENAI_DEPLOYMENT` | Live AI | Deployment name |
-| `NUTRILENS_AZURE_OPENAI_API_KEY` | Live AI | API key |
-
-The endpoint must be an absolute HTTPS URL, and the deployment must support image input. If a variable is not set, the placeholder constant in `AzureOpenAIConfig.cs` is used, which fails validation until replaced. A Syncfusion license key can be registered in `MauiProgram.cs` (commented line).
+- `SfRadialGauge` and `SfCircularProgressBar` — analysis scores.
+- `SfCartesianChart` — health trends.
+- `SfLinearProgressBar` — nutrition totals.
+- `SfListView` — scans and ingredient details.
+- `SfChipGroup` and `SfSwitch` — preferences and filters.
+- `SfPopup` and `SfTextInputLayout` — add-item forms.
+- `SfAvatarView`, `SfButton`, and `SfBusyIndicator` — profile, actions, and status.
 
 ## Getting Started
 
-Run from `Use Case Samples/NutriLens`. The iOS and Mac Catalyst targets build only on macOS, and the Windows target only on Windows:
+### Prerequisites
 
-```sh
-dotnet restore NutriLens/NutriLens.csproj
+- .NET 10 SDK and MAUI workload for the target platform.
+- Syncfusion packages referenced by `NutriLens.csproj`.
+- Camera or file-picker support.
+- Azure OpenAI credentials with image input for live extraction and analysis.
 
-dotnet build NutriLens/NutriLens.csproj -t:Run -f net10.0-android
-dotnet build NutriLens/NutriLens.csproj -t:Run -f net10.0-ios
-dotnet build NutriLens/NutriLens.csproj -t:Run -f net10.0-maccatalyst
-dotnet build NutriLens/NutriLens.csproj -t:Run -f net10.0-windows10.0.19041.0
-```
+### Supported Platforms
 
-## Project Structure
+- Android: `net10.0-android`.
+- iOS and Mac Catalyst: require macOS and the Apple toolchain.
+- Windows: `net10.0-windows10.0.19041.0`, on Windows.
+
+### Configure AI and Licensing
+
+Set environment variables before launch:
+
+| Variable | Purpose |
+| --- | --- |
+| `NUTRILENS_AZURE_OPENAI_ENDPOINT` | HTTPS endpoint. |
+| `NUTRILENS_AZURE_OPENAI_DEPLOYMENT` | Vision-capable deployment. |
+| `NUTRILENS_AZURE_OPENAI_API_KEY` | Azure API key. |
+| `SYNCFUSION_LICENSE_KEY` | Optional license registration. |
+
+Placeholder values fail validation. Do not commit keys. A license can also be registered in `MauiProgram.cs`.
+
+### Restore, Build, and Run
+
+From `Use Case Samples/NutriLens`:
 
 ```text
-NutriLens/
-├── AIService/
-├── Helpers/
-├── Models/
-├── Platforms/
-├── Resources/
-├── Services/
-├── ViewModels/
-├── Views/
-├── App.xaml
-├── MainPage.xaml
-└── MauiProgram.cs
+dotnet restore NutriLens/NutriLens.csproj
+dotnet build NutriLens/NutriLens.csproj -t:Run -f net10.0-android
 ```
 
-## Troubleshooting
+Use the Windows target on Windows; iOS and Mac Catalyst require macOS. Scan a label, review the extracted text, and then run the analysis.
 
-- **Configuration exception:** Set endpoint, deployment, and API-key variables.
-- **Extraction fails:** Verify image quality and vision-capable deployment.
-- **Build fails:** Verify .NET 10 SDK and target workloads.
-- **Fallback insight appears:** The live daily-insight request failed; the app retries later.
+### Project Structure
+
+`NutriLens/` contains `AIService/`, `Services/`, `Models/`, `Helpers/`, `ViewModels/`, `Views/`, platform files, and app resources.
+
+### Troubleshooting and Documentation
+
+- **Configuration error:** Check endpoint, deployment, and API-key variables.
+- **Extraction fails:** Improve image clarity and verify vision support.
+- **Fallback daily insight:** The live insight failed; a later visit can retry.
+- **Build fails:** Check .NET 10 SDK and platform workloads.
+
+Documentation: [Azure OpenAI](https://learn.microsoft.com/azure/ai-services/openai/), [.NET MAUI](https://learn.microsoft.com/dotnet/maui/), and [Syncfusion MAUI Controls](https://help.syncfusion.com/maui/introduction/overview).
 
 ## Responsible AI Considerations
 
-- AI results may be incomplete or inaccurate.
-- Do not use results as medical or allergy guidance.
-- Images and extracted text are sent to Azure OpenAI in live mode.
-- Verify ingredient findings against the physical package.
+Images, extracted text, and selected dietary preferences are sent to Azure OpenAI in live mode. Avoid sensitive health information. Scores, ingredient risks, nutrition values, and daily insights may be incomplete or wrong; they are not medical or allergy guidance.
 
-## Related Documentation
+Check findings against the physical package. The app cannot verify cross-contact, diagnose a condition, or replace advice from a qualified health professional.
 
-- [.NET MAUI Documentation](https://learn.microsoft.com/dotnet/maui/)
-- [Azure OpenAI Documentation](https://learn.microsoft.com/azure/ai-services/openai/)
-- [Syncfusion .NET MAUI Controls](https://help.syncfusion.com/maui/introduction/overview)
+## Limitations
 
-## Supported Platforms
-
-- Android
-- iOS
-- macOS (Mac Catalyst)
-- Windows
-
-## License
-
-Syncfusion controls require a valid Syncfusion license for production use.
+- Live extraction and analysis require valid Azure settings and a vision-capable deployment.
+- Image quality affects extraction.
+- Sample products use static analysis rather than AI.
+- History is stored locally and is not cloud-synchronized.
+- Trends are computed from saved and bundled scans.
+- If a selected trend period has no scans, all scans are shown.

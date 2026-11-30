@@ -2,186 +2,145 @@
 
 ![LLM Routing demo](LLMRoutingDemo.gif)
 
-A .NET MAUI chat sample that uses `gpt-4.1-nano` to classify query complexity, then routes the request to `gpt-4.1-nano`, `gpt-4.1-mini`, or `gpt-5.6-luna`.
-
 ## Overview
 
-The chat adds the selected model, input/output token counts, estimated cost, and generated text to each response. A supported image attachment can be sent with the routed query.
+LLM Routing is a .NET MAUI chat sample that classifies each question and routes it to a low-, standard-, or high-capability Azure OpenAI model. The response displays the selected model, token usage, and an estimated cost.
+
+The sample demonstrates cost-aware routing in a chat interface. Users can ask text questions or attach an image for analysis by the selected answer model.
 
 ## AI Capabilities
 
 ### Query Complexity Routing
-- Every message is first sent to `gpt-4.1-nano`, which acts as a router. The system prompt asks it to put the query into one of three tiers, LOW, STANDARD, or HIGH, and to reply with only the label.
-- The query is wrapped in `<query>` tags in the user message. The prompt gives no other rules for choosing a tier, so the choice is left to the model.
-- LOW maps to `gpt-4.1-nano`, STANDARD maps to `gpt-4.1-mini`, and HIGH maps to `gpt-5.6-luna`. Any other reply goes to `gpt-4.1-nano`.
-- Simple questions stay on the smallest model and only hard questions use the most expensive one. This keeps the cost of a chat low.
-- The router sees only the text of the message. It does not see an attached image.
-- Each message is classified on its own. Earlier messages in the chat are not sent.
 
-### Answer Generation
-- The routed model answers with the system message "You are a helpful AI assistant. Answer accurately and concisely."
-- Only the current message is sent, so the chat has no memory of earlier turns.
-- Each model uses its own `ChatClient`. A model can use its own Azure resource, or share one endpoint and key with the others.
-- Replies longer than 8,500 characters are cut at that length and end with "(more)…".
+`gpt-4.1-nano` classifies each current text message as `LOW`, `STANDARD`, or `HIGH`. LOW uses `gpt-4.1-nano`, STANDARD uses `gpt-4.1-mini`, and HIGH uses `gpt-5.6-luna`. Any other classifier response routes to the low model. The classifier does not receive images or earlier chat turns.
 
-### Image Questions
-- When the user attaches a PNG, JPG, JPEG, GIF, WEBP, or BMP file, the text and the image are sent together to the routed model with image detail set to `Auto`.
-- The system message then asks the model to analyze the attached image and answer the question about it.
-- Only the first supported attachment is used. Files over 10 MB, empty files, and other file types are skipped, and the message is then sent as text only.
+### Answer and Image Generation
 
-### Token Usage and Cost Estimate
-- Each answer reports the number of input and output tokens returned by Azure OpenAI.
-- The estimated cost is `input tokens / 1,000 × input price + output tokens / 1,000 × output price`, shown in US dollars with four decimals when under $0.01, and three decimals above that.
-- Built-in prices per 1K tokens are $0.0001 in and $0.0004 out for `gpt-4.1-nano`, $0.0004 and $0.0016 for `gpt-4.1-mini`, and $0.003 and $0.012 for `gpt-5.6-luna`. The `AZURE_PRICE_INPUT_<MODEL>` and `AZURE_PRICE_OUTPUT_<MODEL>` variables replace them.
-- The cost covers only the answer call. The classifier call is not counted.
+The selected model receives the current user message with a concise assistant instruction. Supported image types are PNG, JPG, JPEG, GIF, WEBP, and BMP. The app sends only the first supported, non-empty image up to 10 MB; unsupported, empty, and oversized files are skipped. Image detail is set to Auto.
 
-### Errors
-- If routing or answer generation fails, the chat shows "Unable to generate a response" with the error details, so the user can fix the Azure configuration.
-- If no credentials are set, the service uses a placeholder endpoint and key, and requests fail with this message.
+### Token Usage, Cost, and Errors
+
+Each answer shows Azure-reported input and output tokens. Estimated cost is calculated per 1,000 tokens using configured input and output prices; the classifier call is not included. Replies longer than 8,500 characters are truncated and end with `(more)…`. Routing and generation errors appear in the chat.
+
+The built-in per-1K prices are $0.0001/$0.0004 for nano, $0.0004/$0.0016 for mini, and $0.003/$0.012 for `gpt-5.6-luna` input/output. Environment variables can override the prices.
 
 ## Key Features
 
-### Chat Interface
-- The page is a single `SfAIAssistView` chat. The built-in header and toolbar are turned off. Conversation history is off.
-- The composer has an attachment button, and voice input is turned on with `EnableVoiceInput`.
-- Chosen files appear as chips above the editor. They stay there until the user sends a message with text, and are cleared after sending.
-- Picking a file alone does not send anything.
-- The chat scrolls to the last response and shows a scroll-to-bottom button.
-- The page has a header ("AI Model Router"), a status line ("Auto-Routing: Active"), and a custom light color theme for the chat.
-- On a phone, some header labels are hidden.
+### Chat Composer
 
-### Live Routing Status
-- Right after sending, an answer card appears. It first shows "Validating query with low-end model...".
-- When the router chooses, the card shows the chosen model name in a pill, and the text changes to "Routed to <model>. Generating response..." or "Routed to <model>. Analyzing attached image...".
-- While the model works, the status text is shown with a spinning `ActivityIndicator`. The answer replaces it when it arrives.
-- The user can see which model handled each question.
+`SfAIAssistView` provides text entry, attachment, and voice input. Selected files appear as chips until a text message is sent. Picking a file alone does not submit a request. The chat disables conversation history and scrolls to the latest response.
 
-### Answer Cards
-- Each answer is shown in a card with a "Copilot Assistant" label and the model pill.
-- The answer text is rendered with `SfMarkdownViewer`, so headings, lists, tables, and code blocks display as formatted text. The viewer grows to fit the text, and code uses a light background.
-- A readout below the answer shows input tokens, output tokens, and the estimated cost.
-- A custom template selector (`AIAssistTemplateSelector`) applies this card to routed answers only.
+### Routing Status and Answers
 
-## Application Workflow
-
-1. The user sends text, optionally with an image attachment.
-2. `MainPageViewModel` adds the request and a routing response item.
-3. `AzureOpenAIService.SelectModelAsync` uses `gpt-4.1-nano` for classification.
-4. The result maps to the low, standard, or high model.
-5. The selected model receives text or text-plus-image input.
-6. Token counts and cost are calculated and rendered with the response.
+An answer card first shows classifier progress, then the selected model and generation status. Completed cards show the formatted answer, model name, token counts, and estimated cost. `SfMarkdownViewer` displays headings, lists, tables, links, and code.
 
 ## AI Workflow
 
 ```text
-User Query
-    ↓
-gpt-4.1-nano Classification
-    ↓
+Current User Text
+        ↓
+gpt-4.1-nano Classifier
+        ↓
 LOW / STANDARD / HIGH
-    ↓
+        ↓
 Selected Azure OpenAI Model
-    ↓
-Chat Completion
-    ↓
-Text + Token Usage + Estimated Cost
+        ↓
+Text or Text + Supported Image
+        ↓
+Answer + Tokens + Estimated Cost
 ```
 
-## AI Architecture
+The classifier sees text only. Each message is routed independently without previous conversation context.
 
-- **View:** `MainPage.xaml` and `MainPage.xaml.cs`.
-- **ViewModel:** `MainPageViewModel`.
-- **Service:** `AzureOpenAIService`.
-- **Models:** `AIAssistResponseItem` (in `Models/ChatItems.cs`).
-- **Support:** `CostCalculator` and `AIAssistTemplateSelector`.
+## AI Models and Services
+
+### Models and Pricing
+
+| Tier | Model | Default input/output price per 1K tokens |
+| --- | --- | --- |
+| Low | `gpt-4.1-nano` | $0.0001 / $0.0004 |
+| Standard | `gpt-4.1-mini` | $0.0004 / $0.0016 |
+| High | `gpt-5.6-luna` | $0.003 / $0.012 |
+
+`AzureOpenAIService` creates model-specific Azure clients, classifies queries, generates answers, and passes usage data to `CostCalculator`. Prices are estimates; the app does not bill users.
+
+### Application Architecture
+
+| Component | Purpose |
+| --- | --- |
+| `MainPage` | Chat UI and response templates. |
+| `MainPageViewModel` | Sends messages and updates routing status. |
+| `AzureOpenAIService` | Classifier and answer requests. |
+| `ChatItems` | Response item data. |
+| `AIAssistTemplateSelector` | Selects the routed answer card. |
+| `CostCalculator` | Calculates displayed usage estimates. |
 
 ## Syncfusion Controls Used
 
-- `SfAIAssistView`
-- `SfMarkdownViewer`
-- MAUI `ActivityIndicator`
-
-## Prerequisites
-
-- .NET 10 SDK.
-- A .NET MAUI workload for the target platform.
-- Azure OpenAI deployments for the configured model identifiers.
-- NuGet packages: `Azure.AI.OpenAI`, `CommunityToolkit.Mvvm`, and Syncfusion AIAssistView, Core, and MarkdownViewer.
-
-## Configuration
-
-### AI Configuration
-
-The service reads shared and per-model environment variables.
-
-| Variable | Purpose |
-| --- | --- |
-| `AZURE_API_BASE_<MODEL>` | Per-model Azure endpoint |
-| `AZURE_API_KEY_<MODEL>` | Per-model Azure API key |
-| `AZURE_API_BASE` | Shared endpoint fallback |
-| `AZURE_API_KEY` | Shared API-key fallback |
-| `AZURE_PRICE_INPUT_<MODEL>` | Optional input price per 1K tokens |
-| `AZURE_PRICE_OUTPUT_<MODEL>` | Optional output price per 1K tokens |
-
-The model suffix is the model name uppercased, with every non-alphanumeric character (such as `.`, `-`, or a space) replaced by `_`. Examples include `GPT_4_1_NANO`, `GPT_4_1_MINI`, and `GPT_5_6_LUNA`.
-
-Per-model variables take precedence over the shared ones. Without credentials, the service uses placeholder endpoint/key values and live requests fail. If a price variable is not set, built-in default prices in `CostCalculator` are used.
+- `SfAIAssistView` — chat, input, and attachments.
+- `SfMarkdownViewer` — formatted model answers.
+- MAUI `ActivityIndicator` — routing and generation progress.
 
 ## Getting Started
 
-Run from `Use Case Samples/LLM_Routing`. The iOS and Mac Catalyst targets build only on macOS, and the Windows target only on Windows:
+### Prerequisites
 
-```sh
-dotnet restore LLM_Routing/LLM_Routing.csproj
+- .NET 10 SDK and the MAUI workload for the target platform.
+- Azure OpenAI deployments for the three model identifiers.
+- Azure AI OpenAI, CommunityToolkit.Mvvm, and Syncfusion packages referenced by the project.
 
-dotnet build LLM_Routing/LLM_Routing.csproj -t:Run -f net10.0-android
-dotnet build LLM_Routing/LLM_Routing.csproj -t:Run -f net10.0-ios
-dotnet build LLM_Routing/LLM_Routing.csproj -t:Run -f net10.0-maccatalyst
-dotnet build LLM_Routing/LLM_Routing.csproj -t:Run -f net10.0-windows10.0.19041.0
-```
+### Supported Platforms
 
-## Project Structure
+- Android: `net10.0-android`.
+- iOS and Mac Catalyst: require macOS and the Apple toolchain.
+- Windows: `net10.0-windows10.0.19041.0`, on Windows.
+
+### Configure Endpoints, Keys, and Prices
+
+Set shared or model-specific environment variables:
+
+- `AZURE_API_BASE` and `AZURE_API_KEY`: shared endpoint and key.
+- `AZURE_API_BASE_<MODEL>` and `AZURE_API_KEY_<MODEL>`: per-model endpoint and key.
+- `AZURE_PRICE_INPUT_<MODEL>` and `AZURE_PRICE_OUTPUT_<MODEL>`: optional per-1K prices.
+
+The model suffix is uppercased and non-alphanumeric characters become underscores, such as `GPT_4_1_NANO`. Per-model settings override shared settings. Without credentials, placeholder values are used and requests fail. Do not commit keys.
+
+### Restore, Build, and Run
+
+From `Use Case Samples/LLM_Routing`:
 
 ```text
-LLM_Routing/
-├── Converters/
-├── Models/
-├── Platforms/
-├── Resources/
-├── Services/
-├── ViewModels/
-├── App.xaml
-├── AppShell.xaml
-├── MainPage.xaml
-└── MauiProgram.cs
+dotnet restore LLM_Routing/LLM_Routing.csproj
+dotnet build LLM_Routing/LLM_Routing.csproj -t:Run -f net10.0-android
 ```
 
-## Troubleshooting
+Use the Windows target on Windows. iOS and Mac Catalyst require macOS.
 
-- **Azure request fails:** Verify shared/per-model endpoint and key variables.
-- **No image analysis:** Only the first supported image attachment is read; maximum size is 10 MB.
-- **Unexpected route:** The low model must return `LOW`, `STANDARD`, or `HIGH`; unknown values route to low tier.
-- **Unexpected cost:** Set per-model price variables to match the Azure deployment billing.
+### Project Structure
+
+`LLM_Routing/` contains `Models/`, `Services/`, `ViewModels/`, `Platforms/`, `Resources/`, `MainPage.xaml`, and `MauiProgram.cs`.
+
+### Troubleshooting and Documentation
+
+- **Azure request fails:** Check shared and per-model endpoint/key variables.
+- **Image is ignored:** Confirm its type and size; only the first supported image up to 10 MB is used.
+- **Unexpected tier:** The classifier must return one of three labels; unknown text selects low.
+- **Unexpected cost:** Set price variables to match Azure billing.
+
+Documentation: [Syncfusion AIAssistView](https://help.syncfusion.com/maui/aiassistview/getting-started), [Syncfusion MarkdownViewer](https://help.syncfusion.com/maui/markdownviewer/getting-started), and [Azure OpenAI](https://learn.microsoft.com/azure/ai-services/openai/).
 
 ## Responsible AI Considerations
 
-- User prompts and attachments are sent to Azure OpenAI.
-- Routing sends the query once to the classifier and again to the selected model.
-- Do not include sensitive data in prompts or images.
+User prompts and image attachments are sent to Azure OpenAI. Routing sends the text to both the classifier and the selected answer model. Avoid sensitive information and confirm that the deployment's data policies are appropriate.
 
-## Related Documentation
+The classifier may choose an unsuitable tier, and model answers may be incorrect. Verify important responses. Cost figures use configurable estimates, omit the classifier call, and may not match the provider bill.
 
-- [Syncfusion AIAssistView for .NET MAUI](https://help.syncfusion.com/maui/aiassistview/getting-started)
-- [Syncfusion MarkdownViewer for .NET MAUI](https://help.syncfusion.com/maui/markdownviewer/getting-started)
-- [Azure OpenAI Documentation](https://learn.microsoft.com/azure/ai-services/openai/)
+## Limitations
 
-## Supported Platforms
-
-- Android
-- iOS
-- macOS (Mac Catalyst)
-- Windows
-
-## License
-
-Syncfusion controls require a valid Syncfusion license for production use.
+- Azure credentials and deployed models are required for live responses.
+- Each query is independent; previous messages are not sent.
+- The classifier does not inspect images.
+- Only one supported image up to 10 MB is sent.
+- Classifier usage is excluded from displayed cost.
+- Replies over 8,500 characters are truncated.
+- Cost estimates depend on configured prices and are not billing data.
