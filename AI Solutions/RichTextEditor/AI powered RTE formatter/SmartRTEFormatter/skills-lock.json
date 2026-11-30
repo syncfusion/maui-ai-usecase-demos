@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "syncfusion-maui-rich-text-editor": {
+      "source": "syncfusion/maui-ui-components-skills",
+      "commit": "2b66bd48075bc25930e4335d2d890c94630b69ee",
+      "sourceType": "github",
+      "skillPath": "skills/syncfusion-maui-rich-text-editor/SKILL.md",
+      "computedHash": "81c9107ec36a082fa43e9906c8ebce064c69e97e786bc234edb3e12719b75935"
+    }
+  }
+}
