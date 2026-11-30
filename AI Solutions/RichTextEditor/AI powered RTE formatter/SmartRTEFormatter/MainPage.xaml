@@ -38,7 +38,7 @@
                               Grid.Row="1"
                               TValue="HTML"
                               Value="{Binding FormattedHtml, Mode=OneWay}"
-                              Placeholder="Paste or enter unformatted text here. Click 'Format text' to transform it into structured content." />
+                              Placeholder="Paste or enter unformatted text here. Click Format text to transform it into structured content." />
         </Grid>
 
     </Grid>
