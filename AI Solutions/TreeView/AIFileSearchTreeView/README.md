@@ -1,95 +1,114 @@
-# AI-Powered File Search in .NET MAUI TreeView
+# AI File Search with .NET MAUI TreeView
 
-This sample demonstrates AI-powered semantic file search with the Syncfusion .NET MAUI TreeView. It uses Azure OpenAI to understand natural-language queries, find relevant files from their metadata, and highlight the matching results in a hierarchical file view.
+## Demo GIF
+
+![AI file search in Syncfusion TreeView](ai-file-search-treeview.gif)
 
 ## Overview
 
-Searching a large collection of files by name alone can make relevant information difficult to find. This sample evaluates a query against file names, folder paths, keywords, file types, and created or modified dates to identify and rank relevant files.
+This sample demonstrates natural-language search over a bundled virtual file tree displayed in Syncfusion `SfTreeView`. Users can search for files by purpose or topic; matching file paths are highlighted and the tree is filtered to matching files and their ancestor folders.
 
-The results are displayed in the Syncfusion .NET MAUI TreeView. Matching files are highlighted, and a result count helps users see how many files matched their search.
+Despite the file-search theme, the sample does not read a device's real filesystem or open files. The repository supplies a fixed set of sample file and folder metadata.
 
-If Azure OpenAI is not configured, the app shows a "Configuration Required" alert at startup so the cause is obvious.
+## AI Capabilities
+
+Azure OpenAI compares the search query with each supplied file's path, name, type, keywords, creation date, and modification date. The prompt asks for relevant leaf-file paths in relevance order. The app validates each returned path against the supplied metadata before displaying it.
+
+The service sends metadata, not file contents. A search may return no results because the model missed a match, returned an invalid path, or the service failed. The service returns an empty result list on request errors, and the page may show the same “No matches found” state for those errors.
 
 ## Key Features
 
-   - Syncfusion .NET MAUI TreeView integration
-   - Azure OpenAI-powered semantic search
-   - Natural-language file queries
-   - Search across file and folder metadata
-   - Ranked file results with matching paths highlighted
-   - Hierarchical file and folder display
-   - Search result count and clear-search action
-   - Debounced search with a request-version guard
-   - Cross-platform .NET MAUI application
+- Search the sample tree as the user types.
+- Debounce requests for 350 ms and cancel older searches.
+- Ignore stale results when a newer query is active.
+- Show only matched files and their ancestor folders during a search.
+- Expand and highlight matching paths.
+- Display a match count and restore the full tree when the query is cleared.
+- Use a startup alert when Azure credentials are unavailable.
 
-## Sample
+The sample supports search and visual highlighting only; it does not open a file, inspect its contents, or modify the tree's underlying sample records.
 
-```xaml
-<core:SfTextInputLayout ContainerType="Outlined">
-    <Entry x:Name="searchEntry"
-           Placeholder="Search files..." />
-</core:SfTextInputLayout>
+## AI Workflow
 
-<treeview:SfTreeView ItemsSource="{Binding SalesFileNodes}"
-                     ChildPropertyName="SubFiles"
-                     ItemTemplateContextType="Node"
-                     AutoExpandMode="None"
-                     ExpandActionTarget="Expander" />
+```text
+Search text changes
+          ↓
+Wait 350 ms and cancel prior request
+          ↓
+Send query and bundled file metadata to Azure OpenAI
+          ↓
+Parse returned paths and validate against known files
+          ↓
+Build a filtered tree of matches and parent folders
+          ↓
+Display matches in SfTreeView
 ```
 
-The TreeView binds to `SalesFileViewModel.SalesFileNodes` (full tree) and is swapped to `FilteredSalesFileNodes` while a search is active.
+The request includes the full file metadata list for each non-empty search. The view model constructs a filtered tree and marks matching nodes; clearing the entry restores the complete sample tree.
 
-## Output
+## AI Models and Services
 
-![AI File Search TreeView](ai-file-search-treeview.gif)
+`SemanticSearchService` uses `AzureOpenAIClient` and the Azure chat-completions API. It reads `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT_NAME`, and `AZURE_OPENAI_API_KEY` from the process environment. The configured deployment determines the model.
 
-## Requirements to run the demo
+The service catches request and parsing failures, logs the detail to debug output, and returns an empty list. There is no local semantic-search fallback. The app displays a startup configuration alert when it cannot create an Azure client.
 
-To run the demo, refer to https://help.syncfusion.com/maui/system-requirements
+## Syncfusion Controls Used
 
-## Prerequisites
+| Control | Purpose |
+| --- | --- |
+| `SfTreeView` | Displays the hierarchical sample file and folder data. |
+| `SfTextInputLayout` | Hosts the search entry. |
 
-Before running the sample, ensure that you have:
+The busy indicator, match count, and clear-search action use standard MAUI controls.
 
-- Visual Studio with .NET MAUI workload installed
-- .NET 10 SDK or later
-- Azure OpenAI resource and chat deployment
-- Valid Syncfusion license key (community licence is acceptable for evaluation)
+## Getting Started
 
-### Azure OpenAI credentials
+### Prerequisites and Platforms
 
-Set the following environment variables before launching the app:
+- .NET 10 SDK and the .NET MAUI workload for your target.
+- An Azure OpenAI resource and chat deployment.
+- NuGet access to `Azure.AI.OpenAI`, `Syncfusion.Maui.TreeView`, and `Syncfusion.Maui.Core`.
+- An authorized Syncfusion license where required for your use.
 
-| Variable | Description |
-|----------|-------------|
-| `AZURE_OPENAI_ENDPOINT` | Your Azure OpenAI endpoint, e.g. `https://your-resource.openai.azure.com/` |
-| `AZURE_OPENAI_DEPLOYMENT_NAME` | Name of the chat deployment |
-| `AZURE_OPENAI_API_KEY` | API key for the Azure OpenAI resource |
+The project targets `net10.0-android`, adds iOS and Mac Catalyst on non-Linux hosts, and adds `net10.0-windows10.0.19041.0` on Windows. Apple targets require a supported macOS toolchain.
 
-You can set them in your IDE launch profile, in your shell, or in the project's debug properties. The app reads the variables at startup and surfaces a "Configuration Required" alert if any value is missing or the endpoint is malformed.
+### Configure Azure OpenAI
 
-### Syncfusion license key
+Set `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT_NAME`, and `AZURE_OPENAI_API_KEY` in the environment available to the running app. Mobile applications may not inherit shell variables; use a suitable development configuration. Do not place a long-lived production key in a distributed client; use a secured backend.
 
-Set the `SYNCFUSION_LICENSE_KEY` environment variable to your license key before launching the app. Without a valid license, Syncfusion controls render a watermark or trial dialog.
+### Restore, Build, and Run
 
-## How it works
+From the repository root:
 
-`MainPage` listens for `Entry.TextChanged`, and for each keystroke:
+```text
+dotnet restore "AI Solutions/TreeView/AIFileSearchTreeView/AIFileSearchTreeView/AIFileSearchTreeView.csproj"
+dotnet build "AI Solutions/TreeView/AIFileSearchTreeView/AIFileSearchTreeView/AIFileSearchTreeView.csproj" -f net10.0-android
+```
 
-1. Increments a request version stamp (so a slow response cannot overwrite a newer one).
-2. Cancels the previous in-flight request via `CancellationTokenSource`.
-3. Waits 350 ms (debounce) and re-checks the version.
-4. Calls `SalesFileViewModel.PerformSemanticSearchAsync`, which forwards the query and full file metadata to `SemanticSearchService.SearchFilesSemanticAsync`.
-5. After the response, re-checks the version before swapping the TreeView's `ItemsSource` to `FilteredSalesFileNodes`.
+Select another target on its required build host. Launch the app, enter a query such as `recent wireless invoice`, and inspect the filtered tree. Clear the query to restore all bundled folders and files.
 
-`SemanticSearchService` sends the entire file tree (one record per file with name, folder, keywords, type, created/modified dates) to the Azure OpenAI chat model on each query. The system prompt instructs the model to return only matching leaf-file paths; any returned path is validated against the supplied records before being shown.
+### Project Structure and Troubleshooting
 
-## Troubleshooting
+| Path | Purpose |
+| --- | --- |
+| `AIFileSearchTreeView/Data/` | Creates the bundled virtual file tree. |
+| `AIFileSearchTreeView/Model/` | File nodes, metadata, and search result models. |
+| `AIFileSearchTreeView/Services/` | Azure semantic search and path validation. |
+| `AIFileSearchTreeView/ViewModel/` | Match state, tree filtering, and highlighting. |
+| `AIFileSearchTreeView/MainPage.xaml` | Search input, result state, and TreeView. |
+| `AIFileSearchTreeView/MainPage.xaml.cs` | Debounce, cancellation, and result application. |
 
-### Path too long exception
+If the startup alert appears, check the three environment values and ensure they are available inside the app process. If a search shows no matches, inspect debug output to distinguish a genuine empty result from a request failure. See [Syncfusion TreeView](https://help.syncfusion.com/maui/treeview/getting-started), [system requirements](https://help.syncfusion.com/maui/system-requirements), [Azure AI documentation](https://learn.microsoft.com/azure/foundry/), and [.NET MAUI documentation](https://learn.microsoft.com/dotnet/maui/).
 
-If you encounter a "Path Too Long" exception while building the project, close Visual Studio, rename the repository folder to a shorter name, and rebuild the project.
+## Responsible AI Considerations
 
-## License
+Every non-empty search sends the user's query and the sample's file metadata, including paths and dates, to Azure OpenAI. Do not adapt the demo to real file metadata without authorization and appropriate data protection. Search results are suggestions; confirm the selected path and file manually.
 
-Syncfusion has no liability for any damage or consequence that may arise from using or viewing the samples. The samples are for demonstrative purposes. If you choose to use or access the samples, you agree to not hold Syncfusion liable, in any form, for any damage related to use, for accessing, or viewing the samples. By accessing, viewing, or seeing the samples, you acknowledge and agree Syncfusion's samples will not allow you seek injunctive relief in any form for any claim related to the sample. If you do not agree to this, do not view, access, utilize, or otherwise do anything with Syncfusion's samples.
+## Limitations
+
+- The app searches a fixed virtual tree, not the device's actual files.
+- File contents are not read or indexed; search uses metadata only.
+- Azure OpenAI is required for semantic results; there is no offline search fallback.
+- A service error can appear as an empty result or “No matches found.”
+- The service validates returned paths against the known list but does not verify the relevance ranking.
+- The sample does not open, edit, or manage files.

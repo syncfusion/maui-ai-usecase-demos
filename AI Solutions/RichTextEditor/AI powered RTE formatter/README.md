@@ -1,103 +1,114 @@
-# AI-Powered Content Structuring in .NET MAUI Rich Text Editor
+# AI Content Formatting with .NET MAUI Rich Text Editor
 
-This sample demonstrates how to integrate Azure OpenAI with the Syncfusion .NET MAUI Rich Text Editor (`SfRichTextEditor`). Users can enter or paste unstructured notes, then ask AI to organize the content into a titled document with sections, paragraphs, bullet lists, numbered steps, and action items. The formatted HTML is displayed in the editor, where it can be reviewed and edited further.
+## Demo GIF
+
+![AI formatting in Syncfusion Rich Text Editor](AI-Powered-RTE-formatter.gif)
 
 ## Overview
 
-The sample uses an AI model to organize content while instructing it to preserve the original wording. The model returns structured JSON rather than HTML. The app deserializes that response, converts the supported document elements to HTML, and assigns the HTML to the Rich Text Editor.
+This sample demonstrates organizing unstructured notes into a titled document with sections and lists in Syncfusion `SfRichTextEditor`. The user enters or pastes text, selects **Format text**, and reviews the returned content in the editor, where it can be edited further.
 
-The formatting prompt asks the model to:
+The sample focuses on a single control integration. It does not save, export, or share documents, and it does not connect to a document-management system.
 
-- Create a document title and logical section headings.
-- Place content in paragraphs, unordered bullet lists, ordered lists, or action-item lists as appropriate.
-- Preserve source wording and avoid adding information or rewriting the content.
-- Return JSON in the expected document structure.
+## AI Capabilities
 
-The prompt guides the model but cannot guarantee exact preservation. Review AI-generated output before using or sharing it.
+The Azure OpenAI prompt asks for a structured JSON document containing a title, section headings, paragraphs, bullet items, numbered items, and action items. It instructs the model to preserve the wording and not add information. The service converts the parsed document structure into HTML and HTML-encodes text values before inserting them into markup.
+
+The prompt cannot guarantee exact preservation. A model may omit, repeat, rephrase, or misclassify text. Users should compare the formatted result with the original before relying on it.
 
 ## Key Features
 
-- Syncfusion .NET MAUI Rich Text Editor integration
-- Azure OpenAI chat completions integration
-- AI-assisted structuring of unformatted text
-- HTML rendering of titles, headings, paragraphs, bullet lists, numbered lists, and action items
-- Rich Text Editor toolbar for reviewing and editing formatted output
-- MVVM-based command and state handling
-- Cross-platform .NET MAUI application
+- Enter or paste unformatted text into the editor.
+- Enable the formatting action when non-whitespace input is available.
+- Show a busy state while a request is running.
+- Render AI output as HTML in the Rich Text Editor.
+- Review and edit the output with the editor toolbar.
+- Show configuration, request, or parsing errors in the page.
+- Keep the formatting response as structured document data before creating HTML.
 
-## How It Works
+The input and formatted output use the same editor: the format command receives the current editor text, and the response is assigned to `HtmlText`.
 
-1. The user enters or pastes content into `SfRichTextEditor`.
-2. The **Format text** command becomes available when the input contains non-whitespace text.
-3. `MainPageViewModel` trims the input, indicates that formatting is in progress, and calls `IAIFormattingService`.
-4. `AzureOpenAIFormattingService` sends the content to the configured chat completions endpoint with instructions to return structured JSON and preserve the source wording.
-5. The response is deserialized into the document model. The service builds HTML from its title, sections, paragraphs, bullet items, numbered items, and action items.
-6. The view model updates `FormattedHtml`, which is bound to the editor's `HtmlText` property. The editor's `Text` value is passed to the command as a parameter, so assigning formatted HTML does not write the editor's converted text back into an input binding.
-7. If configuration or the AI request fails, the view model exposes the error in the page instead of silently ignoring it.
+## AI Workflow
 
-## Rich Text Editor Integration
-
-The editor's `Text` property supplies input to the format command, while `HtmlText` receives the AI-formatted result:
-
-```xaml
-<Button Text="Format text"
-        Command="{Binding FormatCommand}"
-        CommandParameter="{Binding Source={x:Reference RichTextEditor}, Path=Text}" />
-
-<rte:SfRichTextEditor
-    x:Name="RichTextEditor"
-    ShowToolbar="True"
-    HtmlText="{Binding FormattedHtml}"
-    Placeholder="Paste or enter unformatted text here. Click 'Format text' to transform it into structured content." />
+```text
+Unformatted editor text
+          ↓
+Format command passes text to the view model
+          ↓
+Azure chat-completions request returns JSON
+          ↓
+Deserialize title, sections, and list items
+          ↓
+HTML-encode text and build supported markup
+          ↓
+Display result in SfRichTextEditor
 ```
 
-The **Format text** button passes `RichTextEditor.Text` to `FormatCommand`. The editor is not two-way-bound to a separate input property: setting `HtmlText` can update the editor's plain-text representation, and that should not replace the text being formatted in the view model. An activity indicator is shown while the request is running, and a visible error message is shown if formatting fails.
+The service appends `/chat/completions` to the configured base endpoint and sends the API key in the `api-key` header. The model is asked for the exact document schema; invalid or empty responses are surfaced as errors.
 
-## Prerequisites
+## AI Models and Services
 
-Before running the sample, ensure that you have:
+`AzureOpenAIFormattingService` uses `HttpClient` to call an Azure OpenAI chat-completions endpoint. The request names the deployment in the `model` field and asks for JSON output. `FormattedDocument` represents the returned title and sections; helper methods encode text and render headings, paragraphs, and lists.
 
-- The .NET 10 SDK and the .NET MAUI workload for your target platform
-- A compatible IDE or command-line environment for building .NET MAUI apps
-- An Azure OpenAI resource with a chat completions deployment
-- A valid Syncfusion license, if required for your use of Syncfusion controls
+The project references `Syncfusion.Maui.RichTextEditor`. Endpoint, deployment, and key are source constants, not environment-variable configuration. The current endpoint and key constants are placeholders; the configuration guard does not identify every placeholder value, so a request may fail with an invalid endpoint rather than a clear setup message.
 
-For supported platforms and development environment details, refer to the [.NET MAUI system requirements](https://help.syncfusion.com/maui/system-requirements).
+## Syncfusion Controls Used
 
-## Configure Azure OpenAI
+| Control | Purpose |
+| --- | --- |
+| `SfRichTextEditor` | Accepts source text and displays editable formatted HTML with a toolbar. |
 
-The endpoint, API key, and deployment placeholders are declared in `Sample/SmartRTEFormatter/Services/AzureOpenAIFormattingService.cs`. Before running the app:
+The format action, busy indicator, and error message use standard MAUI controls.
 
-1. Set `BaseEndpoint` to the base URL for your Azure OpenAI chat completions endpoint. The app appends `/chat/completions` to this value.
-2. Set `ApiKey` to the API key for your Azure OpenAI resource.
-3. Set `DeploymentName` to the name of a model deployment in your Azure resource.
+## Getting Started
 
-The request sends the API key in the `api-key` HTTP header. The app displays a configuration error while the endpoint or key is still set to its placeholder. Never commit a real API key or other credentials to a public repository. Because this sample calls the AI service from a client application, credentials embedded in the app can be extracted; use a secured backend or another appropriate secrets strategy for production applications.
+### Prerequisites and Platforms
 
-## Run the Sample
+- .NET 10 SDK and the .NET MAUI workload for your target.
+- An Azure OpenAI resource and a compatible chat-completions deployment.
+- NuGet access to `Syncfusion.Maui.RichTextEditor`.
+- An authorized Syncfusion license where required for your use.
 
-1. Clone or download this repository.
-2. Open `AI Solutions/RichTextEditor/AI powered RTE formatter/Sample/SmartRTEFormatter/SmartRTEFormatter.csproj` in your IDE.
-3. Configure the Azure OpenAI endpoint, API key, and deployment as described above.
-4. Restore NuGet packages and build the `SmartRTEFormatter` project for a supported target.
-5. Run the app, enter or paste some unformatted content, and select **Format text**.
+The project targets `net10.0-android`, adds iOS and Mac Catalyst on non-Linux hosts, and adds `net10.0-windows10.0.19041.0` on Windows. Apple targets require a supported macOS toolchain.
 
-The `SmartRTEFormatter` project references `Syncfusion.Maui.RichTextEditor` and targets .NET 10 for Android, iOS, Mac Catalyst, and Windows (Windows target is included when building on Windows).
+### Configure Azure OpenAI
 
-## Demo
+For local experimentation, set `BaseEndpoint`, `DeploymentName`, and `ApiKey` in `SmartRTEFormatter/Services/AzureOpenAIFormattingService.cs` to your own resource values. The configured base endpoint must be the URL expected by the code, which appends `/chat/completions`. The project does not read credentials from environment variables or a settings file.
 
-![AI-powered Rich Text Editor content formatting demo](AI-Powered-RTE-formatter.gif)
+Do not commit credentials or ship a client containing a long-lived API key. Use a secured backend for production. The sample's current placeholder values are not a verified working configuration.
 
-## Troubleshooting
+### Restore, Build, and Run
 
-### Path too long exception
+From the repository root:
 
-If you encounter a "Path Too Long" exception while building the project, close the IDE, move or rename the repository folder to a shorter path, and rebuild the project.
+```text
+dotnet restore "AI Solutions/RichTextEditor/AI powered RTE formatter/SmartRTEFormatter/SmartRTEFormatter.csproj"
+dotnet build "AI Solutions/RichTextEditor/AI powered RTE formatter/SmartRTEFormatter/SmartRTEFormatter.csproj" -f net10.0-android
+```
 
-### Azure OpenAI request fails
+Choose another target on its required build host. Launch the app, enter a few notes, select **Format text**, and review the result. Test that generated content is appropriate before using or sharing it.
 
-Verify that the configured base endpoint is reachable and that appending `/chat/completions` produces a valid endpoint for your Azure OpenAI API version. Confirm that the API key is valid and that `DeploymentName` matches a deployment available in the resource. The service reports unsuccessful HTTP responses as request failures.
+### Project Structure and Troubleshooting
 
-## License
+| Path | Purpose |
+| --- | --- |
+| `SmartRTEFormatter/Models/` | Structured document and formatting result models. |
+| `SmartRTEFormatter/Services/` | Azure request, JSON parsing, and HTML generation. |
+| `SmartRTEFormatter/ViewModel/` | Formatting command and page state. |
+| `SmartRTEFormatter/MainPage.xaml` | Rich text editor, action, busy state, and error display. |
+| `SmartRTEFormatter/MainPage.xaml.cs` | Page initialization and editor interactions. |
 
-Syncfusion has no liability for any damage or consequence that may arise from using or viewing the samples. The samples are for demonstrative purposes. If you choose to use or access the samples, you agree to not hold Syncfusion liable, in any form, for any damage related to use, for accessing, or viewing the samples. By accessing, viewing, or seeing the samples, you acknowledge and agree Syncfusion's samples will not allow you seek injunctive relief in any form for any claim related to the sample. If you do not agree to this, do not view, access, utilize, or otherwise do anything with Syncfusion's samples.
+For a failed request, check that the base endpoint plus `/chat/completions` matches the API route, and verify the key, deployment, and API version expected by the resource. Check the visible error for HTTP or JSON details. See [Syncfusion Rich Text Editor](https://help.syncfusion.com/maui/rich-text-editor/getting-started), [system requirements](https://help.syncfusion.com/maui/system-requirements), and [Azure AI documentation](https://learn.microsoft.com/azure/foundry/).
+
+## Responsible AI Considerations
+
+The source text is sent to Azure OpenAI. Avoid personal, confidential, or regulated content unless the service is approved for it. HTML encoding helps prevent returned text from being interpreted as markup, but it does not verify the accuracy or completeness of the document. Review the output against the source before use.
+
+## Limitations
+
+- The model may not preserve wording exactly despite the prompt.
+- Only the returned title, sections, paragraphs, and supported list types are rendered.
+- The sample has no save, export, collaboration, or document history feature.
+- Endpoint and credential values are source placeholders and are not securely managed.
+- The configuration guard does not catch all placeholder strings before sending a request.
+- Network or model availability is required; no offline formatter is provided.

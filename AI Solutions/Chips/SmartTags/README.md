@@ -1,83 +1,115 @@
-# AI-Powered Tag Generator in .NET MAUI
+# AI Tag Generator with .NET MAUI Chips
 
-This sample demonstrates AI-powered tag generation with the Syncfusion .NET MAUI Chips control. The application integrates Azure OpenAI to turn a natural-language description into relevant, context-aware tags that can be displayed as clean chip items.
+## Demo GIF
+
+![AI tag generator with Syncfusion Chips](SmartAITag.gif)
 
 ## Overview
 
-Tag generation is useful in content workflows, feature planning, and product discovery scenarios where users describe intent and need a short, structured set of keywords. This sample uses Azure OpenAI to interpret the description and return only tags from a curated vocabulary, so the results remain accurate, consistent, and UI-friendly.
+This sample demonstrates creating short tags from a text description and displaying them as Syncfusion chip items. A user describes a software feature or content idea, requests tags, and reviews the accepted labels in a wrapping layout.
 
-The AI-generated tags are displayed as chips with a polished loading state and a wrap layout that supports multiple rows without clipping. This makes the sample useful as a reference for smart labeling, content classification, and metadata suggestions inside MAUI applications.
+It is a focused integration demo, not a general-purpose content management system. The app uses Azure OpenAI to suggest labels from a fixed vocabulary, then filters the response locally so only known chip names are shown.
+
+## AI Capabilities
+
+### Vocabulary-Based Suggestions
+
+The system prompt asks the model to identify relevant labels from a curated vocabulary covering areas such as security, interface design, data, communication, payments, and analytics. It requests one tag per line, ordered by relevance, without bullets or explanations.
+
+### Local Result Validation
+
+The view model compares each returned line with the vocabulary without regard to case, converts recognized labels to their canonical spelling, removes duplicates, and displays at most 12. This filtering limits unexpected labels; it does not prove that the model's chosen tags accurately describe the input.
 
 ## Key Features
 
-- Syncfusion .NET MAUI Chips integration
-- Azure OpenAI-powered tag generation
-- Vocabulary-constrained output for valid chip labels
-- Case-insensitive parsing with canonical tag names and duplicate removal
-- Up to 12 accepted tags per response
-- Natural-language input for feature and content descriptions
-- Loading, empty, and results states in the UI
-- Wrapping chip layout for responsive display
-- Clear and regenerate workflow for repeated prompts
-- Cross-platform .NET MAUI application
+- Enter a natural-language description and select **Generate tags**.
+- Display a loading state while the request is in progress.
+- Show an error message when the service call fails.
+- Wrap chip labels across multiple rows.
+- Clear the query and results or dismiss an error.
+- Animate accepted tags into the result area.
 
-## Sample
+The chip list is cleared before a new request. An empty or unrecognized completion can leave the result area without tags; the app does not generate additional suggestions locally.
 
-```xaml
-<syncfusion:SfChipGroup Grid.Row="0"
-    x:Name="chipsControl"
-    ItemsSource="{Binding Tags}"
-    DisplayMemberPath="Name"
-    ChipType="Action"
-    ChipBackground="{StaticResource BrandAccent}"
-    ChipTextColor="White"
-    HorizontalOptions="Fill"
-    VerticalOptions="Start">
-    <syncfusion:SfChipGroup.ChipLayout>
-        <FlexLayout Direction="Row"
-                    Wrap="Wrap"
-                    JustifyContent="Start"
-                    AlignItems="Start"/>
-    </syncfusion:SfChipGroup.ChipLayout>
-</syncfusion:SfChipGroup>
+## AI Workflow
+
+```text
+Feature or content description
+              ↓
+       Azure OpenAI request
+              ↓
+ Vocabulary-constrained tag text
+              ↓
+Parse, canonicalize, deduplicate
+              ↓
+      Keep up to 12 tags
+              ↓
+       Wrapping chip group
 ```
 
-## AI integration
+The page passes the description to the view model. The AI service returns plain text; the view model splits it into lines and rejects entries that are not in the shared vocabulary. The view then adds the accepted tags to the displayed collection.
 
-`AzureOpenAITagService` uses Azure.AI.OpenAI 2.1.0. It creates an `AzureOpenAIClient`, gets the configured chat deployment, and sends system and user messages with `CompleteChatAsync`. Cancellation is passed through to the SDK. Authentication, missing-deployment, and empty-response errors are surfaced to the view model and shown in the UI.
+## AI Models and Services
 
-The system prompt constrains the model to `TagVocabulary`. The view model then validates each returned line against that vocabulary, canonicalizes names, removes duplicates, and limits the displayed results to 12 tags.
+`AzureOpenAITagService` uses the Azure OpenAI SDK (`Azure.AI.OpenAI` 2.1.0) to create a chat client for the configured deployment and call `CompleteChatAsync`. The request contains a fixed system prompt and the current user description. It does not maintain a prior conversation.
 
-## Azure OpenAI setup
+The model is asked for all relevant vocabulary tags, but the client limits displayed output to 12. The model's output is not a classification guarantee; users should check the tags before using them as metadata.
 
-The endpoint, deployment name, and API key are configured in `SmartAITags/SmartAITags/AIService/AzureOpenAITagService.cs`. Rotate any key that has been committed, and never commit credentials. This sample calls Azure OpenAI directly from the MAUI client, so a packaged app can expose a bundled key. Use a secured backend service to protect credentials in production.
+## Syncfusion Controls Used
 
-The project targets .NET 10 and uses the Azure.AI.OpenAI 2.1.0 NuGet package.
+| Control | Purpose |
+| --- | --- |
+| `SfChipGroup` | Displays accepted tags as action-style chips in a wrapping `FlexLayout`. |
+| `SfTextInputLayout` | Contains the multiline description editor and its hint. |
 
-## Output
+The page also uses standard MAUI buttons, labels, borders, and an activity indicator for actions and status.
 
-![Smart Tags demo](SmartAITag.gif)
+## Getting Started
 
-## Requirements to run the demo
+### Prerequisites and Platforms
 
-To run the demo, refer to https://help.syncfusion.com/maui/system-requirements
+- .NET 10 SDK and the .NET MAUI workload for the target.
+- An Azure OpenAI resource and chat deployment.
+- NuGet access to `Azure.AI.OpenAI` and `Syncfusion.Maui.Core`.
+- An authorized Syncfusion license where required for your use.
 
-## Prerequisites
+The project targets `net10.0-android` by default, adds `net10.0-ios` and `net10.0-maccatalyst` on non-Linux hosts, and adds `net10.0-windows10.0.19041.0` on Windows. iOS and Mac Catalyst require a supported Apple build host and workloads.
 
-Before running the sample, ensure that you have:
+### Configure Azure OpenAI
 
-- Visual Studio with the .NET 10 SDK and .NET MAUI workload installed
-- .NET 10 SDK with the .NET MAUI workload
-- Azure OpenAI resource and deployment
-- Syncfusion .NET MAUI Core package
-- Valid Syncfusion license key
+Set the endpoint, deployment name, and API key in `SmartAITags/SmartAITags/AIService/AzureOpenAITagService.cs`. These are source placeholders; the sample does not read them from environment variables. Use a local-only development value and never commit a real key. Because a packaged client can expose its credentials, use a secured backend for production.
 
-## Troubleshooting
+### Restore, Build, and Run
 
-### Path too long exception
+From the repository root:
 
-If you encounter a "Path Too Long" exception while building the project, close Visual Studio, rename the repository folder to a shorter name, and rebuild the project.
+```text
+dotnet restore "AI Solutions/Chips/SmartTags/SmartAITags/SmartAITags.csproj"
+dotnet build "AI Solutions/Chips/SmartTags/SmartAITags/SmartAITags.csproj" -f net10.0-android
+```
 
-## License
+For iOS or Mac Catalyst, build on macOS and select the corresponding target framework. On Windows, use the Windows target. Launch the app from Visual Studio or VS Code, enter a short feature description, and select **Generate tags**.
 
-Syncfusion has no liability for any damage or consequence that may arise from using or viewing the samples. The samples are for demonstrative purposes. If you choose to use or access the samples, you agree to not hold Syncfusion liable, in any form, for any damage related to use, for accessing, or viewing the samples. By accessing, viewing, or seeing the samples, you acknowledge and agree Syncfusion's samples will not allow you seek injunctive relief in any form for any claim related to the sample. If you do not agree to this, do not view, access, utilize, or otherwise do anything with Syncfusion's samples.
+### Project Structure and Troubleshooting
+
+| Path | Purpose |
+| --- | --- |
+| `SmartAITags/SmartAITags/AIService/` | Azure OpenAI service and interface. |
+| `SmartAITags/SmartAITags/Model/` | Tag item model. |
+| `SmartAITags/SmartAITags/View/` | Input, result states, and chip templates. |
+| `SmartAITags/SmartAITags/ViewModel/` | Request lifecycle, validation, and tag collection. |
+
+For a 401 error, confirm that the key belongs to the resource at the configured endpoint. For a 404, check the deployment name. Build failures may also result from missing MAUI workloads or a long repository path. See [Syncfusion Chips](https://help.syncfusion.com/maui/chips/getting-started), [system requirements](https://help.syncfusion.com/maui/system-requirements), [Azure AI documentation](https://learn.microsoft.com/azure/foundry/), and [.NET MAUI documentation](https://learn.microsoft.com/dotnet/maui/).
+
+## Responsible AI Considerations
+
+The description is sent to Azure OpenAI. Do not submit confidential feature plans, personal information, or secrets. Tag suggestions can be incomplete or misleading; review labels before storing, publishing, or using them for access, compliance, or security decisions.
+
+## Limitations
+
+- Results are limited to the vocabulary embedded in the sample; an appropriate new tag cannot be generated.
+- The AI may choose irrelevant vocabulary entries, even though unknown entries are removed.
+- The displayed list is capped at 12, regardless of how many tags the model returns.
+- The vocabulary and prompt are maintained in source code.
+- The client contains credential placeholders and has no secure runtime configuration.
+- Tags and descriptions are not saved to a backend or shared across sessions.

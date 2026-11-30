@@ -1,55 +1,164 @@
-# AI-Powered Context-Aware Suggestions in .NET MAUI AI AssistView
+# Context-Aware Suggestions with Syncfusion .NET MAUI AI AssistView
 
-This sample demonstrates how to build an intelligent conversational experience using the Syncfusion® .NET MAUI AI AssistView (`SfAIAssistView`) control and Azure OpenAI.
+![Context-aware suggestions in .NET MAUI AI AssistView](context_aware_suggestions.gif)
 
-The application generates AI responses and dynamically provides context-aware suggestions based on the current conversation. These suggestions help users continue learning or explore related topics without manually typing additional prompts.
+## Overview
 
-## Features
+This focused .NET MAUI sample demonstrates connecting Syncfusion `SfAIAssistView` to Azure OpenAI. A user sends a prompt, sees a generated answer, and can tap suggested follow-up questions displayed with that response.
 
-- Azure OpenAI integration
-- AI-generated responses
-- Context-aware follow-up suggestions
-- Built-in response actions (Like, Dislike, and Copy)
-- Initial prompt suggestions
-- MVVM architecture
-- .NET MAUI implementation using Syncfusion AI AssistView
+The sample is about integrating one control with an AI service, not a complete learning application. It demonstrates the request command, response and suggestion templates, initial prompt suggestions, and built-in response actions.
 
-## How It Works
+## AI Capabilities
 
-1. The user submits a prompt through the AI AssistView.
-2. The prompt is sent to Azure OpenAI.
-3. Azure OpenAI returns a structured JSON response containing:
-   - AI-generated answer
-   - Four context-aware suggestions
-4. The response is displayed in the AI AssistView.
-5. Suggested follow-up prompts are shown below the response, allowing users to continue the conversation with a single tap.
+### Answer and Follow-Up Suggestions
 
-## Demo
+The service sends the current user prompt with a system instruction asking Azure OpenAI for an answer and four short, related follow-up suggestions. It asks for JSON fields named `answer` and `suggestions`. Suggestions are placed below the response in a horizontal layout.
 
-The following video demonstrates AI-generated responses with context-aware follow-up suggestions.
+The service sends only the latest prompt; previous chat turns and earlier suggestions are not included. The model therefore cannot reliably avoid repeating suggestions from earlier responses.
 
-![.NET MAUI AIAssistView With Context Aware Suggestions.](context_aware_suggestions.gif)
+### Initial Suggestions
 
-## Requirements to run the demo
+Before the conversation starts, the app displays four fixed Python prompts: Python Basics, Python Roadmap, Python Practice Projects, and Best Resources for Python. These are sample UI values, not AI-generated recommendations.
 
-To run the demo, refer to https://help.syncfusion.com/maui/system-requirements
+### Response Parsing and Errors
 
-## Prerequisites
+The service attempts to extract a JSON object and deserialize it into `ContextSuggestionResponse`. If the result is not parseable, it displays the raw model text as the answer. It also returns empty content for an empty completion and an error message when a request fails.
 
-Before running the sample, ensure that you have:
+## Key Features
 
-- Visual Studio 2022 with .NET MAUI workload installed
-- .NET 9 or later
-- Azure OpenAI resource and deployment
-- Syncfusion .NET MAUI Data Grid package
-- Valid Syncfusion license key
+### AssistView Interaction
 
-## Troubleshooting
+`SfAIAssistView` owns the request bubble. Its `RequestCommand` extracts the prompt, calls the view model, and adds only the returned response, avoiding a duplicate user message.
 
-### Path too long exception
+### Suggestions and Actions
 
-If you encounter a "Path Too Long" exception while building the project, close Visual Studio, rename the repository folder to a shorter name, and rebuild the project.
+The control displays the four initial suggestions before chat and response-specific suggestions afterward. The sample defines separate templates for each. Built-in response actions are enabled for Like, Dislike, and Copy.
 
-## License
+### Scrolling and Presentation
 
-Syncfusion has no liability for any damage or consequence that may arise from using or viewing the samples. The samples are for demonstrative purposes. If you choose to use or access the samples, you agree to not hold Syncfusion liable, in any form, for any damage related to use, for accessing, or viewing the samples. By accessing, viewing, or seeing the samples, you acknowledge and agree Syncfusion's samples will not allow you seek injunctive relief in any form for any claim related to the sample. If you do not agree to this, do not view, access, utilize, or otherwise do anything with Syncfusion's samples.
+The AssistView scrolls to the latest request, can auto-scroll to the bottom, and displays a scroll-to-bottom button. A custom request-item template styles the user's prompt; response suggestions use a horizontal arrangement.
+
+## AI Workflow
+
+```text
+Initial Python Prompt or User Request
+                  ↓
+             SfAIAssistView
+                  ↓
+          RequestCommand / ViewModel
+                  ↓
+       System Prompt + Current Prompt
+                  ↓
+           Azure OpenAI Chat
+                  ↓
+     Parse answer and suggestions JSON
+                  ↓
+       Response bubble + suggestion chips
+```
+
+## AI Models and Services
+
+### Azure OpenAI
+
+`ContextAwareAzureAIService` uses `AzureOpenAIClient` and `OpenAI.Chat`. It selects the chat deployment configured in the base service and makes one completion request per user prompt. The deployment is not fixed by the sample.
+
+### Response Contract
+
+| Field | Purpose |
+| --- | --- |
+| `answer` | Text shown as the assistant response. |
+| `suggestions` | Follow-up prompt strings shown beneath the response. |
+
+`ContextSuggestionResponse` maps these JSON fields to the view model. The prompt requests exactly four suggestions under four words each, but the code does not validate the returned count or word length.
+
+### Application Structure
+
+| Component | Purpose |
+| --- | --- |
+| `Views/ContextAwareSuggestionsPage.xaml` | Configures `SfAIAssistView`, bindings, actions, and templates. |
+| `ViewModel/ContextAwareSuggestionsViewModel.cs` | Loads initial suggestions and handles requests. |
+| `AIService/ContextAwareAzureAIService.cs` | Builds the prompt, calls Azure OpenAI, and parses the response. |
+| `AIService/AzureBaseService.cs` | Holds the endpoint, API key, and deployment settings. |
+| `AIService/ContextSuggestionResponse.cs` | Represents the answer and suggestions. |
+| `MauiProgram.cs` | Registers the AI service and view model. |
+
+## Syncfusion Controls Used
+
+| Control or feature | Use in this sample |
+| --- | --- |
+| `SfAIAssistView` | Hosts prompts, responses, suggestions, and response actions. |
+| `AssistItems` | Binds the conversation collection. |
+| `Suggestions` | Binds the fixed initial prompt suggestions. |
+| `RequestCommand` | Sends user requests to the view model. |
+| `ResponseSuggestionTemplate` | Styles suggestions attached to an answer. |
+| `SuggestionTemplate` | Styles initial suggestions. |
+| `RequestItemTemplate` | Styles user prompt bubbles. |
+
+## Getting Started
+
+### Prerequisites
+
+- .NET 10 SDK and the .NET MAUI workload for the target platform.
+- NuGet access to the project packages, including `Syncfusion.Maui.AIAssistView` and `Azure.AI.OpenAI`.
+- An Azure OpenAI resource and chat deployment for live responses.
+
+The project also references `CommunityToolkit.Mvvm`, `Azure.Identity`, and `Newtonsoft.Json`. It does not reference the Syncfusion DataGrid package.
+
+### Supported Platforms
+
+| Platform | Target framework | Build host |
+| --- | --- | --- |
+| Android | `net10.0-android` | Android workload. |
+| iOS | `net10.0-ios` | macOS with Apple toolchain. |
+| Mac Catalyst | `net10.0-maccatalyst` | macOS with Apple toolchain. |
+| Windows | `net10.0-windows10.0.19041.0` | Windows. |
+
+### Configure Azure OpenAI
+
+Set the following properties in `AIService/AzureBaseService.cs` for a local run:
+
+| Property | Value to provide |
+| --- | --- |
+| `Endpoint` | Your Azure OpenAI resource endpoint. |
+| `ApiKey` | Your Azure OpenAI API key. |
+| `DeploymentName` | The chat deployment name in that resource. |
+
+The current sample uses placeholder properties and does not load these values from environment variables. Do not commit real credentials; use secure configuration if adapting the sample for production.
+
+### Restore, Build, and Run
+
+From `AI Solutions/AIAssistView/Context Aware Suggestions`:
+
+```text
+dotnet restore ContextAwareSuggestions.slnx
+dotnet build ContextAwareSuggestions/ContextAwareSuggestions.csproj -t:Run -f net10.0-android
+```
+
+Use the Windows target on Windows, or the iOS and Mac Catalyst targets on macOS. Run the app, select one of the Python suggestions or enter a prompt, and tap a response suggestion to continue.
+
+The app registers a Syncfusion license in `App.xaml.cs`. Confirm that the registration is suitable for the sample; do not copy license values into this README.
+
+### Troubleshooting and Documentation
+
+- **Authentication or connection error:** Check the endpoint, key, deployment name, and network connection.
+- **Raw text appears instead of suggestion chips:** The response may not contain JSON that can be deserialized.
+- **Timeout message:** The request cancellation interval and displayed timeout text currently differ; see Limitations.
+- **Build target unavailable:** iOS and Mac Catalyst require macOS; Windows requires Windows.
+
+Documentation: [Syncfusion AI AssistView](https://help.syncfusion.com/maui/aiassistview/getting-started), [Syncfusion .NET MAUI system requirements](https://help.syncfusion.com/maui/system-requirements), [Azure OpenAI](https://learn.microsoft.com/azure/ai-services/openai/), and [.NET MAUI](https://learn.microsoft.com/dotnet/maui/).
+
+## Responsible AI Considerations
+
+The current prompt is sent to Azure OpenAI. Avoid confidential or personal information and review generated answers before relying on them. The sample does not retain prior conversation context in AI requests, so follow-up answers may not reflect earlier messages.
+
+The generated suggestions are model output, not verified learning resources. Check factual or instructional advice against trusted sources.
+
+## Limitations
+
+- The service sends only the current prompt, not the visible conversation history.
+- The prompt requests four suggestions, but count and word length are not validated.
+- The sample JSON in the system prompt is malformed, which can make valid structured output less reliable.
+- If JSON parsing fails, the response is shown as raw answer text and suggestions may be absent.
+- The cancellation source is set to 60 seconds, while the timeout message says 20 seconds.
+- Endpoint, key, and deployment are placeholder properties in source, not environment-based settings.
+- The pre-chat suggestions are fixed Python examples.

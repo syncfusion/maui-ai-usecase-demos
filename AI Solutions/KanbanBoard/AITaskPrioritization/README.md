@@ -1,79 +1,112 @@
-# AI Task Prioritization Engine with MAUI Kanban Board
+# AI Task Prioritization with .NET MAUI Kanban
 
-This sample demonstrates an AI-driven task prioritization engine with a .NET MAUI Kanban Board. The application leverages an AI task prioritization engine to automatically analyze tasks and reorder them based on business impact, dependencies, and due dates.
+## Demo GIF
+
+![AI task prioritization in Syncfusion Kanban](Kanban%20Board.gif)
 
 ## Overview
 
-Managing large numbers of tasks often requires continuous prioritization. This sample uses an AI model to evaluate task information and automatically determine the most important work items.
+This sample demonstrates reordering task cards in Syncfusion `SfKanban` after an AI prioritization request. It includes a seeded project board with To Do, In Progress, Code Review, and Done columns. Select the AI action to reorder unfinished tasks, then continue managing cards on the board.
 
-The AI engine considers:
+The sample is a control integration demo, not a project-management service. The task data is held in memory and there is no connection to an issue tracker or team database.
 
-   - Due dates and urgency
-   - Task impact on business operations
-   - Dependencies between tasks
-   - Critical system components such as APIs, payments, and security
-   - Lower-priority UI or cosmetic changes
+## AI Capabilities
 
-The prioritized tasks are then displayed in a visually organized Syncfusion MAUI Kanban Board, helping teams focus on the most important work first.
+The service sends active task titles, descriptions, and due dates to an Azure OpenAI chat deployment. The prompt asks for a JSON array of task titles ranked by urgency and business impact. The sample's prompt mentions dependencies, but the request does not include structured dependency data; the model cannot reliably evaluate actual task relationships.
+
+Completed tasks are excluded from AI ranking and kept in their existing order after active tasks. If the response is empty, invalid, or takes longer than three seconds, the app sorts active tasks by due date instead.
 
 ## Key Features
 
-   - Syncfusion .NET MAUI Kanban Board integration
-   - AI-driven task prioritization
-   - Automatic ranking based on due date and impact
-   - Dependency-aware task ordering
-   - Drag-and-drop workflow management
-   - Custom Kanban column styling
-   - Cross-platform .NET MAUI application
+- View seeded task cards in four Kanban columns.
+- Request AI-based ordering of active tasks.
+- Keep completed cards out of the active-task ranking.
+- Use due-date sorting when AI output is unavailable or invalid.
+- Drag and drop cards to manage workflow status.
+- Show a short progress or completion message and a temporary visual emphasis on top tasks.
 
-## Sample
+The sample changes only card order and indexes; it does not change task descriptions, due dates, or business status based on the model.
 
-```xaml
-    <kanban:SfKanban x:Name="kanbanBoard" Grid.Row="1" ItemsSource="{Binding Cards}"
-                     ColumnMappingPath="Category" SortingMappingPath="Index"
-                     AutoGenerateColumns="False" CardTemplate="{StaticResource CardTemplate}">
+## AI Workflow
 
-        <kanban:SfKanban.Resources>
-            <kanban:KanbanPlaceholderStyle x:Key="PlaceholderStyle" Background="#FAC7AD"
-                                    SelectionIndicatorBackground="#FAC7AD"
-                                    SelectionIndicatorStroke="#914C00">
-
-                <kanban:KanbanPlaceholderStyle.SelectionIndicatorTextStyle>
-                    <kanban:KanbanTextStyle TextColor="#914C00" />
-                </kanban:KanbanPlaceholderStyle.SelectionIndicatorTextStyle>
-
-            </kanban:KanbanPlaceholderStyle>
-        </kanban:SfKanban.Resources>
-
-        <kanban:KanbanColumn Title="To Do" Categories="Open" Background="#DAE0E3"
-                        PlaceholderStyle="{StaticResource PlaceholderStyle}" />
-
-        <kanban:KanbanColumn Title="In Progress" Categories="In Progress" Background="#D6EAF5"
-                        PlaceholderStyle="{StaticResource PlaceholderStyle}" />
-
-        <kanban:KanbanColumn Title="Review" Categories="Code Review" Background="#FFF8DC"
-                        PlaceholderStyle="{StaticResource PlaceholderStyle}" />
-
-        <kanban:KanbanColumn Title="Done" Categories="Done" Background="#DCEDDC" AllowDrag="False"
-                        PlaceholderStyle="{StaticResource PlaceholderStyle}" />
-
-    </kanban:SfKanban>
+```text
+Seeded Kanban cards
+          ↓
+Separate active and completed tasks
+          ↓
+Send active title, description, and due date
+          ↓
+Azure OpenAI returns ordered titles
+          ↓
+Parse response or sort by due date
+          ↓
+Reorder cards in SfKanban
 ```
 
-## Output
+The UI behavior disables the action during processing, fades the board, and restores it when ordering finishes. The returned array is used to sort the active cards. The completed cards are then appended in their previous order.
 
-![Kanban Board](<Kanban Board.gif>)
+## AI Models and Services
 
-## Requirements to run the demo
+`AzureOpenAIBaseService` creates an `AzureOpenAIClient` and adapts it to `Microsoft.Extensions.AI`'s `IChatClient`. The configured Azure deployment determines the model. Credentials are currently source-code placeholders in `AzureOpenAIBaseService.cs`; the sample does not load them from environment variables or a settings file.
 
-To run the demo, refer to [System Requirements for .NET MAUI](https://help.syncfusion.com/maui/system-requirements)
+The behavior uses a three-second timeout and falls back to local due-date sorting for empty, timed-out, or unparseable responses. In those cases the completion message still says prioritization completed, so the UI does not clearly distinguish AI ordering from fallback ordering.
 
-## Troubleshooting:
+## Syncfusion Controls Used
 
-### Path too long exception
+| Control | Purpose |
+| --- | --- |
+| `SfKanban` | Displays task cards across workflow columns and supports drag-and-drop. |
+| `SfButton` | Starts AI prioritization. |
 
-If you encounter a "Path Too Long" exception while building the project, close Visual Studio, rename the repository folder to a shorter name, and rebuild the project.
+Card templates, status labels, and visual effects use standard MAUI views and sample view-model code.
 
-## License
+## Getting Started
 
-Syncfusion has no liability for any damage or consequence that may arise from using or viewing the samples. The samples are for demonstrative purposes. If you choose to use or access the samples, you agree to not hold Syncfusion liable, in any form, for any damage related to use, for accessing, or viewing the samples. By accessing, viewing, or seeing the samples, you acknowledge and agree Syncfusion's samples will not allow you seek injunctive relief in any form for any claim related to the sample. If you do not agree to this, do not view, access, utilize, or otherwise do anything with Syncfusion's samples.
+### Prerequisites and Platforms
+
+- .NET 10 SDK and the .NET MAUI workload for your target.
+- An Azure OpenAI resource and chat deployment if testing the AI path.
+- NuGet access to `Azure.AI.OpenAI`, `Microsoft.Extensions.AI.OpenAI`, `Syncfusion.Maui.Kanban`, and `Syncfusion.Maui.Buttons`.
+- An authorized Syncfusion license where required for your use.
+
+The project targets `net10.0-android`, adds iOS and Mac Catalyst on non-Linux hosts, and adds `net10.0-windows10.0.19041.0` on Windows. Apple targets require a supported macOS toolchain.
+
+### Configure the AI Service
+
+For local experimentation, replace the endpoint, deployment, and key placeholders in `AITaskPrioritization/AzureOpenAIBaseService.cs` with values for your own Azure resource. Do not commit credentials or distribute a client containing a long-lived API key. Use a secured backend for production. The sample's due-date fallback works when the model response cannot be used, but source placeholders prevent a successful Azure request until configured.
+
+### Restore, Build, and Run
+
+From the repository root:
+
+```text
+dotnet restore "AI Solutions/KanbanBoard/AITaskPrioritization/AITaskPrioritization/AITaskPrioritization.csproj"
+dotnet build "AI Solutions/KanbanBoard/AITaskPrioritization/AITaskPrioritization/AITaskPrioritization.csproj" -f net10.0-android
+```
+
+Choose another target only when its workload and build host are available. Launch the app from Visual Studio or VS Code, review the sample cards, and select the AI action. Drag cards between columns to explore the Kanban interaction.
+
+### Project Structure and Troubleshooting
+
+| Path | Purpose |
+| --- | --- |
+| `AITaskPrioritization/KanbanAIReorderBehavior.cs` | Builds the prompt, requests a ranking, and updates the board. |
+| `AITaskPrioritization/AzureOpenAIBaseService.cs` | Azure client setup and chat request. |
+| `AITaskPrioritization/CardDetails.cs` | Task-card data and display properties. |
+| `AITaskPrioritization/ViewModel.cs` | In-memory sample tasks. |
+| `AITaskPrioritization/MainPage.xaml` | Kanban columns and AI action. |
+
+If the button reports invalid credentials, check the source placeholders and Azure resource values. If an AI result is not applied, the app may have timed out or received invalid JSON and sorted by due date instead. A Windows build can also fail on long repository paths; move the repository to a shorter path and rebuild. See [Syncfusion Kanban](https://help.syncfusion.com/maui/kanban-board/getting-started), [system requirements](https://help.syncfusion.com/maui/system-requirements), and [Azure AI documentation](https://learn.microsoft.com/azure/foundry/).
+
+## Responsible AI Considerations
+
+Task titles, descriptions, and due dates are sent to Azure OpenAI. Use demonstration or approved information only. Review the resulting order with the team; the model does not know unprovided dependencies, workload, or business context, and its ranking should not replace a project owner's decision.
+
+## Limitations
+
+- The sample uses a fixed in-memory task list and does not persist board changes.
+- Structured task dependencies are not included in the AI request.
+- The prompt requests task titles, so duplicate titles can make the returned order ambiguous.
+- A three-second timeout or invalid response falls back to due-date ordering without a distinct fallback warning.
+- Source-code credentials are placeholders and are not safe for production distribution.
+- No task editing, team synchronization, or audit trail is implemented.

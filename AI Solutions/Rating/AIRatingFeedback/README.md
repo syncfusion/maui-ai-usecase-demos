@@ -1,105 +1,114 @@
-# AI-Powered Feedback in .NET MAUI Rating
+# AI Feedback Rating with .NET MAUI Rating
 
-This sample demonstrates AI-powered customer support feedback rating in a .NET MAUI application. It uses Azure OpenAI to analyze written feedback and suggest a satisfaction rating displayed with the Syncfusion .NET MAUI Rating control.
+## Demo GIF
+
+![AI feedback rating in Syncfusion Rating](AIRatingFeedback.gif)
 
 ## Overview
 
-Customer feedback often describes a support experience in natural language rather than as a numeric score. This sample evaluates the feedback sentiment and aspects such as issue resolution, response time, and helpfulness, then suggests a rating from 0 to 5.
+This sample demonstrates using written customer-support feedback to suggest a satisfaction score in Syncfusion `SfRating`. A user describes an experience, and the app asks Azure OpenAI to return a value from 0 to 5. The suggested rating appears as a read-only five-star control.
 
-The rating updates as the user enters feedback. A brief typing pause prevents unnecessary AI requests while the user is still writing. If Azure OpenAI is not configured, the app shows a "Configuration Required" alert at startup so the cause is obvious.
+This is a focused control integration sample, not a customer-feedback management system. It does not save feedback or ratings.
+
+## AI Capabilities
+
+The model is prompted to assess the described support experience using factors such as issue resolution, response time, professionalism, helpfulness, and expressed satisfaction. It returns one decimal number, and the app parses it using invariant culture and clamps it to the range 0.0–5.0.
+
+The model can return a score that does not reflect the user's intent or actual service quality. The score is a suggestion, not a verified measurement or a substitute for a direct survey response.
 
 ## Key Features
 
-   - Syncfusion .NET MAUI Rating control integration
-   - Azure OpenAI-powered feedback analysis
-   - Suggested satisfaction rating from 0.0 to 5.0
-   - Rating updates as feedback is entered
-   - Debounced requests while typing
-   - Request-version guard so a slow AI response cannot overwrite a newer one
-   - Loading indicator and visible error message while feedback is being analyzed
-   - Cross-platform .NET MAUI application
+- Enter up to 300 characters of support feedback.
+- Wait for a 500 ms pause in typing before making a request.
+- Show an activity indicator while Azure OpenAI evaluates the text.
+- Display a read-only rating from 0 to 5.
+- Cancel an earlier request when the text changes.
+- Ignore stale responses so an older result cannot overwrite a newer one.
+- Show configuration and request errors in the app.
 
-## Sample
+Clearing the editor resets the score to zero and cancels pending analysis. No feedback history or export feature is implemented.
 
-```xaml
-<inputLayout:SfTextInputLayout CharMaxLength="300"
-                               ShowCharCount="True">
-    <Editor Placeholder="Describe your customer support experience..."
-            TextChanged="OnFeedbackTextChanged" />
-</inputLayout:SfTextInputLayout>
+## AI Workflow
 
-<rating:SfRating ItemCount="5"
-                 ItemSize="32"
-                 Value="{Binding Rating, Mode=OneWay}"
-                 IsReadOnly="True" />
+```text
+Feedback text changes
+          ↓
+Cancel prior request and reset score
+          ↓
+Wait 500 ms and verify request version
+          ↓
+Send feedback to Azure OpenAI
+          ↓
+Parse numeric response and clamp 0–5
+          ↓
+Update read-only SfRating
 ```
 
-The Rating control is bound to `MainViewModel.Rating`. `MainViewModel` owns the debounce, the per-request cancellation token, and the request-version guard.
+The app validates the endpoint format and required credential values at startup. When a request fails, the view model presents an error message. Cancellation and a request-version check prevent a late response from updating the visible score.
 
-## Output
+## AI Models and Services
 
-![AI Rating Feedback](AIRatingFeedback.gif)
+`OpenAIService` uses `AzureOpenAIClient` and the Azure AI OpenAI chat-completions API. The service reads endpoint, deployment, and key from `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT_NAME`, and `AZURE_OPENAI_API_KEY`. The deployment determines the model; the code requests a single numeric answer rather than a structured explanation.
 
-## Requirements to run the demo
+The app uses `CommunityToolkit.Mvvm`-style observable view-model logic and Syncfusion `SfRating`, `SfCardView`, and `SfTextInputLayout`. No local AI fallback is registered.
 
-To run the demo, refer to https://help.syncfusion.com/maui/system-requirements
+## Syncfusion Controls Used
 
-## Prerequisites
+| Control | Purpose |
+| --- | --- |
+| `SfRating` | Displays the suggested score as a read-only five-star rating. |
+| `SfCardView` | Holds the feedback and rating experience in a card. |
+| `SfTextInputLayout` | Provides the character-limited feedback editor container. |
 
-Before running the sample, ensure that you have:
+The multiline editor, activity indicator, and error label are standard MAUI controls.
 
-- Visual Studio with .NET MAUI workload installed
-- .NET 10 SDK or later
-- Azure OpenAI resource and chat deployment
-- Valid Syncfusion license key (community licence is acceptable for evaluation)
+## Getting Started
 
-### Azure OpenAI credentials
+### Prerequisites and Platforms
 
-Set the following environment variables before launching the app:
+- .NET 10 SDK and the .NET MAUI workload for your target.
+- An Azure OpenAI resource with a chat deployment.
+- NuGet access to `Azure.AI.OpenAI`, `Syncfusion.Maui.Inputs`, `Syncfusion.Maui.Cards`, and `Syncfusion.Maui.Core`.
+- An authorized Syncfusion license where required for your use.
 
-| Variable | Description |
-|----------|-------------|
-| `AZURE_OPENAI_ENDPOINT` | Your Azure OpenAI endpoint, e.g. `https://your-resource.openai.azure.com/` |
-| `AZURE_OPENAI_DEPLOYMENT_NAME` | Name of the chat deployment |
-| `AZURE_OPENAI_API_KEY` | API key for the Azure OpenAI resource |
+The project targets `net10.0-android`, adds iOS and Mac Catalyst on non-Linux hosts, and adds `net10.0-windows10.0.19041.0` on Windows. Apple targets require a supported macOS toolchain.
 
-You can set them in your IDE launch profile, in your shell, or in the project's debug properties. The app reads the variables at startup and surfaces a "Configuration Required" alert if any value is missing or the endpoint is malformed.
+### Configure Azure OpenAI
 
-### Syncfusion license key
+The app reads the three environment variables above when `OpenAIService` is constructed. Ensure the values are available to the running app process, not only to a separate terminal. Mobile packaged apps may not inherit shell variables, so use an appropriate development configuration. Do not package a long-lived key in a distributed client; use a secured backend for production.
 
-Set the `SYNCFUSION_LICENSE_KEY` environment variable to your license key before launching the app. Without a valid license, Syncfusion controls render a watermark or trial dialog.
+### Restore, Build, and Run
 
-## Rating scale
+From the repository root:
 
-The model returns a single decimal between `0.0` and `5.0`:
+```text
+dotnet restore "AI Solutions/Rating/AIRatingFeedback/AIRatingFeedback/AIRatingFeedback.csproj"
+dotnet build "AI Solutions/Rating/AIRatingFeedback/AIRatingFeedback/AIRatingFeedback.csproj" -f net10.0-android
+```
 
-- `0.0` — not enough information, gibberish, or unrelated text
-- `0.1–1.0` — extremely dissatisfied
-- `1.1–2.0` — dissatisfied
-- `2.1–3.0` — mixed / neutral
-- `3.1–4.0` — generally satisfied
-- `4.1–5.0` — highly satisfied
+Select another supported target on its required build host. Launch the app, enter a short description of a support experience, and pause typing to see the suggested rating. Try clearing or replacing the text to verify cancellation and refresh behavior.
 
-The rating is clamped into that range before being applied to the UI.
+### Project Structure and Troubleshooting
 
-## Data flow
+| Path | Purpose |
+| --- | --- |
+| `AIRatingFeedback/Services/OpenAIService.cs` | Credential validation and Azure rating request. |
+| `AIRatingFeedback/ViewModels/MainViewModel.cs` | Debounce, cancellation, stale-response protection, and UI state. |
+| `AIRatingFeedback/MainPage.xaml` | Rating card, editor, busy indicator, and error label. |
+| `AIRatingFeedback/MainPage.xaml.cs` | Forwards editor text changes to the view model. |
+| `AIRatingFeedback/MauiProgram.cs` | Registers services and applies platform editor styling. |
 
-`MainPage` listens for `Editor.TextChanged`, delegates to `MainViewModel.OnFeedbackChanged`, which:
+If the startup alert appears, confirm that all three environment variables are valid and available to the app process. If the score does not update, check the visible error message and verify the deployment name. See [Syncfusion Rating](https://help.syncfusion.com/maui/rating/getting-started), [Syncfusion Cards](https://help.syncfusion.com/maui/cards/getting-started), [system requirements](https://help.syncfusion.com/maui/system-requirements), and [Azure AI documentation](https://learn.microsoft.com/azure/foundry/).
 
-1. Cancels the previous in-flight request.
-2. Increments a request version stamp.
-3. Waits 500 ms (debounce) and re-checks the version.
-4. Calls `OpenAIService.GetSuggestedRatingAsync` with the cancellation token.
-5. After the response, re-checks the version before publishing the rating, so a stale response cannot overwrite a newer one.
+## Responsible AI Considerations
 
-If the call fails, `ErrorMessage` is set and rendered as a red label below the editor.
+Feedback text is sent to Azure OpenAI. Do not enter personal, financial, or confidential information unless its use is approved. The generated score is subjective and may be inconsistent across similar text. Treat it as an optional signal and let a person review the original feedback before acting.
 
-## Troubleshooting
+## Limitations
 
-### Path too long exception
-
-If you encounter a "Path Too Long" exception while building the project, close Visual Studio, rename the repository folder to a shorter name, and rebuild the project.
-
-## License
-
-Syncfusion has no liability for any damage or consequence that may arise from using or viewing the samples. The samples are for demonstrative purposes. If you choose to use or access the samples, you agree to not hold Syncfusion liable, in any form, for any damage related to use, for accessing, or viewing the samples. By accessing, viewing, or seeing the samples, you acknowledge and agree Syncfusion's samples will not allow you seek injunctive relief in any form for any claim related to the sample. If you do not agree to this, do not view, access, utilize, or otherwise do anything with Syncfusion's samples.
+- The editor accepts up to 300 characters and supports one feedback item at a time.
+- A 500 ms debounce reduces calls but does not guarantee a response for every edit.
+- The score is a model-generated suggestion and is not calibrated or independently validated.
+- The control is read-only; users cannot manually select or correct the suggested rating.
+- No feedback, rating, or analysis history is stored.
+- Azure credentials are required for analysis; there is no offline fallback.
