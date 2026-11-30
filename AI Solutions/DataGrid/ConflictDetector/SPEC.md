@@ -34,7 +34,7 @@ Both cannot be enforced at the same time. The product must detect that conflict 
 
 ## Solution
 
-Users import a requirement set (Excel or CSV), review it in a Syncfusion DataGrid, run a single AI analysis that looks for contradictions across the set, review conflict status, the conflicting requirement, and the AI explanation in that same grid, open a pair for full detail and a suggested resolution, and export an Excel or PDF report.
+Users import a requirement set (Excel or CSV), review it in a Syncfusion DataGrid, run a single AI analysis that looks for contradictions across the set, review only the conflicting pairs (Requirement A, Requirement B, status, and explanation) in a conflict-pair grid, open a pair for full detail and a suggested resolution, and export an Excel or PDF report. The final output shows conflict pairs only, not every imported requirement. The AI response must be structured JSON; non-JSON responses are failures. For large datasets, the analyzer may first identify potentially conflicting requirements and then validate only those candidate pairs.
 
 The DataGrid is the hero workspace. Users spend most of their time reviewing conflicts, filtering, searching, and reading explanations. No dashboards or extra visualizations.
 
@@ -45,8 +45,10 @@ Storage is in-memory only for the current session. There is no SQLite database a
 - Import requirement data (XLSX and CSV)
 - Hold the imported set in memory
 - Run AI-based conflict analysis (cross-requirement contradiction detection only)
-- Show contradictory pairs, explanations, and suggested resolutions
+- Show contradictory pairs only (not every imported requirement), with explanations and suggested resolutions
 - Filter, sort, and search findings in the DataGrid
+- Require a structured JSON AI response; treat non-JSON responses as analysis failures
+- For large datasets, optionally identify candidate pairs first and validate only those pairs
 - Export conflict reports (Excel and PDF)
 
 ## Out of scope
@@ -76,7 +78,7 @@ These capabilities are not included, so the showcase stays on one AI capability:
 1. **Import requirements** from Excel or CSV.
 2. **Review imported data** in the DataGrid (Requirement ID, Requirement Text).
 3. **Detect conflicts.** The user clicks Detect Conflicts. AI analyzes the full in-memory set and identifies contradictions.
-4. **Review findings** in the DataGrid: conflict status, conflicting requirement, AI explanation. Filter, search, and open a pair for detail.
+4. **Review findings** in the conflict-pair grid. The final output shows only conflict pairs (Requirement A, Requirement B, Status, Explanation), not every imported requirement. Filter, search, and open a pair for detail.
 5. **Export results** as Excel or PDF.
 
 ## User stories
@@ -102,7 +104,7 @@ As a product manager, I want to see the imported requirements in the DataGrid so
 
 Acceptance checks:
 
-- Before analysis, Conflict Status, Conflicting Requirement, and AI Explanation are empty (or show a not-analyzed state, consistently).
+- Before analysis, the hero grid shows the imported requirements (Requirement ID and Requirement Text) so the user can confirm the set. Conflict columns are not shown as findings yet.
 - Optional KPI cards, if shown, display Total Requirements equal to the in-memory count, Conflicts Found as 0 or "—", and Requirements Reviewed as 0 until analysis completes.
 - The user can sort by Requirement ID before analysis.
 
@@ -116,13 +118,15 @@ Acceptance checks:
 - The analyzer receives the full in-memory set (ID + text), not a single row.
 - The model is instructed only to find contradictions, opposing business rules, and mutually exclusive requirements. It must not categorize, summarize, score risk, find duplicates, or predict missing text.
 - Analysis of up to 100 requirements completes in under 30 seconds under normal connectivity, or the UI shows a busy state and a timeout/failure message without corrupting the requirement set.
-- Each returned conflict names Requirement A, Requirement B, a business-language explanation, and a suggested resolution.
+- Each returned conflict names Requirement A, Requirement B, status Conflict, a business-language explanation, and a suggested resolution.
+- The model response must be structured JSON. Non-JSON responses are treated as failures (the requirement set stays loaded; the user can retry). An explicit empty JSON conflict list is a successful run with zero conflicts.
 - Pairs are unordered for identity: (A, B) and (B, A) are the same conflict and are stored once.
 - A requirement may participate in more than one conflict.
-- Requirements with no conflict are marked No Conflict.
+- Requirements with no conflict are omitted from the final output. The grid after a successful run shows only conflict pairs, not every imported requirement.
 - If the model returns an ID that is not in the set, that pair is dropped.
 - If the model call fails, existing requirements stay loaded and the user can retry.
 - Results live only in memory.
+- For large datasets, the analyzer may first ask the model to identify potentially conflicting requirements and then validate only those candidate pairs. The validated result is still a conflict-pair list in the same JSON shape. The two-step path is optional; a single full-set analysis remains valid for sets within the size target.
 
 ### US-4: Review findings in the DataGrid
 
@@ -130,13 +134,21 @@ As an enterprise architect, I want AI findings in the DataGrid so that I can fil
 
 Acceptance checks:
 
-- Hero grid columns, in order: Requirement ID, Requirement, Conflict Status, Conflicting Requirement, AI Explanation.
-- A requirement in one conflict shows that conflicting requirement's ID (and text is available in the details screen).
-- A requirement in multiple conflicts shows a count or the first conflicting ID plus an indicator that more exist; the details screen lists every pair. The grid must not drop extra pairs.
-- Conflict Detected rows use a red row highlight. No Conflict rows use normal appearance. Not-yet-analyzed rows are not highlighted as conflicts.
-- Filter: Show Conflicts Only; Show No Conflicts; show all.
-- Sort: Requirement ID; Conflict Status.
-- Search matches Requirement Text and AI Explanation and returns in under 1 second for 100 rows.
+- After a successful analysis, the final output shows only conflict pairs. Requirements with no conflict are not listed in that grid.
+- Conflict-pair grid columns, in order: Req A, Req B, Status, Explanation.
+
+Example of the conflict-pair grid:
+
+| Req A | Req B | Status | Explanation |
+| --- | --- | --- | --- |
+| R001 | R015 | Conflict | Authentication contradiction |
+| R001 | R028 | Conflict | Retention violation |
+
+- Each row is one unique conflict pair. A requirement that conflicts with more than one other requirement appears on more than one row (as R001 does above). The grid must not drop extra pairs.
+- Status for every displayed row is Conflict. There is no No Conflict row in the final output.
+- Conflict rows use a red row highlight. The pre-analysis import review grid is not highlighted as conflicts.
+- Filter and search operate on the conflict-pair list (search matches requirement IDs, the underlying requirement texts, and Explanation) and return in under 1 second for 100 rows.
+- Sort: Req A; Req B; Status.
 - Optional KPI cards after a successful run: Total Requirements, Conflicts Found (count of unique conflict pairs), Requirements Reviewed (count of requirements included in the last run).
 
 ### US-5: Open conflict details
@@ -187,22 +199,30 @@ Actions (buttons):
 
 Purpose: primary analysis workspace. This is where users spend most of their time.
 
-DataGrid columns:
+Before analysis, the same DataGrid may show the imported set (Requirement ID, Requirement Text) so the user can confirm the data. After a successful analysis, the final output replaces that view with conflict pairs only. It does not list every imported requirement.
+
+Conflict-pair grid columns:
 
 | Column | Notes |
 | --- | --- |
-| Requirement ID | From import |
-| Requirement | Requirement text |
-| Conflict Status | Not analyzed / No Conflict / Conflict Detected |
-| Conflicting Requirement | Other requirement ID, or multiple indicator |
-| AI Explanation | Model explanation for the displayed pair; empty if none |
+| Req A | First requirement ID in the pair |
+| Req B | Second requirement ID in the pair |
+| Status | Conflict |
+| Explanation | Model explanation for the pair |
+
+Example:
+
+| Req A | Req B | Status | Explanation |
+| --- | --- | --- | --- |
+| R001 | R015 | Conflict | Authentication contradiction |
+| R001 | R028 | Conflict | Retention violation |
 
 DataGrid features:
 
-- Filtering: Show Conflicts Only; Show No Conflicts
-- Sorting: Requirement ID; Conflict Status
-- Search: Requirement Text; Conflict Explanation
-- Conditional formatting: Conflict Detected = red row highlight; No Conflict = normal appearance
+- Final output: conflict pairs only (no No Conflict rows)
+- Sorting: Req A; Req B; Status
+- Search: requirement IDs, requirement text, Explanation
+- Conditional formatting: Conflict rows = red row highlight
 
 Optional KPI cards (not a dashboard):
 
@@ -278,6 +298,28 @@ The AI decides that two requirements conflict when they:
 - Violate one another
 - Create a business inconsistency
 
+Response contract: the model must return structured JSON. Non-JSON responses are treated as failures. The implementation must not treat prose, markdown tables, or partial JSON as a successful empty result.
+
+JSON shape (field names may be mapped by the parser; the payload must be JSON):
+
+```json
+{
+  "conflicts": [
+    {
+      "requirementA": "R001",
+      "requirementB": "R015",
+      "status": "Conflict",
+      "explanation": "Authentication contradiction",
+      "suggestedResolution": "Require authentication for report access and remove guest access."
+    }
+  ]
+}
+```
+
+An object with `"conflicts": []` is a successful analysis with no pairs. Anything that is not valid JSON is a failed analysis.
+
+Large datasets: the analyzer may first ask the model to identify potentially conflicting requirements, then validate only those candidate pairs. Candidate identification is an intermediate step. Only validated pairs appear in the final JSON conflict list and in the grid. A single-pass analysis of the full set remains acceptable within the dataset-size target.
+
 Examples the showcase dataset must include and the detector should be able to explain (wording may vary; the contradiction must be recognized):
 
 1. Guest users can access reports **vs** Authentication is required for all reports.  
@@ -298,7 +340,7 @@ Logical interface `IConflictAnalyzer`:
 
 - `AnalyzeAsync(requirements, cancellationToken)` → conflict pairs (requirement A ID, requirement B ID, explanation, suggested resolution)
 
-The UI maps pairs onto per-requirement grid rows after analysis.
+The UI maps each validated pair onto one conflict-pair grid row after analysis. Requirements that are not in any pair are omitted from the final output.
 
 ### FR-04 Conflict details
 
@@ -306,13 +348,13 @@ Display pair details: Requirement A, Requirement B, conflict reason, suggested r
 
 Logical read model `ConflictResult`:
 
-- RequirementId
-- ConflictingRequirementId
-- HasConflict
+- RequirementId (Req A)
+- ConflictingRequirementId (Req B)
+- Status (`Conflict` for every stored pair)
 - Explanation
 - SuggestedResolution
 
-Grid projection may aggregate multiple `ConflictResult` rows per requirement. The detail screen shows one pair at a time.
+The final grid is one row per `ConflictResult`. It does not aggregate pairs onto a requirement row and does not emit No Conflict rows. The detail screen shows one pair at a time.
 
 ### FR-05 Export report
 
@@ -338,7 +380,7 @@ public class ConflictResult
 {
     public string RequirementId { get; set; }
     public string ConflictingRequirementId { get; set; }
-    public bool HasConflict { get; set; }
+    public string Status { get; set; }
     public string Explanation { get; set; }
     public string SuggestedResolution { get; set; }
 }
@@ -392,12 +434,25 @@ Identify:
 Do not identify duplicates, anomalies, categories, summaries, risks, dependencies, or impacts.
 Do not invent requirement IDs. Use only IDs from the supplied set.
 Treat a pair once (do not return both A-vs-B and B-vs-A).
+Return only conflict pairs. Omit requirements that do not conflict.
 
-For each conflict provide:
-- Requirement A (ID)
-- Requirement B (ID)
-- Conflict Explanation (business language, no implementation design)
-- Suggested Resolution (a stakeholder action, not code)
+Return structured JSON only. Non-JSON responses are failures.
+Do not wrap the JSON in markdown. Do not add prose before or after the JSON.
+
+JSON schema:
+{
+  "conflicts": [
+    {
+      "requirementA": "<ID>",
+      "requirementB": "<ID>",
+      "status": "Conflict",
+      "explanation": "<business language, no implementation design>",
+      "suggestedResolution": "<stakeholder action, not code>"
+    }
+  ]
+}
+
+If there are no conflicts, return {"conflicts":[]}.
 
 Requirements:
 {Requirements}
@@ -405,7 +460,9 @@ Requirements:
 
 `{Requirements}` is the in-memory set rendered as ID plus text, one requirement per line.
 
-The implementation must parse the model output into `ConflictResult` records. Unparseable output is a failed analysis, not a silent empty success, unless the model explicitly returns an empty conflict list.
+The implementation must parse the model output into `ConflictResult` records. The response must be structured JSON. Non-JSON responses are treated as failures, not as a silent empty success. An explicit JSON empty conflict list is a successful analysis with zero pairs.
+
+For large datasets, the analyzer may first ask the model to identify potentially conflicting requirements and then validate only those candidate pairs. The validation call uses the same JSON contract and returns only confirmed conflict pairs.
 
 ## Mock dataset
 
@@ -424,7 +481,7 @@ The sample must include at least:
 - Users can export reports to PDF.
 - Reports must be watermarked before export.
 
-Remaining rows are additional plausible business requirements, some of which may conflict and some of which must not, so the grid shows both Conflict Detected and No Conflict after analysis.
+Remaining rows are additional plausible business requirements, some of which may conflict and some of which must not. After analysis, the conflict-pair grid shows only the conflicting pairs (Status = Conflict). Requirements that do not conflict are omitted from that final output.
 
 Loading the sample uses the same import path as a file: it replaces memory and clears previous conflicts.
 
@@ -461,8 +518,8 @@ Modules (names, not file paths). All of them belong to this project.
 
 - **Import module** — file picker, XLSX/CSV parse, column validation, row cleanup, hands a requirement list to the repository. Also loads the built-in sample through the same replace path.
 - **In-memory repository** — holds requirements and the last conflict list for the process lifetime. Implements `IRequirementRepository` plus conflict get/replace/clear. No database adapter.
-- **Conflict analyzer** — builds the prompt, calls the configured AI provider, validates IDs, deduplicates pairs, returns `ConflictResult` records. Implements `IConflictAnalyzer`.
-- **Grid workspace** — Syncfusion DataGrid binding, filter (conflicts only / no conflicts / all), sort, search, conditional row formatting, KPI counts, and navigation into details.
+- **Conflict analyzer** — builds the prompt, calls the configured AI provider, requires structured JSON, validates IDs, deduplicates pairs, returns `ConflictResult` records. Implements `IConflictAnalyzer`. For large datasets it may identify candidate pairs first and validate only those pairs. Non-JSON responses fail the analysis.
+- **Grid workspace** — Syncfusion DataGrid binding. Before analysis, shows the imported set. After analysis, shows only conflict pairs (Req A, Req B, Status, Explanation). Sort, search, red row highlight, KPI counts, and navigation into details.
 - **Conflict details** — reads one or more pairs for a selected requirement from memory and shows texts, explanation, and suggested resolution.
 - **Report exporter** — builds Excel and PDF from the in-memory conflict list. Implements `IConflictReportExporter`.
 - **Session coordinator** — wires button commands to import, analyze, and export; owns analysis state (Idle / Running / Succeeded / Failed) so the grid does not mix old conflicts with a new set.
@@ -483,9 +540,9 @@ AI provider credentials are configuration, not stored requirements. The spec doe
 | --- | --- |
 | Import parser (XLSX and CSV fixtures, no UI) | Required columns enforced; extras ignored; blank and duplicate IDs skipped; valid rows become requirements |
 | `IRequirementRepository` | Replace clears prior conflicts; get/count match the last replace; nothing is written to a database |
-| Conflict result normalizer (model text or structured fixture in, pairs out) | Unknown IDs dropped; A/B duplicates collapsed; multiple conflicts per ID preserved; empty explicit list is success; garbage text is failure |
-| Analyzer prompt builder | Prompt includes every requirement ID and text and forbids out-of-scope AI tasks |
-| Grid projection | Conflict rows flagged for red highlight; non-conflicts not flagged; search matches text and explanation; conflict-only and no-conflict filters |
+| Conflict result normalizer (model text or structured fixture in, pairs out) | Unknown IDs dropped; A/B duplicates collapsed; multiple conflicts per ID preserved as separate pairs; explicit JSON empty list is success; non-JSON and garbage text are failures |
+| Analyzer prompt builder | Prompt includes every requirement ID and text, forbids out-of-scope AI tasks, and requires structured JSON conflict pairs only |
+| Grid projection | Final output is conflict pairs only (Req A, Req B, Status, Explanation); non-conflicts omitted; conflict rows flagged for red highlight; search matches IDs, text, and explanation |
 | Exporter | Excel and PDF contain every stored pair's IDs, texts, explanation, and resolution |
 | Sample loader | Sample size is between 50 and 100 and includes the eight required sentences |
 
