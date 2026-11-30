@@ -1,4 +1,4 @@
-﻿namespace SmartRTEFormatter;
+namespace SmartRTEFormatter;
 
 /// <summary>
 /// Displays the rich text editor and its AI formatting controls.
@@ -13,5 +13,22 @@ public partial class MainPage : ContentPage
     {
         InitializeComponent();
         BindingContext = viewModel;
+    }
+
+    private async void OnFormatTextClicked(object? sender, EventArgs e)
+    {
+        try
+        {
+            var text = await RichTextEditor.GetText();
+            if (BindingContext is MainPageViewModel viewModel &&
+                viewModel.FormatCommand.CanExecute(text))
+            {
+                viewModel.FormatCommand.Execute(text);
+            }
+        }
+        catch (Exception)
+        {
+            await DisplayAlertAsync("Formatting unavailable", "Unable to read the editor text. Please try again.", "OK");
+        }
     }
 }
