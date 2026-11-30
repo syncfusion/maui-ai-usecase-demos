@@ -18,7 +18,6 @@ public sealed class MobileHostPage : ContentPage
         Title = string.Empty;
         BackgroundColor = Color.FromArgb("#F6F8FF");
         root.RowDefinitions.Add(new RowDefinition(GridLength.Star));
-        AppNavigation.GoToProfiles = () => ShowTab(MobilePage.MobileTab.Profiles);
         contentHost.Content = CreatePage(MobilePage.MobileTab.Dashboard);
         root.Add(contentHost, 0, 0);
         Content = root;

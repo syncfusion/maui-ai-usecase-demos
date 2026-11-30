@@ -10,7 +10,7 @@ namespace eSIMDataManager.Controls;
 /// a QR scan panel on the left, activation steps and manual parameters on the right, and a footer
 /// bar with ICCID + email + scanned actions. The body scrolls when content overflows the dialog.
 /// </summary>
-public sealed class QrPopupContent
+public sealed class QrPopupContent : IDisposable
 {
     private const string InkColor = "#0B1C30";
     private const string MutedColor = "#434656";
@@ -95,7 +95,7 @@ public sealed class QrPopupContent
             BackgroundColor = Colors.White,
         };
         root.Resources.Add(PopupLabelStyle);
-        root.SizeChanged += (_, _) => OnRootSized();
+        root.SizeChanged += RootOnSizeChanged;
 
         accentBar = BuildAccentBar();
         chromeView = new VerticalStackLayout { Spacing = 0 };
@@ -142,6 +142,8 @@ public sealed class QrPopupContent
     }
 
     public View Content => root;
+
+    public void Dispose() => root.SizeChanged -= RootOnSizeChanged;
 
     /// <summary>Raised when the user confirms the scan in the demo flow.</summary>
     public event EventHandler? ScannedRequested;

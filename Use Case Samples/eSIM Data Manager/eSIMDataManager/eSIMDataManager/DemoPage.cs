@@ -18,21 +18,6 @@ public class DemoPage
         false;
 #endif
 
-    private readonly SfPopup popup = new()
-    {
-        ShowHeader = false,
-        ShowFooter = false,
-        WidthRequest = 700,
-        StaysOpen = true,
-        AutoSizeMode = PopupAutoSizeMode.Height,
-        PopupStyle = new PopupStyle
-        {
-            PopupBackground = Colors.White,
-            MessageBackground = Colors.White,
-            CornerRadius = 10
-        }
-    };
-    private readonly VerticalStackLayout popupContent = new() { Spacing = 14, Padding = 22 };
     private readonly SfPopup qrPopup = new()
     {
         ShowHeader = false,
@@ -80,11 +65,7 @@ public class DemoPage
     public DemoPage(MainViewModel viewModel)
     {
         ViewModel = viewModel;
-        popup.ContentTemplate = new DataTemplate(() => popupContent);
-
     }
-
-    public SfPopup PopupView => popup;
 
     public SfPopup TopUpPopupView => topUpPopup;
 
@@ -102,7 +83,6 @@ public class DemoPage
 
         if (IsBottomSheetHost)
         {
-            ApplyBottomSheet(popup, availableWidth);
             ApplyBottomSheet(qrPopup, availableWidth);
             ApplyBottomSheet(topUpPopup, availableWidth);
             ApplyBottomSheet(purchasePopup, availableWidth);
@@ -126,19 +106,11 @@ public class DemoPage
         topUpPopup.AutoSizeMode = PopupAutoSizeMode.Height;
         topUpContent?.SetCompact(compact);
 
-        popup.WidthRequest = Math.Clamp(availableWidth - 32, 320, 700);
+        qrPopup.WidthRequest = Math.Clamp(availableWidth - 32, 320, 700);
         if (this.availableHeight > 0)
         {
             // Size to content but never taller than the screen, so the footer stays visible
             // and the body scrolls instead of overflowing.
-            popup.AutoSizeMode = PopupAutoSizeMode.Height;
-            popup.MaximumHeightRequest = (int)Math.Max(360, this.availableHeight - 24);
-        }
-        qrPopup.WidthRequest = popup.WidthRequest;
-        if (this.availableHeight > 0)
-        {
-            // Let the dialog hug its content but never grow past the screen; the scrolling
-            // body inside absorbs the difference, so the footer is always visible.
             qrPopup.AutoSizeMode = PopupAutoSizeMode.Height;
             qrPopup.MaximumHeightRequest = (int)Math.Max(360, this.availableHeight - 24);
         }
@@ -200,61 +172,55 @@ public class DemoPage
         target.StartY = Math.Max(0, viewport - (int)Math.Ceiling(sheetHeight));
     }
 
-    protected void ShowDemoPopup(string title, EsimProfile? profile = null)
+    private void ShowQrPopup(EsimProfile? profile)
     {
-        popupContent.Children.Clear();
-        popup.ContentTemplate = new DataTemplate(() => popupContent);
-        popupContent.Children.Add(new Label { Text = "SIMULATED · No payment or eSIM provisioning", FontSize = 12, TextColor = Color.FromArgb("#8B5B00") });
-        popupContent.Children.Add(new Label { Text = title, FontSize = 22, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#102B52") });
-        if (title.StartsWith("Activate", StringComparison.Ordinal) && profile is { Status: ProfileStatus.ReadyToInstall } readyProfile)
-        {
-            popupContent.Children.Add(new Label { Text = $"{readyProfile.ProfileName} · {readyProfile.Country}", TextColor = Color.FromArgb("#63748B") });
-            popupContent.Children.Add(new Label { Text = "This sample action changes only the in-memory demo profile status. It does not install an eSIM.", TextColor = Color.FromArgb("#8B5B00") });
-            var activate = new Syncfusion.Maui.Buttons.SfButton { Text = "Activate demo profile" };
-            activate.Clicked += (_, _) => { ViewModel.Store.Activate(readyProfile); popup.Dismiss(); };
-            popupContent.Children.Add(activate);
-            var cancelActivation = new Syncfusion.Maui.Buttons.SfButton { Text = "Cancel" };
-            cancelActivation.Clicked += (_, _) => popup.Dismiss();
-            popupContent.Children.Add(cancelActivation);
-            popup.Show();
-            return;
-        }
-        if (title.StartsWith("Purchase", StringComparison.Ordinal) && ViewModel.SelectedPlan is { } plan)
-        {
-            popupContent.Children.Add(new Label { Text = $"{plan.Country} · {plan.Provider} · {plan.DataLabel} · {plan.ValidityDays} days", TextColor = Color.FromArgb("#63748B") });
-            popupContent.Children.Add(new Label { Text = $"Plan: ${plan.Price:0.00}  |  Illustrative tax: ${ViewModel.SelectedPlanTax:0.00}  |  Total: ${ViewModel.SelectedPlanTotal:0.00} USD", FontAttributes = FontAttributes.Bold });
-            var confirm = new Syncfusion.Maui.Buttons.SfButton { Text = "Confirm demo purchase" };
-            confirm.Clicked += (_, _) => { ViewModel.Store.Purchase(plan); popup.Dismiss(); _ = Shell.Current?.GoToAsync("//profiles"); };
-            popupContent.Children.Add(confirm);
-            var cancel = new Syncfusion.Maui.Buttons.SfButton { Text = "Cancel" };
-            cancel.Clicked += (_, _) => popup.Dismiss();
-            popupContent.Children.Add(cancel);
-            popup.Show();
-            return;
-        }
+        if (qrContent is not null)
+            CloseQrPopup();
+
         popupProfile = profile ?? ViewModel.SelectedProfile;
-        qrContent = new QrPopupContent(popupProfile);
-        qrContent.SetSheet(IsBottomSheetHost);
-        qrContent.ScannedRequested += (_, _) =>
-        {
-            if (popupProfile is { Status: ProfileStatus.ReadyToInstall } readyProfile)
-                ViewModel.Store.Activate(readyProfile);
-            qrPopup.Dismiss();
-        };
-        qrContent.CloseRequested += (_, _) => qrPopup.Dismiss();
-        qrPopup.ContentTemplate = new DataTemplate(() => qrContent!.Content);
+        var content = new QrPopupContent(popupProfile);
+        qrContent = content;
+        content.SetSheet(IsBottomSheetHost);
+        content.ScannedRequested += OnQrScannedRequested;
+        content.CloseRequested += OnQrCloseRequested;
+        content.SheetResized += OnQrSheetResized;
+        qrPopup.ContentTemplate = new DataTemplate(() => content.Content);
         // On mobile the sheet always uses the stacked arrangement; the wide layout is
         // reserved for the desktop dialog.
-        qrContent.SetCompact(IsBottomSheetHost || qrPopup.WidthRequest < 620);
-        qrContent.SheetResized += (_, _) => AnchorSheetToBottom(qrPopup);
+        content.SetCompact(IsBottomSheetHost || qrPopup.WidthRequest < 620);
         UpdateTopUpPopupWidth(availableTopUpWidth);
         AnchorSheetToBottom(qrPopup);
         qrPopup.Show();
     }
 
-    public void QrActiveClicked(object? sender, EventArgs e) => ShowDemoPopup("Install & Activate eSIM", ViewModel.ActiveProfile);
+    private void OnQrScannedRequested(object? sender, EventArgs e)
+    {
+        if (popupProfile is { Status: ProfileStatus.ReadyToInstall } readyProfile)
+            ViewModel.Store.Activate(readyProfile);
+        CloseQrPopup();
+    }
+
+    private void OnQrCloseRequested(object? sender, EventArgs e) => CloseQrPopup();
+
+    private void OnQrSheetResized(object? sender, EventArgs e) => AnchorSheetToBottom(qrPopup);
+
+    private void CloseQrPopup()
+    {
+        qrPopup.Dismiss();
+        if (qrContent is not { } content)
+            return;
+
+        content.ScannedRequested -= OnQrScannedRequested;
+        content.CloseRequested -= OnQrCloseRequested;
+        content.SheetResized -= OnQrSheetResized;
+        content.Dispose();
+        qrContent = null;
+        qrPopup.ContentTemplate = new DataTemplate(() => new Grid());
+    }
+
+    public void QrActiveClicked(object? sender, EventArgs e) => ShowQrPopup(ViewModel.ActiveProfile);
     public async void TopUpActiveClicked(object? sender, EventArgs e) => await OpenTopUp(ViewModel.ActiveProfile);
-    public void QrItemClicked(object? sender, EventArgs e) => ShowDemoPopup("Install & Activate eSIM", (sender as Element)?.BindingContext as EsimProfile);
+    public void QrItemClicked(object? sender, EventArgs e) => ShowQrPopup((sender as Element)?.BindingContext as EsimProfile);
     public async void TopUpItemClicked(object? sender, EventArgs e) => await OpenTopUp((sender as Element)?.BindingContext as EsimProfile);
 
     private async Task OpenTopUp(EsimProfile? profile)
@@ -264,16 +230,19 @@ public class DemoPage
         ViewModel.TopUpProfile = profile;
         ViewModel.SelectedTopUpGb = 3;
 
-        topUpContent?.Dispose();
-        topUpContent = new TopUpPopupContent(ViewModel);
-        topUpContent.SetSheet(IsBottomSheetHost);
-        topUpContent.CloseRequested += (_, _) => CloseTopUp();
-        topUpContent.CancelRequested += (_, _) => CloseTopUp();
-        topUpContent.ChangePaymentRequested += (_, _) => ChangePaymentRequested();
-        topUpContent.PurchaseRequested += (_, _) => ConfirmTopUp(profile);
+        if (topUpContent is not null)
+            CloseTopUp();
 
-        topUpContent.SheetResized += (_, _) => AnchorSheetToBottom(topUpPopup);
-        topUpPopup.ContentTemplate = new DataTemplate(() => topUpContent!.Content);
+        var content = new TopUpPopupContent(ViewModel);
+        topUpContent = content;
+        content.SetSheet(IsBottomSheetHost);
+        content.CloseRequested += OnTopUpCloseRequested;
+        content.CancelRequested += OnTopUpCloseRequested;
+        content.ChangePaymentRequested += OnChangePaymentRequested;
+        content.PurchaseRequested += OnTopUpPurchaseRequested;
+        content.SheetResized += OnTopUpSheetResized;
+
+        topUpPopup.ContentTemplate = new DataTemplate(() => content.Content);
         UpdateTopUpPopupWidth(availableTopUpWidth);
         AnchorSheetToBottom(topUpPopup);
         topUpPopup.Show();
@@ -282,32 +251,44 @@ public class DemoPage
     private void CloseTopUp()
     {
         topUpPopup.Dismiss();
-        topUpContent?.Dispose();
+        if (topUpContent is not { } content)
+            return;
+
+        content.CloseRequested -= OnTopUpCloseRequested;
+        content.CancelRequested -= OnTopUpCloseRequested;
+        content.ChangePaymentRequested -= OnChangePaymentRequested;
+        content.PurchaseRequested -= OnTopUpPurchaseRequested;
+        content.SheetResized -= OnTopUpSheetResized;
+        content.Dispose();
         topUpContent = null;
+        topUpPopup.ContentTemplate = new DataTemplate(() => new Grid());
+    }
+
+    private void OnTopUpCloseRequested(object? sender, EventArgs e) => CloseTopUp();
+
+    private void OnTopUpSheetResized(object? sender, EventArgs e) => AnchorSheetToBottom(topUpPopup);
+
+    private void OnTopUpPurchaseRequested(object? sender, EventArgs e)
+    {
+        if (popupProfile is { } profile)
+            ConfirmTopUp(profile);
     }
 
     private async void ConfirmTopUp(EsimProfile profile)
     {
-        var pack = ViewModel.SelectedTopUpPack;
-        var before = profile.RemainingGb;
-        if (!ViewModel.ApplyTopUp()) return;
+        if (profile.Status != ProfileStatus.Active)
+            return;
+
         CloseTopUp();
-        await Application.Current!.Windows[0].Page!.DisplayAlertAsync(
-            "Top-up added",
-            $"{pack.DataLabel} was added to {profile.ProfileName}. Remaining data is now {profile.RemainingGb:0.#} GB (was {before:0.#} GB).\n\nDemo only — no payment was taken and no carrier was contacted.",
-            "OK");
+        await ViewModel.TopUpVM.ConfirmTopUpCommand.ExecuteAsync(null);
     }
 
-    private async void ChangePaymentRequested()
-    {
-        await Application.Current!.Windows[0].Page!.DisplayAlertAsync(
-            "Demo payment method",
-            "The sample top-up always uses the demo card ending in 4242. No real payment details are collected and no card is charged.",
-            "OK");
-    }
-    public void ActivateItemClicked(object? sender, EventArgs e) => ShowDemoPopup("Install & Activate eSIM", (sender as Element)?.BindingContext as EsimProfile);
+    private async void OnChangePaymentRequested(object? sender, EventArgs e) =>
+        await ViewModel.TopUpVM.ChangePaymentMethodCommand.ExecuteAsync(null);
+
+    public void ActivateItemClicked(object? sender, EventArgs e) => ShowQrPopup((sender as Element)?.BindingContext as EsimProfile);
     public async void RenewItemClicked(object? sender, EventArgs e) => await ViewModel.RenewCommand.ExecuteAsync((sender as Element)?.BindingContext as EsimProfile);
-    public void QrSelectedClicked(object? sender, EventArgs e) => ShowDemoPopup("Install & Activate eSIM", ViewModel.SelectedProfile);
+    public void QrSelectedClicked(object? sender, EventArgs e) => ShowQrPopup(ViewModel.SelectedProfile);
     public void BuyPlanClicked(object? sender, EventArgs e)
     {
         var plan = (sender as Element)?.BindingContext as Plan ?? ViewModel.SelectedPlan;
@@ -319,34 +300,56 @@ public class DemoPage
     /// <summary>Opens the Purchase Plan checkout dialog for the given plan.</summary>
     private void OpenPurchase(Plan plan)
     {
-        purchaseContent = new PurchasePopupContent(plan);
-        purchaseContent.SetSheet(IsBottomSheetHost);
-        purchaseContent.CloseRequested += (_, _) => purchasePopup.Dismiss();
-        purchaseContent.CancelRequested += (_, _) => purchasePopup.Dismiss();
-        purchaseContent.ChangePaymentRequested += (_, _) => ChangePaymentRequested();
-        purchaseContent.PurchaseRequested += (_, _) => ConfirmPurchase(plan);
+        if (purchaseContent is not null)
+            ClosePurchase();
 
-        purchaseContent.SheetResized += (_, _) => AnchorSheetToBottom(purchasePopup);
-        purchasePopup.ContentTemplate = new DataTemplate(() => purchaseContent!.Content);
+        var content = new PurchasePopupContent(plan);
+        purchaseContent = content;
+        content.SetSheet(IsBottomSheetHost);
+        content.CloseRequested += OnPurchaseCloseRequested;
+        content.CancelRequested += OnPurchaseCloseRequested;
+        content.ChangePaymentRequested += OnChangePaymentRequested;
+        content.PurchaseRequested += OnPurchaseRequested;
+        content.SheetResized += OnPurchaseSheetResized;
+
+        purchasePopup.ContentTemplate = new DataTemplate(() => content.Content);
         UpdateTopUpPopupWidth(availableTopUpWidth);
         AnchorSheetToBottom(purchasePopup);
         purchasePopup.Show();
     }
 
-    /// <summary>Completes the simulated purchase. No payment is taken and no eSIM is provisioned.</summary>
-    private async void ConfirmPurchase(Plan plan)
+    private void ClosePurchase()
     {
         purchasePopup.Dismiss();
-        var before = ViewModel.ProfilesCount;
+        if (purchaseContent is not { } content)
+            return;
+
+        content.CloseRequested -= OnPurchaseCloseRequested;
+        content.CancelRequested -= OnPurchaseCloseRequested;
+        content.ChangePaymentRequested -= OnChangePaymentRequested;
+        content.PurchaseRequested -= OnPurchaseRequested;
+        content.SheetResized -= OnPurchaseSheetResized;
+        content.Dispose();
+        purchaseContent = null;
+        purchasePopup.ContentTemplate = new DataTemplate(() => new Grid());
+    }
+
+    private void OnPurchaseCloseRequested(object? sender, EventArgs e) => ClosePurchase();
+
+    private void OnPurchaseSheetResized(object? sender, EventArgs e) => AnchorSheetToBottom(purchasePopup);
+
+    private async void OnPurchaseRequested(object? sender, EventArgs e)
+    {
+        if (ViewModel.SelectedPlan is { } plan)
+            await ConfirmPurchase(plan);
+    }
+
+    /// <summary>Completes the simulated purchase. No payment is taken and no eSIM is provisioned.</summary>
+    private async Task ConfirmPurchase(Plan plan)
+    {
+        ClosePurchase();
         ViewModel.SelectedPlan = plan;
-        var purchased = ViewModel.Store.Purchase(plan);
-        ViewModel.SelectedProfile = purchased;
-        await Application.Current!.Windows[0].Page!.DisplayAlertAsync(
-            "Plan added",
-            $"{plan.Country} · {plan.DataLabel} was added to your dashboard.\n\nDemo only — no payment was taken and no eSIM was provisioned.",
-            "View profiles");
-        if (ViewModel.ProfilesCount != before)
-            if (Shell.Current != null) await Shell.Current.GoToAsync("//profiles");
+        await ViewModel.StoreVM.ConfirmPurchaseCommand.ExecuteAsync(null);
     }
     public void DestinationClicked(object? sender, EventArgs e) { var text = sender switch { Syncfusion.Maui.Core.SfChip chip => chip.Text, Syncfusion.Maui.Buttons.SfButton button => button.Text, _ => null }; if (!string.IsNullOrWhiteSpace(text)) { var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries); ViewModel.SelectCountry(words.Length > 1 ? string.Join(' ', words.Skip(1)) : words[0]); } }
     public void FilterClicked(object? sender, EventArgs e) { if (sender is Syncfusion.Maui.Buttons.SfButton button && button.Text is not null) ViewModel.SelectCoverage(button.Text); }

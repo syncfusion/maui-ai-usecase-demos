@@ -57,7 +57,7 @@ public partial class StoreViewModel : ObservableObject
     [ObservableProperty]
     private bool isPurchasePopupVisible;
 
-    public IReadOnlyList<string> CoverageOptions { get; } = ["All Coverage", "Local (160+)", "Regional (6)", "Global (130+)"];
+    public IReadOnlyList<string> CoverageOptions { get; } = ["All", "Local", "Regional", "Global"];
     public IReadOnlyList<string> NetworkFilterOptions { get; } = ["4G / LTE & 5G", "5G Ultra-Wideband", "LTE / 4G Only"];
     public IReadOnlyList<string> QuotaFilterOptions { get; } = ["All Quotas", "Standard (1–10 GB)", "Heavy (20+ GB)", "Unlimited Daily"];
     public IReadOnlyList<string> DurationFilterOptions { get; } = ["Any Duration", "Short (1–7 Days)", "Medium (10–15 Days)", "Monthly (30 Days)"];

@@ -10,7 +10,7 @@ namespace eSIMDataManager.Controls;
 /// trust badges, and the confirm/cancel action footer. The body scrolls when the
 /// content overflows the dialog so the footer stays visible.
 /// </summary>
-public sealed class PurchasePopupContent
+public sealed class PurchasePopupContent : IDisposable
 {
     private const string InkColor = "#0B1C30";
     private const string MutedColor = "#434656";
@@ -117,12 +117,16 @@ public sealed class PurchasePopupContent
         root.Add(bodyScroll, 0, 1);
         footerView = BuildFooter(plan);
         root.Add(footerView, 0, 2);
-        root.SizeChanged += (_, _) => OnRootSized();
+        root.SizeChanged += RootOnSizeChanged;
 
         RebuildBody();
     }
 
     public View Content => root;
+
+    public void Dispose() => root.SizeChanged -= RootOnSizeChanged;
+
+    private void RootOnSizeChanged(object? sender, EventArgs e) => OnRootSized();
 
     /// <summary>Raised when the user closes the dialog.</summary>
     public event EventHandler? CloseRequested;

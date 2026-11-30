@@ -102,7 +102,7 @@ public sealed class TopUpPopupContent : IDisposable
         footerHost.Add(BuildFooter());
         root.Add(footerHost, 0, 2);
 
-        root.SizeChanged += (_, _) => OnRootSized();
+        root.SizeChanged += RootOnSizeChanged;
 
         BuildTiers();
 
@@ -116,7 +116,13 @@ public sealed class TopUpPopupContent : IDisposable
     public event EventHandler? PurchaseRequested;
     public event EventHandler? ChangePaymentRequested;
 
-    public void Dispose() => viewModel.PropertyChanged -= ViewModelOnPropertyChanged;
+    public void Dispose()
+    {
+        viewModel.PropertyChanged -= ViewModelOnPropertyChanged;
+        root.SizeChanged -= RootOnSizeChanged;
+    }
+
+    private void RootOnSizeChanged(object? sender, EventArgs e) => OnRootSized();
 
     /// <summary>Switches between the wide three-column tier layout and the compact stacked sheet layout.</summary>
     public void SetCompact(bool compact)

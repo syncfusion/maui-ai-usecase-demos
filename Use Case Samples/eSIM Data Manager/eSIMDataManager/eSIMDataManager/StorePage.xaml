@@ -98,29 +98,48 @@
                             </Border>
                             <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Center" AlignContent="Center" JustifyContent="Start" Padding="0,10,0,0">
                                 <Label Text="Trending:" FontSize="12" FontAttributes="Bold" TextColor="#455168" VerticalOptions="Center" Margin="0,0,12,6" />
-                                <sfChip:SfChip Text="🇯🇵  Japan" Clicked="DestinationClicked" Background="#0649D5" TextColor="White" FontSize="17" Padding="13,8" WidthRequest="98" HeightRequest="36" Margin="0,0,7,6" HorizontalOptions="Start" CornerRadius="23" Stroke="#0649D5" StrokeThickness="1" />
-                                <sfChip:SfChip Text="🇺🇸  USA" Clicked="DestinationClicked" Background="White" TextColor="#172842" FontSize="17" Padding="13,8" WidthRequest="94" HeightRequest="36" Margin="0,0,7,6" HorizontalOptions="Start" CornerRadius="23" Stroke="#E5EBF4" StrokeThickness="1" />
-                                <sfChip:SfChip Text="🇫🇷  France" Clicked="DestinationClicked" Background="White" TextColor="#172842" FontSize="17" Padding="13,8" WidthRequest="107" HeightRequest="36" Margin="0,0,7,6" HorizontalOptions="Start" CornerRadius="23" Stroke="#E5EBF4" StrokeThickness="1" />
-                                <sfChip:SfChip Text="🇰🇷  Korea" Clicked="DestinationClicked" Background="White" TextColor="#172842" FontSize="17" Padding="13,8" WidthRequest="126" HeightRequest="36" Margin="0,0,7,6" HorizontalOptions="Start" CornerRadius="23" Stroke="#E5EBF4" StrokeThickness="1" />
-                                <sfChip:SfChip Text="🇸🇬  Singapore" Clicked="DestinationClicked" Background="White" TextColor="#172842" FontSize="17" Padding="13,8" WidthRequest="146" HeightRequest="36" Margin="0,0,7,6" HorizontalOptions="Start" CornerRadius="23" Stroke="#E5EBF4" StrokeThickness="1" />
-                                <sfChip:SfChip Text="🇹🇭  Thailand" Clicked="DestinationClicked" Background="White" TextColor="#172842" FontSize="17" Padding="13,8" WidthRequest="134" HeightRequest="36" Margin="0,0,10,6" HorizontalOptions="Start" CornerRadius="23" Stroke="#E5EBF4" StrokeThickness="1" />
+                                <sfChip:SfChip x:Name="TrendingAllChip" Text="🌐  All" Clicked="DestinationClicked" Background="#0649D5" TextColor="White" FontSize="17" Padding="13,8" WidthRequest="82" HeightRequest="36" Margin="0,0,7,6" HorizontalOptions="Start" CornerRadius="23" Stroke="#0649D5" StrokeThickness="1" />
+                                <sfChip:SfChip x:Name="TrendingJapanChip" Text="🇯🇵  Japan" Clicked="DestinationClicked" Background="White" TextColor="#172842" FontSize="17" Padding="13,8" WidthRequest="98" HeightRequest="36" Margin="0,0,7,6" HorizontalOptions="Start" CornerRadius="23" Stroke="#E5EBF4" StrokeThickness="1" />
+                                <sfChip:SfChip x:Name="TrendingUsaChip" Text="🇺🇸  USA" Clicked="DestinationClicked" Background="White" TextColor="#172842" FontSize="17" Padding="13,8" WidthRequest="94" HeightRequest="36" Margin="0,0,7,6" HorizontalOptions="Start" CornerRadius="23" Stroke="#E5EBF4" StrokeThickness="1" />
+                                <sfChip:SfChip x:Name="TrendingFranceChip" Text="🇫🇷  France" Clicked="DestinationClicked" Background="White" TextColor="#172842" FontSize="17" Padding="13,8" WidthRequest="107" HeightRequest="36" Margin="0,0,7,6" HorizontalOptions="Start" CornerRadius="23" Stroke="#E5EBF4" StrokeThickness="1" />
+                                <sfChip:SfChip x:Name="TrendingKoreaChip" Text="🇰🇷  Korea" Clicked="DestinationClicked" Background="White" TextColor="#172842" FontSize="17" Padding="13,8" WidthRequest="126" HeightRequest="36" Margin="0,0,7,6" HorizontalOptions="Start" CornerRadius="23" Stroke="#E5EBF4" StrokeThickness="1" />
+                                <sfChip:SfChip x:Name="TrendingSingaporeChip" Text="🇸🇬  Singapore" Clicked="DestinationClicked" Background="White" TextColor="#172842" FontSize="17" Padding="13,8" WidthRequest="146" HeightRequest="36" Margin="0,0,7,6" HorizontalOptions="Start" CornerRadius="23" Stroke="#E5EBF4" StrokeThickness="1" />
+                                <sfChip:SfChip x:Name="TrendingThailandChip" Text="🇹🇭  Thailand" Clicked="DestinationClicked" Background="White" TextColor="#172842" FontSize="17" Padding="13,8" WidthRequest="134" HeightRequest="36" Margin="0,0,10,6" HorizontalOptions="Start" CornerRadius="23" Stroke="#E5EBF4" StrokeThickness="1" />
                                 <BoxView WidthRequest="1" HeightRequest="30" Color="#D9E3F0" Margin="0,0,10,6" />
-                                <sfChip:SfChip Text="🇪🇺  Europe (33)" Clicked="DestinationClicked" Background="White" TextColor="#172842" FontSize="15" Padding="13,8" WidthRequest="134" HeightRequest="36" Margin="0,0,7,6" HorizontalOptions="Start" CornerRadius="23" Stroke="#E5EBF4" StrokeThickness="1" />
-                                <sfChip:SfChip Text="🌎 Asia-Pacific" Clicked="DestinationClicked" Background="White" TextColor="#172842" FontSize="15" Padding="13,8" WidthRequest="144" HeightRequest="36" Margin="0,0,7,6" HorizontalOptions="Start" CornerRadius="23" Stroke="#E5EBF4" StrokeThickness="1" />
+                                <sfChip:SfChip x:Name="TrendingEuropeChip" Text="🇪🇺  Europe (33)" Clicked="DestinationClicked" Background="White" TextColor="#172842" FontSize="15" Padding="13,8" WidthRequest="134" HeightRequest="36" Margin="0,0,7,6" HorizontalOptions="Start" CornerRadius="23" Stroke="#E5EBF4" StrokeThickness="1" />
+                                <sfChip:SfChip x:Name="TrendingAsiaPacificChip" Text="🌎 Asia-Pacific" Clicked="DestinationClicked" Background="White" TextColor="#172842" FontSize="15" Padding="13,8" WidthRequest="144" HeightRequest="36" Margin="0,0,7,6" HorizontalOptions="Start" CornerRadius="23" Stroke="#E5EBF4" StrokeThickness="1" />
                             </FlexLayout>
                         </VerticalStackLayout>
                     </Border>
 
                     <!-- Filter Bar -->
                     <Border BackgroundColor="White" Stroke="#E2E8F0" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="8">
-                        <Grid ColumnDefinitions="*,2,Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
-                            <buttons:SfSegmentedControl Grid.Column="0" CornerRadius="10" ItemsSource="{Binding CoverageOptions}" SelectedIndex="{Binding CoverageFilterIndex}" SelectionChanged="CoverageSelectionChanged" SelectionMode="Single" SegmentHeight="32" SegmentWidth="84" SegmentCornerRadius="6" Background="#EEF3FF" SegmentBackground="#EEF3FF" Stroke="Transparent" StrokeThickness="0" ShowSeparator="False" EnableRippleEffect="True">
+                        <Grid ColumnDefinitions="Auto,2,Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+                            <buttons:SfSegmentedControl Grid.Column="0" CornerRadius="10" WidthRequest="256" SelectedIndex="{Binding CoverageFilterIndex}" SelectionChanged="CoverageSelectionChanged" SelectionMode="Single" SegmentHeight="32" SegmentCornerRadius="6" Background="#EEF3FF" SegmentBackground="#EEF3FF" Stroke="Transparent" StrokeThickness="0" ShowSeparator="False" EnableRippleEffect="True">
+                                <buttons:SfSegmentedControl.ItemsSource>
+                                    <x:Array Type="{x:Type buttons:SfSegmentItem}">
+                                        <buttons:SfSegmentItem Text="All" Width="42"/>
+                                        <buttons:SfSegmentItem Text="Local" Width="58"/>
+                                        <buttons:SfSegmentItem Text="Regional" Width="82"/>
+                                        <buttons:SfSegmentItem Text="Global" Width="66"/>
+                                    </x:Array>
+                                </buttons:SfSegmentedControl.ItemsSource>
                                 <buttons:SfSegmentedControl.SelectionIndicatorSettings>
                                     <buttons:SelectionIndicatorSettings SelectionIndicatorPlacement="Fill" Background="White" TextColor="#1E5BFF" Stroke="Transparent" StrokeThickness="0" />
                                 </buttons:SfSegmentedControl.SelectionIndicatorSettings>
-                                <buttons:SfSegmentedControl.TextStyle>
-                                    <buttons:SegmentTextStyle TextColor="#344054" FontSize="14" />
-                                </buttons:SfSegmentedControl.TextStyle>
+                                <buttons:SfSegmentedControl.SegmentTemplate>
+                                    <DataTemplate x:DataType="buttons:SfSegmentItem">
+                                        <Grid Margin="2,0">
+                                            <Label Text="{Binding Text}" FontSize="14" TextColor="#344054" HorizontalTextAlignment="Center" VerticalTextAlignment="Center">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="TextColor" Value="#1E5BFF"/>
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                        </Grid>
+                                    </DataTemplate>
+                                </buttons:SfSegmentedControl.SegmentTemplate>
                             </buttons:SfSegmentedControl>
                             <BoxView Grid.Column="1" WidthRequest="2" HeightRequest="25" Color="#E2E9F5" VerticalOptions="Center" />
                             <editors:SfComboBox Grid.Column="2" ItemsSource="{Binding NetworkFilterOptions}" SelectedItem="{Binding SelectedNetworkOption, Mode=TwoWay}" SelectionChanged="NetworkFilterSelected" IsEditable="False" IsClearButtonVisible="False" ShowBorder="False" BackgroundColor="#EEF3FF" TextColor="#172842" FontSize="14" HeightRequest="32" WidthRequest="158" DropDownPlacement="Bottom" MaxDropDownHeight="260"/>

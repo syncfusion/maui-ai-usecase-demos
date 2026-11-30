@@ -6,7 +6,7 @@ namespace eSIMDataManager;
 public partial class ProfilesPage : ContentPage
 {
     private readonly DemoPage popupActions;
-    private bool? isCompactWorkspace;
+    private bool isPageLoaded;
 
     public ProfilesPage(MainViewModel viewModel)
     {
@@ -18,13 +18,28 @@ public partial class ProfilesPage : ContentPage
             Children =
             {
                 Content,
-                popupActions.PopupView,
                 popupActions.QrPopupView,
                 popupActions.TopUpPopupView,
                 popupActions.PurchasePopupView
             }
         };
+        Loaded += OnPageLoaded;
+        Unloaded += OnPageUnloaded;
+    }
+
+    private void OnPageLoaded(object? sender, EventArgs e)
+    {
+        if (isPageLoaded) return;
         SizeChanged += OnPageSizeChanged;
+        isPageLoaded = true;
+        OnPageSizeChanged(this, EventArgs.Empty);
+    }
+
+    private void OnPageUnloaded(object? sender, EventArgs e)
+    {
+        if (!isPageLoaded) return;
+        SizeChanged -= OnPageSizeChanged;
+        isPageLoaded = false;
     }
 
     private void OnPageSizeChanged(object? sender, EventArgs e)
@@ -32,38 +47,20 @@ public partial class ProfilesPage : ContentPage
         popupActions.UpdateTopUpPopupWidth(Width, Height);
     }
 
-    private void DashboardClicked(object? sender, EventArgs e) => Shell.Current.GoToAsync("//dashboard");
-    private void StoreClicked(object? sender, EventArgs e) => Shell.Current.GoToAsync("//store");
+    private async void DashboardClicked(object? sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync("//dashboard");
+    }
+
+    private async void StoreClicked(object? sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync("//store");
+    }
 
     private void WorkspaceSizeChanged(object? sender, EventArgs e)
     {
-        if (sender is Grid grid && grid.Children.Count > 1)
-        {
-            var compact = grid.Width < 850;
-            if (isCompactWorkspace == compact)
-                return;
-
-            isCompactWorkspace = compact;
-            if (compact)
-            {
-                grid.ColumnDefinitions[0].Width = GridLength.Star;
-                grid.ColumnDefinitions[1].Width = GridLength.Star;
-                grid.RowDefinitions.Clear();
-                grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-                grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-                Grid.SetColumn((BindableObject)grid.Children[1], 0);
-                Grid.SetRow((BindableObject)grid.Children[1], 1);
-            }
-            else
-            {
-                grid.ColumnDefinitions[0].Width = new GridLength(0.85, GridUnitType.Star);
-                grid.ColumnDefinitions[1].Width = new GridLength(1.7, GridUnitType.Star);
-                grid.RowDefinitions.Clear();
-                grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-                Grid.SetColumn((BindableObject)grid.Children[1], 1);
-                Grid.SetRow((BindableObject)grid.Children[1], 0);
-            }
-        }
+        if (sender is Grid grid)
+            VisualStateManager.GoToState(grid, grid.Width < 850 ? "Compact" : "Wide");
     }
 
     private async void CopyIccidClicked(object? sender, EventArgs e)

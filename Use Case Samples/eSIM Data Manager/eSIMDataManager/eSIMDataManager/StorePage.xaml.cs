@@ -1,26 +1,46 @@
 using eSIMDataManager.ViewModels;
+using Syncfusion.Maui.Core;
 
 namespace eSIMDataManager;
 
 public partial class StorePage : ContentPage
 {
     private readonly DemoPage popupActions;
+    private bool isPageLoaded;
+    private bool isAllTrendingDestinationSelected = true;
 
     public StorePage(MainViewModel viewModel)
     {
         InitializeComponent();
         popupActions = new DemoPage(viewModel);
         BindingContext = viewModel;
+        viewModel.StoreVM.SelectCountry(null);
+        UpdateTrendingDestinationSelection();
         Content = new Grid
         {
             Children =
             {
                 Content,
-                popupActions.PopupView,
                 popupActions.PurchasePopupView
             }
         };
+        Loaded += OnPageLoaded;
+        Unloaded += OnPageUnloaded;
+    }
+
+    private void OnPageLoaded(object? sender, EventArgs e)
+    {
+        if (isPageLoaded) return;
         SizeChanged += OnPageSizeChanged;
+        isPageLoaded = true;
+        OnPageSizeChanged(this, EventArgs.Empty);
+    }
+
+    private void OnPageUnloaded(object? sender, EventArgs e)
+    {
+        if (!isPageLoaded) return;
+        SizeChanged -= OnPageSizeChanged;
+        isPageLoaded = false;
     }
 
     private void OnPageSizeChanged(object? sender, EventArgs e)
@@ -28,10 +48,63 @@ public partial class StorePage : ContentPage
         popupActions.UpdateTopUpPopupWidth(Width, Height);
     }
 
-    private void DashboardClicked(object? sender, EventArgs e) => Shell.Current.GoToAsync("//dashboard");
-    private void ProfilesClicked(object? sender, EventArgs e) => Shell.Current.GoToAsync("//profiles");
+    private async void DashboardClicked(object? sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync("//dashboard");
+    }
+
+    private async void ProfilesClicked(object? sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync("//profiles");
+    }
+
     private void BuyPlanClicked(object? sender, EventArgs e) => popupActions.BuyPlanClicked(sender, e);
-    private void DestinationClicked(object? sender, EventArgs e) => popupActions.DestinationClicked(sender, e);
+    private void DestinationClicked(object? sender, EventArgs e)
+    {
+        if (ReferenceEquals(sender, TrendingAllChip) && BindingContext is MainViewModel viewModel)
+        {
+            viewModel.StoreVM.SelectCountry(null);
+            isAllTrendingDestinationSelected = true;
+        }
+        else
+        {
+            isAllTrendingDestinationSelected = false;
+            popupActions.DestinationClicked(sender, e);
+        }
+
+        UpdateTrendingDestinationSelection();
+    }
+
+    private void UpdateTrendingDestinationSelection()
+    {
+        if (BindingContext is not MainViewModel viewModel)
+            return;
+
+        foreach (var chip in new[]
+        {
+            TrendingAllChip,
+            TrendingJapanChip,
+            TrendingUsaChip,
+            TrendingFranceChip,
+            TrendingKoreaChip,
+            TrendingSingaporeChip,
+            TrendingThailandChip,
+            TrendingEuropeChip,
+            TrendingAsiaPacificChip
+        })
+        {
+            var words = (chip.Text ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var destination = words.Length > 1 ? string.Join(' ', words.Skip(1)) : string.Empty;
+            var isSelected = ReferenceEquals(chip, TrendingAllChip)
+                ? isAllTrendingDestinationSelected
+                : string.Equals(destination, viewModel.StoreVM.SelectedCountry, StringComparison.OrdinalIgnoreCase);
+            var color = isSelected ? Color.FromArgb("#0649D5") : Colors.White;
+
+            chip.Background = new SolidColorBrush(color);
+            chip.TextColor = isSelected ? Colors.White : Color.FromArgb("#172842");
+            chip.Stroke = new SolidColorBrush(isSelected ? Color.FromArgb("#0649D5") : Color.FromArgb("#E5EBF4"));
+        }
+    }
     private void FilterClicked(object? sender, EventArgs e) => popupActions.FilterClicked(sender, e);
 
     private void CoverageSelectionChanged(object? sender, Syncfusion.Maui.Buttons.SelectionChangedEventArgs e)

@@ -203,9 +203,4 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     public void SelectTopUpPack(TopUpPack? pack) => TopUpVM.SelectTopUpPack(pack);
 
-    public bool ApplyTopUp()
-    {
-        if (TopUpProfile is null || TopUpProfile.Status != ProfileStatus.Active) return false;
-        return store.TopUp(TopUpProfile, SelectedTopUpPack);
-    }
 }

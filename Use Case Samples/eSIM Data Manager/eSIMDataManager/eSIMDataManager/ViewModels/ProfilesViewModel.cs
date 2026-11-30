@@ -11,6 +11,7 @@ public partial class ProfilesViewModel : ObservableObject
     private readonly EsimStore store;
     private readonly IDialogService dialogService;
     private readonly INavigationService navigationService;
+    private EsimProfile? lastStoreSelectedProfile;
 
     public TopUpViewModel TopUp { get; }
 
@@ -55,8 +56,20 @@ public partial class ProfilesViewModel : ObservableObject
         this.navigationService = navigationService;
         TopUp = topUp;
 
-        store.Changed += (_, _) => RefreshProfiles();
+        lastStoreSelectedProfile = store.SelectedProfile;
+        store.Changed += OnStoreChanged;
         RefreshProfiles();
+    }
+
+    private void OnStoreChanged(object? sender, EventArgs e)
+    {
+        var storeSelectedProfile = store.SelectedProfile;
+        var selectionChanged = !ReferenceEquals(storeSelectedProfile, lastStoreSelectedProfile);
+        lastStoreSelectedProfile = storeSelectedProfile;
+
+        RefreshProfiles();
+        if (selectionChanged && storeSelectedProfile is not null && store.Profiles.Contains(storeSelectedProfile))
+            SelectedProfile = storeSelectedProfile;
     }
 
     public void RefreshProfiles()

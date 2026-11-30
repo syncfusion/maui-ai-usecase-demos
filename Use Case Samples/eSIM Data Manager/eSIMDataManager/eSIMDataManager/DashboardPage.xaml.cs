@@ -6,6 +6,7 @@ namespace eSIMDataManager;
 public partial class DashboardPage : ContentPage
 {
     private readonly DemoPage popupActions;
+    private bool isPageLoaded;
 
     public DashboardPage(MainViewModel viewModel)
     {
@@ -17,13 +18,28 @@ public partial class DashboardPage : ContentPage
             Children =
             {
                 Content,
-                popupActions.PopupView,
                 popupActions.QrPopupView,
                 popupActions.TopUpPopupView,
                 popupActions.PurchasePopupView
             }
         };
+        Loaded += OnPageLoaded;
+        Unloaded += OnPageUnloaded;
+    }
+
+    private void OnPageLoaded(object? sender, EventArgs e)
+    {
+        if (isPageLoaded) return;
         SizeChanged += OnPageSizeChanged;
+        isPageLoaded = true;
+        OnPageSizeChanged(this, EventArgs.Empty);
+    }
+
+    private void OnPageUnloaded(object? sender, EventArgs e)
+    {
+        if (!isPageLoaded) return;
+        SizeChanged -= OnPageSizeChanged;
+        isPageLoaded = false;
     }
 
     private void OnPageSizeChanged(object? sender, EventArgs e)
@@ -31,8 +47,6 @@ public partial class DashboardPage : ContentPage
         popupActions.UpdateTopUpPopupWidth(Width, Height);
     }
 
-    private void StoreClicked(object? sender, EventArgs e) => Shell.Current.GoToAsync("//store");
-    private void ProfilesClicked(object? sender, EventArgs e) => Shell.Current.GoToAsync("//profiles");
     private void QrActiveClicked(object? sender, EventArgs e) => popupActions.QrActiveClicked(sender, e);
     private void TopUpActiveClicked(object? sender, EventArgs e) => popupActions.TopUpActiveClicked(sender, e);
 }

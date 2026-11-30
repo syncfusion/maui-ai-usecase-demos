@@ -1,5 +1,7 @@
 using eSIMDataManager.Models;
 using eSIMDataManager.ViewModels;
+using Microsoft.Maui.Layouts;
+using Syncfusion.Maui.Buttons;
 using Syncfusion.Maui.Gauges;
 
 namespace eSIMDataManager;
@@ -14,6 +16,11 @@ public sealed class MobilePage : ContentView
     private readonly ScrollView scroll = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Never };
 
     private readonly Action<MobileTab> navigate;
+    private bool isPageLoaded;
+    private VerticalStackLayout? storePlanResults;
+    private Label? storePlanCount;
+    private VerticalStackLayout? profileCards;
+    private ProfileStatus selectedProfileStatus = ProfileStatus.Active;
 
     public MobilePage(MainViewModel viewModel, MobileTab selectedTab, Action<MobileTab>? navigate = null)
     {
@@ -35,20 +42,69 @@ public sealed class MobilePage : ContentView
         //Title = string.Empty;
         BackgroundColor = Color.FromArgb("#F6F8FF");
         scroll.Content = PageContent();
-        vm.Store.Changed += (_, _) => MainThread.BeginInvokeOnMainThread(() => scroll.Content = PageContent());
         root.Add(scroll, 0, 0);
         root.Add(BottomNavigation(), 0, 1);
-        Grid.SetRowSpan(actions.PopupView, 2);
         Grid.SetRowSpan(actions.QrPopupView, 2);
         Grid.SetRowSpan(actions.TopUpPopupView, 2);
         Grid.SetRowSpan(actions.PurchasePopupView, 2);
-        root.Children.Add(actions.PopupView);
         root.Children.Add(actions.QrPopupView);
         root.Children.Add(actions.TopUpPopupView);
         root.Children.Add(actions.PurchasePopupView);
         Content = root;
-        SizeChanged += (_, _) => actions.UpdateTopUpPopupWidth(Width, Height);
+        Loaded += OnPageLoaded;
+        Unloaded += OnPageUnloaded;
     }
+
+    private void OnPageLoaded(object? sender, EventArgs e)
+    {
+        if (!isPageLoaded)
+        {
+            vm.Store.Changed += OnStoreChanged;
+            SizeChanged += OnPageSizeChanged;
+            if (tab == MobileTab.Store)
+                vm.FilteredPlans.CollectionChanged += OnFilteredPlansChanged;
+            isPageLoaded = true;
+        }
+
+        OnPageSizeChanged(this, EventArgs.Empty);
+    }
+
+    private void OnPageUnloaded(object? sender, EventArgs e)
+    {
+        if (!isPageLoaded)
+            return;
+
+        vm.Store.Changed -= OnStoreChanged;
+        SizeChanged -= OnPageSizeChanged;
+        if (tab == MobileTab.Store)
+            vm.FilteredPlans.CollectionChanged -= OnFilteredPlansChanged;
+        isPageLoaded = false;
+    }
+
+    private void OnStoreChanged(object? sender, EventArgs e)
+    {
+        if (tab != MobileTab.Store)
+            scroll.Content = PageContent();
+    }
+
+    private void OnFilteredPlansChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) =>
+        RefreshStorePlanResults();
+
+    private void RefreshStorePlanResults()
+    {
+        if (storePlanResults is null)
+            return;
+
+        storePlanCount!.Text = $"{vm.FilteredPlans.Count} active";
+        storePlanResults.Children.Clear();
+        foreach (var plan in vm.FilteredPlans)
+        {
+            var context = new Border { BindingContext = plan };
+            storePlanResults.Add(StorePlanCard(plan, context));
+        }
+    }
+
+    private void OnPageSizeChanged(object? sender, EventArgs e) => actions.UpdateTopUpPopupWidth(Width, Height);
 
     private View PageContent() => tab switch
     {
@@ -79,10 +135,10 @@ public sealed class MobilePage : ContentView
                         ColumnSpacing = 8,
                         Children =
                         {
-                            new Border { WidthRequest = 54, HeightRequest = 54, Content = Text("JP", 23, "#101D35"), BackgroundColor = Color.FromArgb("#E5EEFF"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 18 } },
-                            new VerticalStackLayout { Spacing = 1, VerticalOptions = LayoutOptions.Center, Children = { Text("Japan Unlimited", 19, "#101D35", true), new HorizontalStackLayout { Spacing = 4, Children = { Text("SoftBank Corp.", 13, "#26334B"), Text("•", 12, "#AAB6CB"), new Label { Text = "18ms ping", FontFamily = "monospace", FontSize = 12, TextColor = Color.FromArgb("#007C91"), VerticalOptions = LayoutOptions.Center } } } } }.SetColumn(1),
-                            new Border { Content = Text("5G+", 13, "#0752DB", true), HeightRequest = 28, Padding = new Thickness(10, 0), BackgroundColor = Color.FromArgb("#E1EBFF"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 19 }, VerticalOptions = LayoutOptions.Start }.SetColumn(2),
-                            new Border { Content = new HorizontalStackLayout { Spacing = 6, VerticalOptions = LayoutOptions.Center, Children = { new BoxView { WidthRequest = 9, HeightRequest = 9, CornerRadius = 5, Color = Color.FromArgb("#007A56"), VerticalOptions = LayoutOptions.Center }, Text("Connected", 13, "#006141", true) } }, HeightRequest = 28, Padding = new Thickness(10, 0), BackgroundColor = Color.FromArgb("#D6F2ED"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 19 }, VerticalOptions = LayoutOptions.Start }.SetColumn(3)
+                            new Border { WidthRequest = 54, HeightRequest = 54, Content = Text(CountryCode(vm.ActiveProfile?.Country), 23, "#101D35"), BackgroundColor = Color.FromArgb("#E5EEFF"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 18 } },
+                            new VerticalStackLayout { Spacing = 1, VerticalOptions = LayoutOptions.Center, Children = { Text(vm.ActiveProfile?.ProfileName ?? "No active eSIM", 19, "#101D35", true), new HorizontalStackLayout { Spacing = 4, Children = { Text(vm.ActiveProfile?.Carrier ?? "—", 13, "#26334B"), Text("•", 12, "#AAB6CB"), new Label { Text = $"{(vm.ActiveProfile?.Network == NetworkType.FiveG ? "5G" : "4G")} network", FontFamily = "monospace", FontSize = 12, TextColor = Color.FromArgb("#007C91"), VerticalOptions = LayoutOptions.Center } } } } }.SetColumn(1),
+                            new Border { Content = Text(vm.ActiveProfile?.Network == NetworkType.FiveG ? "5G+" : "4G", 13, "#0752DB", true), HeightRequest = 28, Padding = new Thickness(10, 0), BackgroundColor = Color.FromArgb("#E1EBFF"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 19 }, VerticalOptions = LayoutOptions.Start }.SetColumn(2),
+                            new Border { Content = new HorizontalStackLayout { Spacing = 6, VerticalOptions = LayoutOptions.Center, Children = { new BoxView { WidthRequest = 9, HeightRequest = 9, Background=Colors.Transparent, CornerRadius = 5, Color = Color.FromArgb("#007A56"), VerticalOptions = LayoutOptions.Center }, Text("Connected", 13, "#006141", true) } }, HeightRequest = 28, Padding = new Thickness(10, 0), BackgroundColor = Color.FromArgb("#D6F2ED"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 19 }, VerticalOptions = LayoutOptions.Start }.SetColumn(3)
                         }
                     },
                     new Grid
@@ -104,7 +160,7 @@ public sealed class MobilePage : ContentView
                                     Text("HIGH SPEED", 14, "#46516A"),
                                     new HorizontalStackLayout { Spacing = 3, HorizontalOptions = LayoutOptions.Center, Children = { Text(vm.Remaining.ToString("0.#"), 40, "#101D35", true), Text("GB", 21, "#0752DB", true) } },
                                     Text($"Remaining of {vm.Allocation:0.#} GB", 14, "#007C91", true),
-                                    new Border { Content = new HorizontalStackLayout { Spacing = 6, Children = { Text("ϟ", 17, "#008B78", true), Text("~0.8 GB/day pace", 14, "#26334B") } }, Padding = new Thickness(10, 4), BackgroundColor = Color.FromArgb("#EEF3FF"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 18 }, Margin = new Thickness(0, 7, 0, 0) }
+                                    new Border { Content = new HorizontalStackLayout { Spacing = 6, Children = { Text("ϟ", 17, "#008B78", true), Text($"{(vm.Trend.Count == 0 ? 0 : vm.Trend.Average(point => point.UsedGb)):0.#} GB/day pace", 14, "#26334B") } }, Padding = new Thickness(10, 4), BackgroundColor = Color.FromArgb("#EEF3FF"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 18 }, Margin = new Thickness(0, 7, 0, 0) }
                                 }
                             }
                         }
@@ -151,32 +207,116 @@ public sealed class MobilePage : ContentView
         titleRow.Add(RoundIconButton("\uE715", "MaterialAssets", "#0649D5", () => { }), 1, 0);
         titleRow.Add(RoundIconButton("\uE70D", "MaterialAssets", "#0649D5", () => navigate(MobileTab.Store)), 2, 0);
         stack.Add(titleRow);
-        var filters = new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star) }, ColumnSpacing = 6, BackgroundColor = Color.FromArgb("#E7EEFF"), Padding = 5 };
-        filters.Add(FilterLabel($"Active  {vm.ActiveProfiles.Count}", true), 0, 0);
-        filters.Add(FilterLabel($"Ready  {vm.ReadyProfiles.Count}"), 1, 0);
-        filters.Add(FilterLabel($"Expired  {vm.ExpiredProfiles.Count}"), 2, 0);
+        var filters = new SfSegmentedControl
+        {
+            ItemsSource = new[]
+            {
+                new SfSegmentItem { Text = $"Active  {vm.ActiveProfiles.Count}" },
+                new SfSegmentItem { Text = $"Ready  {vm.ReadyProfiles.Count}" },
+                new SfSegmentItem { Text = $"Expired  {vm.ExpiredProfiles.Count}" }
+            },
+            SelectedIndex = ProfileStatusToFilterIndex(selectedProfileStatus),
+            SelectionMode = SegmentSelectionMode.Single,
+            SelectionIndicatorSettings = new SelectionIndicatorSettings
+            {
+                SelectionIndicatorPlacement = SelectionIndicatorPlacement.Fill,
+                Background = new SolidColorBrush(Colors.White),
+                TextColor = Color.FromArgb("#0649D5"),
+                Stroke = Colors.Transparent,
+                StrokeThickness = 0
+            },
+            TextStyle = new SegmentTextStyle
+            {
+                TextColor = Color.FromArgb("#26334B"),
+                FontSize = 13,
+                FontAttributes = FontAttributes.Bold
+            },
+            SegmentBackground = new SolidColorBrush(Color.FromArgb("#E7EEFF")),
+            Background = new SolidColorBrush(Color.FromArgb("#E7EEFF")),
+            SegmentHeight = 38,
+            SegmentCornerRadius = 12,
+            CornerRadius = 12,
+            Stroke = Colors.Transparent,
+            StrokeThickness = 0,
+            ShowSeparator = false,
+            VisibleSegmentsCount = 3,
+            HorizontalOptions = LayoutOptions.Fill
+        };
+        filters.SelectionChanged += OnProfileFilterChanged;
         stack.Add(filters);
-        foreach (var profile in vm.ActiveProfiles.Concat(vm.ReadyProfiles).Concat(vm.ExpiredProfiles))
+        profileCards = new VerticalStackLayout { Spacing = 12 };
+        RefreshProfileCards();
+        stack.Add(profileCards);
+        stack.Add(StoreCallout());
+        return stack;
+    }
+
+    private void OnProfileFilterChanged(object? sender, Syncfusion.Maui.Buttons.SelectionChangedEventArgs e)
+    {
+        if (sender is SfSegmentedControl control)
+        {
+            selectedProfileStatus = FilterIndexToProfileStatus(control.SelectedIndex ?? 0);
+            RefreshProfileCards();
+        }
+    }
+
+    private void RefreshProfileCards()
+    {
+        if (profileCards is null)
+            return;
+
+        profileCards.Children.Clear();
+        IEnumerable<EsimProfile> profiles = selectedProfileStatus switch
+        {
+            ProfileStatus.Active => vm.ActiveProfiles,
+            ProfileStatus.ReadyToInstall => vm.ReadyProfiles,
+            ProfileStatus.Expired => vm.ExpiredProfiles,
+            _ => []
+        };
+
+        foreach (var profile in profiles)
         {
             var context = new Border { BindingContext = profile };
             if (profile.Status == ProfileStatus.Active)
             {
-                stack.Add(ActiveProfileCard(profile, context));
+                profileCards.Add(ActiveProfileCard(profile, context));
+                continue;
             }
-            else
-            {
-                var isReady = profile.Status == ProfileStatus.ReadyToInstall;
-                Action openAction = isReady ? () => actions.ActivateItemClicked(context, EventArgs.Empty) : () => actions.QrItemClicked(context, EventArgs.Empty);
-                var card = Card(CompactProfileRow(profile, isReady));
-                var tap = new TapGestureRecognizer();
-                tap.Tapped += (_, _) => openAction();
-                card.GestureRecognizers.Add(tap);
-                stack.Add(card);
-            }
+
+            var isReady = profile.Status == ProfileStatus.ReadyToInstall;
+            Action openAction = isReady ? () => actions.ActivateItemClicked(context, EventArgs.Empty) : () => actions.QrItemClicked(context, EventArgs.Empty);
+            var card = Card(CompactProfileRow(profile, isReady));
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += (_, _) => openAction();
+            card.GestureRecognizers.Add(tap);
+            profileCards.Add(card);
         }
-        stack.Add(StoreCallout());
-        return stack;
+
+        if (profileCards.Children.Count == 0)
+        {
+            var statusText = selectedProfileStatus switch
+            {
+                ProfileStatus.ReadyToInstall => "ready",
+                ProfileStatus.Expired => "expired",
+                _ => "active"
+            };
+            profileCards.Add(Text($"No {statusText} profiles", 14, "#46516A"));
+        }
     }
+
+    private static int ProfileStatusToFilterIndex(ProfileStatus status) => status switch
+    {
+        ProfileStatus.ReadyToInstall => 1,
+        ProfileStatus.Expired => 2,
+        _ => 0
+    };
+
+    private static ProfileStatus FilterIndexToProfileStatus(int index) => index switch
+    {
+        1 => ProfileStatus.ReadyToInstall,
+        2 => ProfileStatus.Expired,
+        _ => ProfileStatus.Active
+    };
 
     private View ActiveProfileCard(EsimProfile profile, Border context)
     {
@@ -193,7 +333,7 @@ public sealed class MobilePage : ContentView
         var header = new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Auto) }, ColumnSpacing = 10 };
         header.Add(new Border { WidthRequest = 52, HeightRequest = 52, Content = Text(countryFlag, 24, "#101D35"), BackgroundColor = Color.FromArgb("#EEF2FB"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 16 } });
         header.Add(new VerticalStackLayout { Spacing = 1, VerticalOptions = LayoutOptions.Center, Children = { Text(profile.ProfileName, 19, "#101D35", true), Text(profile.Carrier, 13, "#46516A") } }, 1, 0);
-        header.Add(new Border { Content = new HorizontalStackLayout { Spacing = 5, VerticalOptions = LayoutOptions.Center, Children = { new BoxView { WidthRequest = 8, HeightRequest = 8, CornerRadius = 4, Color = Color.FromArgb("#00805A"), VerticalOptions = LayoutOptions.Center }, Text("Active", 13, "#006141", true) } }, Padding = new Thickness(11, 6), BackgroundColor = Color.FromArgb("#DDF8EE"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 18 } }, 2, 0);
+        header.Add(new Border { Content = new HorizontalStackLayout { Spacing = 5, VerticalOptions = LayoutOptions.Center, Children = { Text("● Active", 13, "#006141", true) } }, Padding = new Thickness(11, 6), BackgroundColor = Color.FromArgb("#DDF8EE"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 18 }, VerticalOptions = LayoutOptions.Center }, 2, 0);
         header.Add(Text("⌃", 17, "#46516A", true), 3, 0);
 
         var stats = new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Auto) }, ColumnSpacing = 8 };
@@ -265,6 +405,17 @@ public sealed class MobilePage : ContentView
         return formatted;
     }
 
+    private static string CountryCode(string? country) => country switch
+    {
+        "Japan" => "JP",
+        "France" => "FR",
+        "USA" or "United States" => "US",
+        "Thailand" => "TH",
+        "Italy" => "IT",
+        "South Korea" => "KR",
+        _ => "—"
+    };
+
     private static Border SoftPanel(View content) => new Border { Content = content, Padding = new Thickness(14, 12), BackgroundColor = Color.FromArgb("#EEF3FF"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 18 } };
 
     private static View ProfileActionButton(string icon, string fontFamily, string label, bool primary, Action action)
@@ -327,7 +478,7 @@ public sealed class MobilePage : ContentView
         row.Add(new Border { WidthRequest = 46, HeightRequest = 46, Content = Text(flag, 22, "#101D35"), BackgroundColor = Color.FromArgb("#EEF2FB"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 14 } });
         var details = new VerticalStackLayout { Spacing = 1, VerticalOptions = LayoutOptions.Center, Children = { new Label { Text = profile.ProfileName, FontFamily = "Inter", FontSize = 17, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#101D35"), MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation }, new Label { Text = $"{profile.Carrier} • {profile.AllocatedGb:0.#} GB", FontFamily = "Inter", FontSize = 12, TextColor = Color.FromArgb("#46516A"), MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation } } };
         row.Add(details, 1, 0);
-        row.Add(new Border { Content = new Label { Text = isReady ? "Ready to Install" : "Expired", FontFamily = "Inter", FontSize = 12, FontAttributes = FontAttributes.Bold, TextColor = isReady ? Color.FromArgb("#00687A") : Color.FromArgb("#63748B") }, Padding = new Thickness(11, 6), BackgroundColor = isReady ? Color.FromArgb("#DDF8FF") : Color.FromArgb("#F1F4FA"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 18 } }, 2, 0);
+        row.Add(new Border { Content = new Label { Text = isReady ? "Ready to Install" : "Expired", FontFamily = "Inter", FontSize = 12, FontAttributes = FontAttributes.Bold, TextColor = isReady ? Color.FromArgb("#00687A") : Color.FromArgb("#63748B") }, Padding = new Thickness(11, 6), BackgroundColor = isReady ? Color.FromArgb("#DDF8FF") : Color.FromArgb("#F1F4FA"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 18 }, VerticalOptions = LayoutOptions.Center }, 2, 0);
         row.Add(Text("⌄", 18, "#46516A"), 3, 0);
         return row;
     }
@@ -344,38 +495,86 @@ public sealed class MobilePage : ContentView
         return Card(row, "#EEF3FF");
     }
 
-    private static View FilterLabel(string text, bool selected = false) => new Border { Content = new Label { Text = text, HorizontalOptions = LayoutOptions.Center, FontFamily = "Inter", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = selected ? Color.FromArgb("#0649D5") : Color.FromArgb("#26334B") }, Padding = new Thickness(8, 9), BackgroundColor = selected ? Colors.White : Colors.Transparent, StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 } };
-
     private View StoreContent()
     {
+        vm.StoreVM.SelectCountry(null);
         var stack = PageStack();
         stack.Add(new VerticalStackLayout { Spacing = 3, Children = { Text("●  ZERO ROAMING FEES", 12, "#0752DB", true), Text("Instant high-speed travel data in 190+ countries", 13, "#46516A") } });
 
-        var search = new Entry { Placeholder = "Search country or region (e.g. Japan, France)", BackgroundColor = Colors.White, TextColor = Color.FromArgb("#101D35"), PlaceholderColor = Color.FromArgb("#6C7890"), FontSize = 14 };
+        var search = new Entry { Placeholder = "Search country or region (e.g. Japan, France)", BackgroundColor = Colors.White, TextColor = Color.FromArgb("#101D35"), PlaceholderColor = Color.FromArgb("#6C7890"), FontSize = 14, Text = vm.Search };
         search.TextChanged += (_, e) => vm.Search = e.NewTextValue ?? "";
         var searchRow = new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star) }, ColumnSpacing = 8 };
         searchRow.Add(new Label { Text = "\uE715", FontFamily = "MaterialAssets", FontSize = 19, TextColor = Color.FromArgb("#26334B"), VerticalOptions = LayoutOptions.Center });
         searchRow.Add(search, 1, 0);
         stack.Add(new Border { Content = searchRow, Padding = new Thickness(12, 0), BackgroundColor = Colors.White, StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 16 }, HeightRequest = 46 });
 
-        var countries = new HorizontalStackLayout { Spacing = 8 };
-        foreach (var country in new[] { "🇯🇵 Japan", "🇺🇸 USA", "🇫🇷 France", "🇰🇷 Korea" })
+        var countries = new FlexLayout
         {
-            var name = country;
+            Direction = FlexDirection.Row,
+            Wrap = FlexWrap.Wrap,
+            AlignItems = FlexAlignItems.Center
+        };
+        var destinationOptions = new (string Text, string? Country)[]
+        {
+            ("🌐 All", null),
+            ("🇯🇵 Japan", "Japan"),
+            ("🇺🇸 USA", "USA"),
+            ("🇫🇷 France", "France"),
+            ("🇰🇷 Korea", "Korea")
+        };
+        var destinationChips = new List<(string? Country, bool IsAll, Border Chip)>();
+        var isAllDestinationSelected = true;
+        foreach (var (text, countryName) in destinationOptions)
+        {
+            var label = new Label { Text = text, FontFamily = "Inter", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#101D35") };
             var destination = new Border
             {
-                Content = new Label { Text = country, FontFamily = "Inter", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#101D35") },
+                Content = label,
                 Padding = new Thickness(12, 7),
+                Margin = new Thickness(0, 0, 8, 8),
                 BackgroundColor = Colors.White,
                 Stroke = Color.FromArgb("#E5EBF4"),
                 StrokeThickness = 1,
                 StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 20 }
             };
+            destinationChips.Add((countryName, countryName is null, destination));
             var tap = new TapGestureRecognizer();
-            tap.Tapped += (_, _) => vm.SelectCountry(name.Split(' ', 2)[1]);
+            tap.Tapped += (_, _) =>
+            {
+                if (countryName is null)
+                {
+                    vm.StoreVM.SelectCountry(null);
+                    isAllDestinationSelected = true;
+                }
+                else
+                {
+                    vm.SelectCountry(countryName);
+                    isAllDestinationSelected = false;
+                }
+
+                UpdateDestinationChipSelection();
+            };
             destination.GestureRecognizers.Add(tap);
             countries.Add(destination);
         }
+
+        void UpdateDestinationChipSelection()
+        {
+            foreach (var (countryName, isAll, chip) in destinationChips)
+            {
+                var isSelected = isAll
+                    ? isAllDestinationSelected
+                    : string.Equals(countryName, vm.StoreVM.SelectedCountry, StringComparison.OrdinalIgnoreCase);
+                var color = isSelected ? Color.FromArgb("#0649D5") : Colors.White;
+
+                chip.BackgroundColor = color;
+                chip.Stroke = new SolidColorBrush(isSelected ? Color.FromArgb("#0649D5") : Color.FromArgb("#E5EBF4"));
+                if (chip.Content is Label label)
+                    label.TextColor = isSelected ? Colors.White : Color.FromArgb("#101D35");
+            }
+        }
+
+        UpdateDestinationChipSelection();
         stack.Add(countries);
 
         var filterRow = new HorizontalStackLayout { Spacing = 6 };
@@ -400,14 +599,11 @@ public sealed class MobilePage : ContentView
         stack.Add(filterRow);
 
         stack.Add(FeaturedDestinationCard());
-        stack.Add(new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) }, Children = { new HorizontalStackLayout { Spacing = 8, VerticalOptions = LayoutOptions.Center, Children = { Text("Available Plans", 17, "#101D35", true), new Border { Content = new Label { Text = $"{vm.FilteredPlans.Count} active", FontFamily = "Inter", FontSize = 11, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#0649D5") }, Padding = new Thickness(9, 4), BackgroundColor = Color.FromArgb("#EAF0FF"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 } } } }, new Label { Text = "Tax included  ⓘ", FontFamily = "Inter", FontSize = 12, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#0649D5"), VerticalOptions = LayoutOptions.Center }.SetColumn(1) } });
-
-        foreach (var plan in vm.FilteredPlans)
-        {
-            var p = plan;
-            var planContext = new Border { BindingContext = p };
-            stack.Add(StorePlanCard(p, planContext));
-        }
+        storePlanCount = new Label { Text = $"{vm.FilteredPlans.Count} active", FontFamily = "Inter", FontSize = 11, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#0649D5") };
+        stack.Add(new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) }, Children = { new HorizontalStackLayout { Spacing = 8, VerticalOptions = LayoutOptions.Center, Children = { Text("Available Plans", 17, "#101D35", true), new Border { Content = storePlanCount, Padding = new Thickness(9, 4), BackgroundColor = Color.FromArgb("#EAF0FF"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 } } } }, new Label { Text = "Tax included  ⓘ", FontFamily = "Inter", FontSize = 12, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#0649D5"), VerticalOptions = LayoutOptions.Center }.SetColumn(1) } });
+        storePlanResults = new VerticalStackLayout { Spacing = 12 };
+        RefreshStorePlanResults();
+        stack.Add(storePlanResults);
 
         stack.Add(StoreBenefits());
         stack.Add(StoreSupportCard());
@@ -439,7 +635,7 @@ public sealed class MobilePage : ContentView
         var header = new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) }, ColumnSpacing = 10 };
         header.Add(new Border { WidthRequest = 40, HeightRequest = 40, Content = Text(flag, 20, "#101D35"), BackgroundColor = Color.FromArgb("#EEF2FB"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 } });
         header.Add(new VerticalStackLayout { Spacing = 1, VerticalOptions = LayoutOptions.Center, Children = { new Label { Text = plan.Region, FontFamily = "Inter", FontSize = 17, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#101D35"), MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation }, new Label { Text = $"{plan.Provider}  •  {plan.NetworkLabel}", FontFamily = "Inter", FontSize = 12, TextColor = Color.FromArgb("#46516A"), MaxLines = 1, LineBreakMode = LineBreakMode.TailTruncation } } }, 1, 0);
-        header.Add(new Border { Content = new Label { Text = plan.Badge, FontFamily = "Inter", FontSize = 11, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#006141") }, Padding = new Thickness(9, 5), BackgroundColor = Color.FromArgb("#DDF8EE"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 } }, 2, 0);
+        header.Add(new Border { Content = new Label { Text = plan.Badge, FontFamily = "Inter", FontSize = 11, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#006141") }, Padding = new Thickness(9, 5), BackgroundColor = Color.FromArgb("#DDF8EE"), StrokeThickness = 0, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 }, VerticalOptions = LayoutOptions.Center }, 2, 0);
 
         var specs = new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star) }, ColumnSpacing = 8 };
         specs.Add(PlanSpec("Data Size", plan.DataLabel), 0, 0);
@@ -661,12 +857,14 @@ public sealed class MobilePage : ContentView
         header.Add(new HorizontalStackLayout { Spacing = 10, Children = { new Label { Text = "\uE71F", FontFamily = "UiKitIcons", FontSize = 24, TextColor = Color.FromArgb("#006F82"), VerticalOptions = LayoutOptions.Center }, Text("Last 7 Days Usage", 23, "#101D35", true) } });
         header.Add(Pill($"{vm.SevenDayTotal:0.00} GB Total"), 1, 0);
 
-        var points = new[]
-        {
-            new DailyUsage("Fri", .7), new DailyUsage("Sat", .9), new DailyUsage("Sun", 1.1),
-            new DailyUsage("Mon", .8), new DailyUsage("Tue", .9), new DailyUsage("Wed", 1.0),
-            new DailyUsage("Thu", 1.4)
-        };
+        var points = vm.Trend.Count == 0
+            ? new[]
+            {
+                new DailyUsage("Fri", .7), new DailyUsage("Sat", .9), new DailyUsage("Sun", 1.1),
+                new DailyUsage("Mon", .8), new DailyUsage("Tue", .9), new DailyUsage("Wed", 1.0),
+                new DailyUsage("Thu", 1.4)
+            }
+            : vm.Trend.ToArray();
         var peak = points.OrderByDescending(point => point.UsedGb).First();
         var peakIndex = Array.IndexOf(points, peak);
         var maxValue = Math.Max(peak.UsedGb, 0.1);

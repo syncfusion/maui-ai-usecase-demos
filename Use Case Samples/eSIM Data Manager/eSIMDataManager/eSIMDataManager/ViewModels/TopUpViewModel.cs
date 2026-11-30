@@ -27,7 +27,7 @@ public partial class TopUpViewModel : ObservableObject
     [ObservableProperty]
     private bool isTopUpPopupVisible;
 
-    public IReadOnlyList<TopUpPack> TopUpPacks => EsimStore.TopUpPacks;
+    public IReadOnlyList<TopUpPack> TopUpPacks => store.TopUpPacks;
     public TopUpPack SelectedTopUpPack => TopUpPacks.FirstOrDefault(p => Math.Abs(p.DataGb - SelectedTopUpGb) < 0.01) ?? TopUpPacks[1];
 
     public string TopUpProfileName => TopUpProfile?.ProfileName ?? "No active profile";

@@ -11,6 +11,8 @@ public partial class DashboardViewModel : ObservableObject
     private readonly EsimStore store;
     private readonly IDialogService dialogService;
     private readonly INavigationService navigationService;
+    private EsimProfile? trendProfile;
+    private DailyUsage[] trendSnapshot = [];
 
     public TopUpViewModel TopUp { get; }
 
@@ -64,21 +66,29 @@ public partial class DashboardViewModel : ObservableObject
         OnPropertyChanged(nameof(ExpiryText));
         OnPropertyChanged(nameof(ActivationDateText));
 
-        Trend.Clear();
-        AverageTrend.Clear();
-        if (ActiveProfile is { } profile)
+        var profile = ActiveProfile;
+        if (!ReferenceEquals(profile, trendProfile) ||
+            profile is not null && !profile.DailyUsage.SequenceEqual(trendSnapshot))
         {
-            foreach (var point in profile.DailyUsage)
-                Trend.Add(point);
-
-            double[] averagePoints = [0.88, 0.94, 0.91, 0.97, 1.05, 1.01, 0.96];
-            int i = 0;
-            foreach (var point in profile.DailyUsage)
+            Trend.Clear();
+            AverageTrend.Clear();
+            if (profile is not null)
             {
-                var avg = i < averagePoints.Length ? averagePoints[i] : 0.95;
-                AverageTrend.Add(new DailyUsage(point.Day, avg));
-                i++;
+                foreach (var point in profile.DailyUsage)
+                    Trend.Add(point);
+
+                double[] averagePoints = [0.88, 0.94, 0.91, 0.97, 1.05, 1.01, 0.96];
+                int i = 0;
+                foreach (var point in profile.DailyUsage)
+                {
+                    var avg = i < averagePoints.Length ? averagePoints[i] : 0.95;
+                    AverageTrend.Add(new DailyUsage(point.Day, avg));
+                    i++;
+                }
             }
+
+            trendProfile = profile;
+            trendSnapshot = profile?.DailyUsage.ToArray() ?? [];
         }
         OnPropertyChanged(nameof(SevenDayTotal));
     }

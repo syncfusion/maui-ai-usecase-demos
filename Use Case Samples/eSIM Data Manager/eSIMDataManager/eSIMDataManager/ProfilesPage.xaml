@@ -88,7 +88,35 @@
                         </HorizontalStackLayout>
                     </Grid>
 
-                    <Grid x:Name="Workspace" ColumnDefinitions="0.85*,1.7*" ColumnSpacing="24" SizeChanged="WorkspaceSizeChanged">
+                    <Grid x:Name="Workspace" ColumnSpacing="24" SizeChanged="WorkspaceSizeChanged">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition x:Name="ProfilesColumn" Width="0.85*"/>
+                            <ColumnDefinition x:Name="DetailsColumn" Width="1.7*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="WorkspaceLayoutStates">
+                                <VisualState x:Name="Wide">
+                                    <VisualState.Setters>
+                                        <Setter TargetName="ProfilesColumn" Property="Width" Value="0.85*"/>
+                                        <Setter TargetName="DetailsColumn" Property="Width" Value="1.7*"/>
+                                        <Setter TargetName="ProfileDetailPane" Property="Grid.Column" Value="1"/>
+                                        <Setter TargetName="ProfileDetailPane" Property="Grid.Row" Value="0"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Compact">
+                                    <VisualState.Setters>
+                                        <Setter TargetName="ProfilesColumn" Property="Width" Value="*"/>
+                                        <Setter TargetName="DetailsColumn" Property="Width" Value="*"/>
+                                        <Setter TargetName="ProfileDetailPane" Property="Grid.Column" Value="0"/>
+                                        <Setter TargetName="ProfileDetailPane" Property="Grid.Row" Value="1"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
                         <VerticalStackLayout Grid.Column="0" Spacing="12">
                             <Border BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 18" Padding="10,8">
                                 <tabs:SfTabView IndicatorBackground="#1E5BFF" IndicatorPlacement="Bottom" IndicatorWidthMode="Fit" TabBarBackground="White" EnableRippleAnimation="False">
@@ -215,7 +243,7 @@
                         </VerticalStackLayout>
 
                         <!-- Right Detail Pane -->
-                        <VerticalStackLayout Grid.Column="1" Spacing="16">
+                        <VerticalStackLayout x:Name="ProfileDetailPane" Grid.Column="1" Spacing="16">
                             <Border BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 22" Padding="22">
                                 <VerticalStackLayout Spacing="16">
                                     <Grid ColumnDefinitions="Auto,*,Auto">
