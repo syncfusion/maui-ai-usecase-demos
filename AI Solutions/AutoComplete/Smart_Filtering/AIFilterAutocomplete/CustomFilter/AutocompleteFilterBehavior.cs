@@ -3,7 +3,7 @@ using Syncfusion.Maui.Inputs;
 using System.Collections;
 using System.Collections.ObjectModel;
 
-namespace AIFilterAutocomplete
+namespace AIFilterAutoComplete
 {
     public class AutocompleteFilterBehavior : IAutocompleteFilterBehavior
     {

@@ -1,14 +1,13 @@
 ﻿using Microsoft.Extensions.Logging;
 using Syncfusion.Maui.Core.Hosting;
 
-namespace AIFilterAutocomplete
+namespace AIFilterAutoComplete
 {
     public static class MauiProgram
     {
         public static MauiApp CreateMauiApp()
         {
-			Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("YOUR LICENSE KEY");
-			var builder = MauiApp.CreateBuilder();
+            var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
                 .ConfigureSyncfusionCore()

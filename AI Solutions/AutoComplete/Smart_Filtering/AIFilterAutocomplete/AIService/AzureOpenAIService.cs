@@ -1,12 +1,11 @@
 ﻿using Azure;
-using Azure.AI.OpenAI;
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 
-namespace AIFilterAutocomplete
+namespace AIFilterAutoComplete
 {
     public class AzureOpenAIService
     {
@@ -160,22 +159,26 @@ namespace AIFilterAutocomplete
                 requestHistory.AddUserMessage(prompt);
                 try
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    var chatresponse = await _chatCompletion.GetChatMessageContentAsync(chatHistory: requestHistory, kernel: _kernel);
-                    cancellationToken.ThrowIfCancellationRequested();
-                    return chatresponse.ToString();
+                    var chatresponse = await _chatCompletion.GetChatMessageContentAsync(
+                        chatHistory: requestHistory,
+                        kernel: _kernel);
+
+                    return chatresponse?.ToString() ?? string.Empty;
+                }
+                catch (OperationCanceledException)
+                {
+                    Debug.WriteLine("Request was cancelled.");
+                    return string.Empty;
                 }
                 catch (RequestFailedException ex)
                 {
-                    // Log the error message and rethrow the exception or handle it appropriately
-                    Debug.WriteLine($"Request failed: {ex.Message}");
-                    throw;
+                    Debug.WriteLine($"Azure OpenAI Error: {ex.Message}");
+                    return string.Empty;
                 }
                 catch (Exception ex)
                 {
-                    // Handle other potential exceptions
-                    Debug.WriteLine($"An error occurred: {ex.Message}");
-                    throw;
+                    Debug.WriteLine($"Error: {ex.Message}");
+                    return string.Empty;
                 }
             }
             return "";

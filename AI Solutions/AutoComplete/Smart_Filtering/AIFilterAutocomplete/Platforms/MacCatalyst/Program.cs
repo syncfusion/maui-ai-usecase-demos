@@ -1,7 +1,7 @@
 ﻿using ObjCRuntime;
 using UIKit;
 
-namespace AIFilterAutocomplete
+namespace AIFilterAutoComplete
 {
     public class Program
     {
