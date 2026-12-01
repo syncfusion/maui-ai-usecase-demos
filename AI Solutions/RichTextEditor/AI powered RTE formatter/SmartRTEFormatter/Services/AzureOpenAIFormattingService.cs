@@ -8,9 +8,9 @@ namespace SmartRTEFormatter;
 /// </summary>
 public sealed class AzureOpenAIFormattingService : IAIFormattingService
 {
-    private const string BaseEndpoint = "ENDPOINT";
-    private const string DeploymentName = "gpt-5-mini";
-    private const string ApiKey = "API_KEY";
+    private string BaseEndpoint = Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT") ?? string.Empty;
+    private string DeploymentName = Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT_NAME") ?? string.Empty;
+    private string ApiKey = Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY") ?? string.Empty;
 
     private readonly HttpClient httpClient = new();
 
