@@ -46,7 +46,7 @@ Each task is copied into an editable pending list before it becomes a Scheduler 
 
 ## AI Models and Services
 
-`AzureOpenAIPlannerService` uses `AzureOpenAIClient` and `OpenAI.Chat` with JSON-object response formatting. The configured Azure deployment determines the model. `AzureOpenAIOptions` reads endpoint, deployment, and key from `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT`, and `AZURE_OPENAI_KEY`.
+`AzureOpenAIPlannerService` uses `AzureOpenAIClient` and `OpenAI.Chat` with JSON-object response formatting. The project directly references `Microsoft.SemanticKernel` 1.80.1, whose Azure OpenAI connector brings in the SDK used by the service. The configured Azure deployment determines the model. `AzureOpenAIOptions` reads endpoint, deployment, and key from `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT`, and `AZURE_OPENAI_KEY`.
 
 The view model catches request failures and writes them to debug output. The current page does not display a dedicated error message for a failed or empty response, so a plan may simply not appear.
 
@@ -67,7 +67,7 @@ Text editors, date pickers, borders, and task review layouts combine standard MA
 
 - .NET 10 SDK and the .NET MAUI workload for your target.
 - An Azure OpenAI resource and chat deployment.
-- NuGet access to `Azure.AI.OpenAI`, `Syncfusion.Maui.Scheduler`, `Syncfusion.Maui.Core`, and `Syncfusion.Maui.Buttons`.
+- NuGet access to `Microsoft.SemanticKernel` 1.80.1, `Syncfusion.Maui.Scheduler`, `Syncfusion.Maui.Core`, and `Syncfusion.Maui.Buttons`.
 - An authorized Syncfusion license where required for your use.
 
 The project targets `net10.0-android`, adds iOS and Mac Catalyst on non-Linux hosts, and adds `net10.0-windows10.0.19041.0` on Windows. Apple targets require a supported macOS toolchain.

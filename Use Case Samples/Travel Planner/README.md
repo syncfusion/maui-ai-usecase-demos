@@ -64,6 +64,8 @@ The implemented live provider is Azure OpenAI chat completions. `OpenAIServices`
 
 ### Application Architecture
 
+| Component | Purpose |
+| --- | --- |
 | `MainPage` | Map, chat, dialogs, and summary. |
 | `TravelPlannerViewModel` | Guided flow and trip state. |
 | `OpenAIServices` | Azure requests and response parsing. |

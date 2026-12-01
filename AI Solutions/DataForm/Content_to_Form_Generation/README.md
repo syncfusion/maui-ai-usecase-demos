@@ -45,9 +45,9 @@ The request includes a system instruction and the user's current text. The servi
 
 ## AI Models and Services
 
-`AzureFormAIService` uses `AzureOpenAIClient` and `OpenAI.Chat` from `Azure.AI.OpenAI`. It selects the chat deployment from `AzureOpenAIOptions` and calls `CompleteChatAsync` with JSON response formatting. The project includes `CommunityToolkit.Mvvm` for view-model properties and commands, plus Syncfusion DataForm and Inputs packages.
+`AzureFormAIService` uses `AzureOpenAIClient` and `OpenAI.Chat` from `Azure.AI.OpenAI`. The project directly references `Microsoft.SemanticKernel` 1.80.1, whose Azure OpenAI connector brings in the SDK used by the service. The service selects the chat deployment from `AzureOpenAIOptions` and calls `CompleteChatAsync` with JSON response formatting.
 
-The model is not fixed in source; the configured Azure deployment provides it. `Microsoft.SemanticKernel` appears in the options file's imports but is not the active request path.
+The model is not fixed in source; the configured Azure deployment provides it. Semantic Kernel is not the active request path.
 
 ## Syncfusion Controls Used
 
@@ -66,7 +66,7 @@ The text editor, generated field model, and page layout use standard .NET MAUI o
 
 - .NET 10 SDK and the .NET MAUI workload for your target.
 - An Azure OpenAI resource and chat deployment.
-- NuGet access to `Azure.AI.OpenAI`, `Syncfusion.Maui.DataForm`, and `Syncfusion.Maui.Inputs`.
+- NuGet access to `Microsoft.SemanticKernel` 1.80.1, `Syncfusion.Maui.DataForm`, and `Syncfusion.Maui.Inputs`.
 - An authorized Syncfusion license where required for your use.
 
 The project targets `net10.0-android`, adds iOS and Mac Catalyst on non-Linux hosts, and adds `net10.0-windows10.0.19041.0` on Windows. Apple targets require a supported macOS toolchain.

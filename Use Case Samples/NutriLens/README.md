@@ -1,6 +1,6 @@
 # NutriLens
 
-![NutriLens Demo](NutriLens.gif)
+![NutriLens Demo](nutrilens.gif)
 
 ## Overview
 
@@ -108,9 +108,7 @@ Set environment variables before launch:
 | `NUTRILENS_AZURE_OPENAI_ENDPOINT` | HTTPS endpoint. |
 | `NUTRILENS_AZURE_OPENAI_DEPLOYMENT` | Vision-capable deployment. |
 | `NUTRILENS_AZURE_OPENAI_API_KEY` | Azure API key. |
-| `SYNCFUSION_LICENSE_KEY` | Optional license registration. |
-
-Placeholder values fail validation. Do not commit keys. A license can also be registered in `MauiProgram.cs`.
+Placeholder values fail validation. Do not commit keys. For Syncfusion licensing, replace the commented registration call in `NutriLens/MauiProgram.cs` with your license key; the app does not read `SYNCFUSION_LICENSE_KEY`.
 
 ### Restore, Build, and Run
 

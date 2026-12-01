@@ -71,9 +71,9 @@ The project targets `net10.0-android`, adds iOS and Mac Catalyst on non-Linux ho
 
 ### Configure Azure OpenAI
 
-The current `AzureBaseService.cs` assigns literal strings that look like the endpoint, deployment, and key environment-variable names; it does not read those three values from the process environment. Setting those variables alone will not configure the service. Before expecting generation to work, configure the service locally using an approved development method or correct the implementation. `AZURE_OPENAI_API_VERSION` is read from the environment, but that does not supply the other required values.
+To configure Azure OpenAI, replace the `Endpoint`, `DeploymentName`, and `ApiKey` values in `Sample/AIProcessDiagramDrafting/Services/AzureBaseService.cs` with your endpoint, deployment name, and API key. These three values are hard-coded; setting environment variables with the same names will not configure them. `AZURE_OPENAI_API_VERSION` is read from the environment.
 
-Do not commit credentials or embed a production key in the app. A deployed app should call a secured backend. This setup limitation is pending application-code validation; the README does not claim that external generation works out of the box.
+Do not commit credentials or embed a production key in the app. A deployed app should call a secured backend.
 
 ### Restore, Build, and Run
 
@@ -90,11 +90,11 @@ Choose another supported target on its required build host. After launching the 
 
 | Path | Purpose |
 | --- | --- |
-| `AIProcessDiagramDrafting/Models/` | Workflow response, nodes, connectors, and limits. |
-| `AIProcessDiagramDrafting/Services/` | Azure request, response validation, and diagram builder. |
-| `AIProcessDiagramDrafting/ViewModels/` | Input, status, cancellation, and draft state. |
-| `AIProcessDiagramDrafting/ProcessDiagramPage.xaml` | Input and diagram host layout. |
-| `AIProcessDiagramDrafting/ProcessDiagramPage.xaml.cs` | Creates and updates the `SfDiagram` instance. |
+| `Sample/AIProcessDiagramDrafting/Models/` | Workflow response, nodes, connectors, and limits. |
+| `Sample/AIProcessDiagramDrafting/Services/` | Azure request, response validation, and diagram builder. |
+| `Sample/AIProcessDiagramDrafting/ViewModels/` | Input, status, cancellation, and draft state. |
+| `Sample/AIProcessDiagramDrafting/ProcessDiagramPage.xaml` | Input and diagram host layout. |
+| `Sample/AIProcessDiagramDrafting/ProcessDiagramPage.xaml.cs` | Creates and updates the `SfDiagram` instance. |
 
 If generation fails, check the service configuration and the status message. Invalid JSON, unsupported nodes, or references to missing nodes are rejected. See [Syncfusion Diagram](https://help.syncfusion.com/maui/diagram/getting-started), [system requirements](https://help.syncfusion.com/maui/system-requirements), [Azure AI documentation](https://learn.microsoft.com/azure/foundry/), and [.NET MAUI documentation](https://learn.microsoft.com/dotnet/maui/).
 
@@ -104,7 +104,6 @@ Process text is sent to Azure OpenAI. Do not include confidential business proce
 
 ## Limitations
 
-- There is no demo GIF in the repository folder yet.
 - The endpoint, deployment, and key are not loaded from the documented environment-variable names, so service setup is currently incomplete.
 - The model can omit, invent, or misinterpret process steps despite the prompt and validator.
 - Validation checks response shape and limits, not business correctness or complete graph reachability.

@@ -4,7 +4,7 @@
 
 ## Overview
 
-This sample demonstrates reordering task cards in Syncfusion `SfKanban` after an AI prioritization request. It includes a seeded project board with To Do, In Progress, Code Review, and Done columns. Select the AI action to reorder unfinished tasks, then continue managing cards on the board.
+This sample demonstrates reordering task cards in Syncfusion `SfKanban` after an AI prioritization request. It includes a seeded project board with To Do, In Progress, Review, and Done columns. Select the AI action to reorder unfinished tasks, then continue managing cards on the board.
 
 The sample is a control integration demo, not a project-management service. The task data is held in memory and there is no connection to an issue tracker or team database.
 

@@ -65,7 +65,7 @@ The configured deployment determines the model. The JSON schema is not a guarant
 
 - .NET 10 SDK and the .NET MAUI workload for your target.
 - An Azure OpenAI resource with a chat deployment.
-- NuGet access to `Azure.AI.OpenAI`, `Microsoft.Extensions.Configuration.Json`, and Syncfusion DataForm and Inputs packages.
+- NuGet access to `Azure.AI.OpenAI`, `Microsoft.Extensions.Configuration.Json`, `Syncfusion.Maui.Core`, and `Syncfusion.Maui.DataForm`. DataForm brings in `Syncfusion.Maui.Inputs` transitively for the `SfComboBox` used by this sample.
 - An authorized Syncfusion license where required for your use.
 
 The project targets `net10.0-android`, adds iOS and Mac Catalyst on non-Linux hosts, and adds `net10.0-windows10.0.19041.0` on Windows. iOS and Mac Catalyst require a supported macOS toolchain.
