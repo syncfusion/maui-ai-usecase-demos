@@ -12,9 +12,11 @@ namespace ConflictDetector.Services;
 /// </summary>
 public sealed class AzureOpenAIConflictAnalyzer : IConflictAnalyzer
 {
-    private const string Endpoint = "Your Endpoint";
-    private const string ApiKey = "API key";
-    private const string Deployment = "Your deployment name";
+    private readonly AzureOpenAISettings _settings;
+
+    public AzureOpenAIConflictAnalyzer() : this(AzureOpenAISettings.Load()) { }
+
+    public AzureOpenAIConflictAnalyzer(AzureOpenAISettings settings) => _settings = settings;
 
     private const int CandidateThreshold = 40;
 
@@ -22,7 +24,9 @@ public sealed class AzureOpenAIConflictAnalyzer : IConflictAnalyzer
         IReadOnlyList<Requirement> requirements,
         CancellationToken cancellationToken = default)
     {
-        EnsureConfigured();
+        if (!_settings.IsConfigured)
+            throw new InvalidOperationException(
+                $"Azure OpenAI is not configured. Set {AzureOpenAISettings.EndpointVariable}, {AzureOpenAISettings.ApiKeyVariable} and {AzureOpenAISettings.DeploymentVariable}, or edit AzureOpenAISettings.Direct.");
         if (requirements.Count < 2)
             throw new InvalidOperationException("At least two requirements are required.");
 
@@ -54,10 +58,10 @@ public sealed class AzureOpenAIConflictAnalyzer : IConflictAnalyzer
         + "Return the same JSON conflicts array. A later step will validate the pairs.\n"
         + ConflictPromptBuilder.BuildUserMessage(requirements);
 
-    private static async Task<string> CompleteAsync(string userMessage, CancellationToken cancellationToken)
+    private async Task<string> CompleteAsync(string userMessage, CancellationToken cancellationToken)
     {
-        var client = new AzureOpenAIClient(new Uri(Endpoint), new AzureKeyCredential(ApiKey));
-        var chat = client.GetChatClient(Deployment);
+        var client = new AzureOpenAIClient(new Uri(_settings.Endpoint), new AzureKeyCredential(_settings.ApiKey));
+        var chat = client.GetChatClient(_settings.Deployment);
         var messages = new List<ChatMessage>
         {
             new SystemChatMessage(ConflictPromptBuilder.SystemPrompt),
@@ -83,23 +87,12 @@ public sealed class AzureOpenAIConflictAnalyzer : IConflictAnalyzer
         catch (ClientResultException ex) when (ex.Status == 404)
         {
             throw new InvalidOperationException(
-                $"Azure OpenAI returned 404. Deployment '{Deployment}' was not found on this resource.", ex);
+                $"Azure OpenAI returned 404. Deployment '{_settings.Deployment}' was not found on this resource.", ex);
         }
 
         var json = string.Concat(completion.Content.Select(p => p.Text ?? ""));
         if (string.IsNullOrWhiteSpace(json))
             throw new InvalidOperationException("Azure OpenAI returned an empty response.");
         return json;
-    }
-
-    private static void EnsureConfigured()
-    {
-        if (Endpoint.Contains("Your Endpoint", StringComparison.OrdinalIgnoreCase) ||
-            ApiKey.Contains("API key", StringComparison.OrdinalIgnoreCase) ||
-            Deployment.Contains("Your deployment", StringComparison.OrdinalIgnoreCase))
-        {
-            throw new InvalidOperationException(
-                "Azure OpenAI is not configured. Set the endpoint, API key, and deployment in AzureOpenAIConflictAnalyzer.");
-        }
     }
 }
