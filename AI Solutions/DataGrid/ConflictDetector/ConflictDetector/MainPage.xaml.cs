@@ -1,24 +1,18 @@
-﻿namespace ConflictDetector
+using ConflictDetector.Models;
+using Syncfusion.Maui.DataGrid;
+
+namespace ConflictDetector;
+
+public partial class MainPage : ContentPage
 {
-    public partial class MainPage : ContentPage
+    public MainPage()
     {
-        int count = 0;
+        InitializeComponent();
+    }
 
-        public MainPage()
-        {
-            InitializeComponent();
-        }
-
-        private void OnCounterClicked(object? sender, EventArgs e)
-        {
-            count++;
-
-            if (count == 1)
-                CounterBtn.Text = $"Clicked {count} time";
-            else
-                CounterBtn.Text = $"Clicked {count} times";
-
-            SemanticScreenReader.Announce(CounterBtn.Text);
-        }
+    private void OnConflictCellTapped(object? sender, DataGridCellTappedEventArgs e)
+    {
+        if (BindingContext is ViewModels.ConflictDetectorViewModel viewModel && e.RowData is ConflictPairRow row)
+            viewModel.SelectPairCommand.Execute(row);
     }
 }

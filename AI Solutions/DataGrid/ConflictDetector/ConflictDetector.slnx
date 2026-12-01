@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="ConflictDetector.Core/ConflictDetector.Core.csproj" />
   <Project Path="ConflictDetector/ConflictDetector.csproj" />
+  <Project Path="ConflictDetector.Core.Tests/ConflictDetector.Core.Tests.csproj" />
 </Solution>

@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ConflictDetector
 {
@@ -11,7 +11,11 @@ namespace ConflictDetector
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
-            return new Window(new AppShell());
+            var services = IPlatformApplication.Current?.Services;
+            var page = services?.GetService<MainPage>() ?? new MainPage();
+            if (page.BindingContext is null && services?.GetService<ViewModels.ConflictDetectorViewModel>() is { } viewModel)
+                page.BindingContext = viewModel;
+            return new Window(page);
         }
     }
 }
