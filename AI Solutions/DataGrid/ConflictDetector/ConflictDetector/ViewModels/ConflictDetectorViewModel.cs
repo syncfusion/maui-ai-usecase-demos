@@ -242,22 +242,37 @@ public partial class ConflictDetectorViewModel : ObservableObject
                 return;
 
             var extension = choice == "Excel" ? "xlsx" : "pdf";
-            var path = Path.Combine(FileSystem.CacheDirectory, $"conflict-report.{extension}");
+            var downloadsFolder = GetDownloadsFolder();
+            Directory.CreateDirectory(downloadsFolder);
+            var fileName = $"conflict-report-{DateTime.Now:yyyyMMdd-HHmmss}.{extension}";
+            var path = Path.Combine(downloadsFolder, fileName);
             if (choice == "Excel")
                 await _exporter.ExportExcelAsync(_repository.GetAll(), _repository.GetConflicts(), path);
             else
                 await _exporter.ExportPdfAsync(_repository.GetAll(), _repository.GetConflicts(), path);
 
-            await Share.Default.RequestAsync(new ShareFileRequest
-            {
-                Title = "Conflict report",
-                File = new ShareFile(path)
-            });
-            StatusMessage = $"Exported {choice} report.";
+            StatusMessage = $"Saved {choice} report to {path}";
         }
         catch (Exception ex)
         {
             StatusMessage = "Export failed: " + ex.Message;
         }
+    }
+
+    private static string GetDownloadsFolder()
+    {
+#if ANDROID
+        var androidDownloads = Android.OS.Environment.GetExternalStoragePublicDirectory(
+            Android.OS.Environment.DirectoryDownloads)?.AbsolutePath;
+        if (!string.IsNullOrWhiteSpace(androidDownloads))
+            return androidDownloads;
+#endif
+        var userDownloads = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            "Downloads");
+        if (!string.IsNullOrWhiteSpace(userDownloads))
+            return userDownloads;
+
+        return FileSystem.AppDataDirectory;
     }
 }
