@@ -12,9 +12,17 @@ namespace SchedulerAISample
         /// <summary>
         /// Gets the default Azure OpenAI endpoint environment variable name.
         /// </summary>
-        protected virtual string Endpoint => Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT") ?? string.Empty;
-        protected virtual string ApiKey => Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY") ?? string.Empty;
-        protected virtual string DeploymentName => Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT_NAME") ?? string.Empty;
+        public static readonly string Endpoint = Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT") ?? string.Empty;
+        
+		/// <summary>
+		/// Gets the default Azure OpenAI API key environment variable name.
+		/// </summary>
+		public static readonly string Key = Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY") ?? string.Empty;
+        
+		/// <summary>
+		/// Gets the default Azure OpenAI deployment name environment variable name.
+		/// </summary>
+		public static readonly string DeploymentName = Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT_NAME") ?? string.Empty;
 
         /// <summary>
         /// Gets the Azure OpenAI endpoint value.

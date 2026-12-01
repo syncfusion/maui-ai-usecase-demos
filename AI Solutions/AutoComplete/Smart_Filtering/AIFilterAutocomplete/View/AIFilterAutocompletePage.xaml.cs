@@ -1,6 +1,6 @@
 using Syncfusion.Maui.Core.Carousel;
 
-namespace AIFilterAutocomplete;
+namespace AIFilterAutoComplete;
 
 public partial class AIFilterAutocompletePage : ContentPage
 {

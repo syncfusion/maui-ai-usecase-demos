@@ -1,7 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 
-namespace AIFilterAutocomplete
+namespace AIFilterAutoComplete
 {
     public class AutocompleteViewModel : INotifyPropertyChanged
     {
