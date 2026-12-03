@@ -106,7 +106,18 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
     public Profile AssistantProfile { get; }
 
     // Itinerary output shown in the Right Drawer
-    public ItineraryPlan? Itinerary { get => _itinerary; private set { _itinerary = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasItinerary)); OnPropertyChanged(nameof(SelectedDay)); } }
+    public ItineraryPlan? Itinerary
+    {
+        get => _itinerary;
+        private set
+        {
+            _itinerary = value;
+            ApplyDaySelection();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(HasItinerary));
+            OnPropertyChanged(nameof(SelectedDay));
+        }
+    }
     private ItineraryPlan? _itinerary;
 
     public bool HasItinerary => _itinerary != null;
@@ -119,11 +130,21 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
             if (_selectedDayIndex == value)
                 return;
             _selectedDayIndex = value;
+            ApplyDaySelection();
             OnPropertyChanged();
             OnPropertyChanged(nameof(SelectedDay));
         }
     }
     private int _selectedDayIndex;
+
+    // Marks the active day tab; the drawer styles tabs from ItineraryDay.IsSelected.
+    void ApplyDaySelection()
+    {
+        if (_itinerary == null)
+            return;
+        for (var i = 0; i < _itinerary.Days.Count; i++)
+            _itinerary.Days[i].IsSelected = i == _selectedDayIndex;
+    }
 
     public ItineraryDay? SelectedDay => _itinerary is { Days.Count: > 0 } && SelectedDayIndex < _itinerary.Days.Count
         ? _itinerary.Days[SelectedDayIndex]
@@ -542,6 +563,9 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
                 banner = null;
             }
 
+            plan.Focus = input.Interests.Count > 0
+                ? string.Join(" & ", input.Interests.Take(2).Select(PlainInterestName))
+                : "City highlights";
             FinalizeSummary(plan);
             ItineraryBanner = plan.IsSample ? banner : null;
             SelectedDayIndex = 0;
@@ -555,6 +579,10 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
 
     const string UnreachableBanner = "Sample itinerary: TravelPlanner could not reach Azure OpenAI";
     const string IncompleteBanner = "Sample itinerary: TravelPlanner received an incomplete AI result";
+
+    // Chip labels start with an emoji ("🍴 Food"); the focus line shows the name only.
+    static string PlainInterestName(string interest) =>
+        new string(interest.SkipWhile(c => !char.IsLetter(c)).ToArray()).Trim();
 
     // Totals come from the days themselves, so the summary always matches the plan shown.
     static void FinalizeSummary(ItineraryPlan plan)

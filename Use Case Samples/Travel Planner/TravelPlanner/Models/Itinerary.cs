@@ -1,9 +1,13 @@
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+
 namespace TravelPlanner.Models;
 
 public class ItineraryPlan
 {
     public string Destination { get; set; } = "";
     public string Overview { get; set; } = "";
+    public string Focus { get; set; } = "";
     public DateTime StartDate { get; set; }
     public DateTime EndDate { get; set; }
     public List<ItineraryDay> Days { get; set; } = new();
@@ -13,10 +17,14 @@ public class ItineraryPlan
 
     public string DateRangeText => $"{StartDate:MMM d} – {EndDate:MMM d, yyyy}";
     public string NightsText => $"{Summary.TotalDays} days · {Summary.TotalNights} nights";
+    public string SubtitleText => $"{DateRangeText} • {Summary.TotalDays} Days / {Summary.TotalNights} Nights";
+    public string CuratedStopsText => $"{Summary.TotalAttractions} Points";
 }
 
-public class ItineraryDay
+public class ItineraryDay : INotifyPropertyChanged
 {
+    private bool _isSelected;
+
     public int Number { get; set; }
     public DateTime Date { get; set; }
     public string Theme { get; set; } = "";
@@ -29,8 +37,26 @@ public class ItineraryDay
     public List<Restaurant> Lunch { get; set; } = new();
     public List<Restaurant> Dinner { get; set; } = new();
 
+    // Set by the view model so the day tab can show the active state.
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected == value)
+                return;
+            _isSelected = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+    void OnPropertyChanged([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
     public string DayLabel => $"DAY {Number:00}";
-    public string DateText => Date.ToString("ddd, MMM d");
+    public string TabDateText => Date.ToString("MMM d");
+    public string BannerTitle => $"Day {Number}: {Date:dddd, MMM d, yyyy}";
+    public string HighlightsText => $"{PlacesInOrder.Count} Highlights";
     public IReadOnlyList<ItineraryBlock> Blocks => new[] { Morning, Afternoon, Evening };
 }
 
@@ -45,7 +71,10 @@ public class ItineraryBlock
     public List<Attraction> Attractions { get; set; } = new();
     public List<TransitLeg> Transit { get; set; } = new();
 
-    public string TimeRange => string.IsNullOrWhiteSpace(StartTime) ? Duration : $"{StartTime} · {Duration}";
+    public string TimeRange => string.IsNullOrWhiteSpace(StartTime) ? Duration : $"{StartTime} – {Duration}";
+    public string PeriodLabel => Title.ToUpperInvariant();
+    public string PhotoSource => Attractions.FirstOrDefault()?.ImageSourceOrPlaceholder ?? "image_not_available.png";
+    public string PhotoCaption => Attractions.FirstOrDefault()?.Name ?? "";
 }
 
 public class Attraction
@@ -90,8 +119,8 @@ public class TransitLeg
     public string? TrafficNote { get; set; }
 
     public string ChipText =>
-        $"{(DistanceKm.HasValue ? $"{DistanceKm:0.0} km" : "Not estimated")} · " +
-        $"{(TravelMinutes.HasValue ? $"{TravelMinutes} min" : "Not estimated")} · {Mode}";
+        $"{(TravelMinutes.HasValue ? $"{TravelMinutes} min" : "Not estimated")} {Mode} · " +
+        $"{(DistanceKm.HasValue ? $"{DistanceKm:0.0} km" : "Not estimated")}";
 }
 
 public class Experience
