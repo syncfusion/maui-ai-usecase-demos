@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    x:Class="TravelPlanner.ItineraryDrawerView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:chips="clr-namespace:Syncfusion.Maui.Toolkit.Chips;assembly=Syncfusion.Maui.Toolkit"
+    xmlns:conv="clr-namespace:TravelPlanner.Converters"
+    xmlns:listView="clr-namespace:Syncfusion.Maui.ListView;assembly=Syncfusion.Maui.ListView"
+    xmlns:models="clr-namespace:TravelPlanner.Models"
+    BackgroundColor="{StaticResource DrawerSurface}">
+
+    <ContentView.Resources>
+        <conv:StringNotNullOrEmptyConverter x:Key="StringNotNullOrEmptyConverter"/>
+        <conv:InverseBoolConverter x:Key="InverseBoolConverter"/>
+    </ContentView.Resources>
+
+    <ScrollView VerticalScrollBarVisibility="Never" HorizontalScrollBarVisibility="Never">
+        <VerticalStackLayout Padding="16,14" Spacing="14">
+
+            <!--  Header  -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding HasItinerary}">
+                <VerticalStackLayout Spacing="4">
+                    <Label
+                        Style="{StaticResource DrawerHeadingLabel}"
+                        Text="{Binding Itinerary.Destination, StringFormat='{0} Itinerary &amp; Execution Planner'}"/>
+                    <Label
+                        Style="{StaticResource DrawerBodyLabel}"
+                        Text="{Binding Itinerary.DateRangeText}"/>
+                    <Label
+                        Style="{StaticResource DrawerBodyLabel}"
+                        Text="{Binding Itinerary.NightsText}"/>
+                    <Label
+                        FontSize="13"
+                        Text="{Binding Itinerary.Overview}"
+                        TextColor="{StaticResource DrawerOutline}"/>
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Start">
+                    <Button
+                        Command="{Binding CloseItineraryCommand}"
+                        BackgroundColor="Transparent"
+                        FontFamily="MaterialAssets"
+                        FontSize="22"
+                        HeightRequest="40"
+                        MinimumWidthRequest="40"
+                        Padding="0"
+                        Text="&#xe5cd;"
+                        TextColor="{StaticResource DrawerPrimary}"
+                        WidthRequest="40"/>
+                    <Border
+                        BackgroundColor="{StaticResource DrawerSecondaryContainer}"
+                        Padding="8,4"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 12">
+                        <Label
+                            FontAttributes="Bold"
+                            FontFamily="PlusJakartaSans"
+                            FontSize="11"
+                            Text="{Binding Itinerary.Summary.TotalAttractions, StringFormat='{0} Curated Stops'}"
+                            TextColor="{StaticResource DrawerPrimary}"/>
+                    </Border>
+                </VerticalStackLayout>
+            </Grid>
+
+            <!--  Sample or incomplete-result banner  -->
+            <Border
+                BackgroundColor="{StaticResource DrawerSecondaryContainer}"
+                IsVisible="{Binding ItineraryBanner, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                Padding="12,8"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 12">
+                <Label
+                    FontFamily="PlusJakartaSans"
+                    FontSize="13"
+                    Text="{Binding ItineraryBanner}"
+                    TextColor="{StaticResource DrawerPrimary}"/>
+            </Border>
+
+            <!--  Empty state  -->
+            <Border
+                IsVisible="{Binding HasItinerary, Converter={StaticResource InverseBoolConverter}}"
+                Padding="16"
+                BackgroundColor="White"
+                StrokeShape="RoundRectangle 16"
+                StrokeThickness="1"
+                Stroke="{StaticResource DrawerOutlineVariant}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Style="{StaticResource DrawerHeadingLabel}" FontSize="18" Text="No itinerary yet"/>
+                    <Label
+                        Style="{StaticResource DrawerBodyLabel}"
+                        Text="Tell the Trip Assistant where you are going, your dates and your preferences. Your day-by-day plan opens here when it is ready."/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!--  Day tabs  -->
+            <listView:SfListView
+                x:Name="DayTabs"
+                HeightRequest="92"
+                IsVisible="{Binding HasItinerary}"
+                ItemSize="104"
+                ItemsSource="{Binding Itinerary.Days}"
+                Orientation="Horizontal"
+                SelectedIndex="{Binding SelectedDayIndex, Mode=TwoWay}"
+                SelectionBackground="{StaticResource DrawerSecondaryContainer}"
+                SelectionMode="Single">
+                <listView:SfListView.ItemTemplate>
+                    <DataTemplate x:DataType="models:ItineraryDay">
+                        <Border
+                            Margin="4,6"
+                            Padding="10,8"
+                            BackgroundColor="Transparent"
+                            Stroke="{StaticResource DrawerOutlineVariant}"
+                            StrokeShape="RoundRectangle 12"
+                            StrokeThickness="1">
+                            <VerticalStackLayout Spacing="2">
+                                <Label FontAttributes="Bold" FontFamily="Epilogue" FontSize="12" Text="{Binding DayLabel}" TextColor="{StaticResource DrawerPrimary}"/>
+                                <Label FontFamily="PlusJakartaSans" FontSize="11" Text="{Binding DateText}" TextColor="{StaticResource DrawerPrimaryContainer}"/>
+                                <Label FontFamily="PlusJakartaSans" FontSize="11" LineBreakMode="TailTruncation" MaxLines="1" Text="{Binding Theme}" TextColor="{StaticResource DrawerOutline}"/>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </listView:SfListView.ItemTemplate>
+            </listView:SfListView>
+
+            <!--  Day banner  -->
+            <Border
+                IsVisible="{Binding HasItinerary}"
+                BackgroundColor="{StaticResource DrawerPrimary}"
+                Padding="16"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 16">
+                <VerticalStackLayout Spacing="6">
+                    <Label
+                        FontAttributes="Bold"
+                        FontFamily="PlusJakartaSans"
+                        FontSize="11"
+                        Text="{Binding SelectedDay.DayLabel, StringFormat='{0} • ACTIVE'}"
+                        TextColor="{StaticResource DrawerSecondaryContainer}"/>
+                    <Label
+                        Style="{StaticResource DrawerHeadingLabel}"
+                        Text="{Binding SelectedDay.Theme}"
+                        TextColor="White"/>
+                    <Label
+                        FontFamily="PlusJakartaSans"
+                        FontSize="13"
+                        Text="{Binding SelectedDay.DateText}"
+                        TextColor="{StaticResource DrawerOutlineVariant}"/>
+                    <Label
+                        FontFamily="PlusJakartaSans"
+                        FontSize="13"
+                        Text="{Binding SelectedDay.Area}"
+                        TextColor="{StaticResource DrawerOutlineVariant}"/>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding SelectedDay.PlacesInOrder}" Spacing="2">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Label FontFamily="PlusJakartaSans" FontSize="13" Text="{Binding .}" TextColor="White"/>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!--  Timeline: morning, afternoon, evening  -->
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding SelectedDay.Blocks}" IsVisible="{Binding HasItinerary}" Spacing="16">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:ItineraryBlock">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <BoxView Grid.Column="0" WidthRequest="2" BackgroundColor="{StaticResource DrawerOutlineVariant}" HorizontalOptions="Center"/>
+                            <VerticalStackLayout Grid.Column="1" Spacing="8">
+                                <Border
+                                    BackgroundColor="{StaticResource DrawerSecondaryContainer}"
+                                    HorizontalOptions="Start"
+                                    Padding="8,3"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 8">
+                                    <Label Style="{StaticResource DrawerTimeBadgeLabel}" Text="{Binding TimeRange}" TextColor="{StaticResource DrawerPrimary}"/>
+                                </Border>
+                                <Label Style="{StaticResource DrawerHeadingLabel}" FontSize="17" Text="{Binding Title}"/>
+                                <Label Style="{StaticResource DrawerBodyLabel}" Text="{Binding Description}"/>
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontFamily="PlusJakartaSans"
+                                    FontSize="13"
+                                    IsVisible="{Binding SunsetPoint, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                                    Text="{Binding SunsetPoint, StringFormat='Sunset point: {0}'}"
+                                    TextColor="{StaticResource DrawerSecondary}"/>
+
+                                <!--  Attractions  -->
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Attractions}" Spacing="8">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="models:Attraction">
+                                            <Border
+                                                BackgroundColor="White"
+                                                Padding="12"
+                                                Stroke="{StaticResource DrawerOutlineVariant}"
+                                                StrokeShape="RoundRectangle 12"
+                                                StrokeThickness="1">
+                                                <VerticalStackLayout Spacing="4">
+                                                    <Image Aspect="AspectFill" HeightRequest="140" Source="{Binding ImageSourceOrPlaceholder}"/>
+                                                    <Label FontAttributes="Bold" FontFamily="Epilogue" FontSize="15" Text="{Binding Name}" TextColor="{StaticResource DrawerPrimary}"/>
+                                                    <Label FontFamily="PlusJakartaSans" FontSize="11" Text="{Binding Category}" TextColor="{StaticResource DrawerSecondary}"/>
+                                                    <Label FontFamily="PlusJakartaSans" FontSize="13" Text="{Binding Description}" TextColor="{StaticResource DrawerPrimaryContainer}"/>
+                                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding Duration, StringFormat='Visit: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
+                                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding BestTime, StringFormat='Best time: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
+                                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding EntryFeeText, StringFormat='Entry: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
+                                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding Highlights, StringFormat='Highlights: {0}'}" TextColor="{StaticResource DrawerPrimaryContainer}"/>
+                                                </VerticalStackLayout>
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+
+                                <!--  Transit between stops  -->
+                                <FlexLayout BindableLayout.ItemsSource="{Binding Transit}" Wrap="Wrap" Direction="Row">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="models:TransitLeg">
+                                            <chips:SfChip
+                                                Margin="0,0,8,8"
+                                                BackgroundColor="White"
+                                                CornerRadius="12"
+                                                Padding="8,4"
+                                                Text="{Binding ChipText}"
+                                                TextColor="{StaticResource DrawerPrimary}"/>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </FlexLayout>
+
+                                <!--  Tip box  -->
+                                <Border
+                                    BackgroundColor="White"
+                                    IsVisible="{Binding Tip, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                                    Padding="12"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 12">
+                                    <Label FontFamily="PlusJakartaSans" FontSize="13" Text="{Binding Tip, StringFormat='Tip: {0}'}" TextColor="{StaticResource DrawerPrimaryContainer}"/>
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <!--  Restaurants for the day  -->
+            <VerticalStackLayout IsVisible="{Binding HasItinerary}" Spacing="10">
+                <Label Style="{StaticResource DrawerHeadingLabel}" FontSize="18" Text="Where to eat"/>
+
+                <Label Style="{StaticResource DrawerBodyLabel}" FontAttributes="Bold" Text="Breakfast"/>
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding SelectedDay.Breakfast}" Spacing="8">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:Restaurant">
+                            <Border BackgroundColor="White" Padding="12" Stroke="{StaticResource DrawerOutlineVariant}" StrokeShape="RoundRectangle 12" StrokeThickness="1">
+                                <VerticalStackLayout Spacing="3">
+                                    <Label FontAttributes="Bold" FontFamily="Epilogue" FontSize="14" Text="{Binding Name}" TextColor="{StaticResource DrawerPrimary}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding Cuisine, StringFormat='Cuisine: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding CostRange, StringFormat='Cost: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding PopularDishes, StringFormat='Popular dishes: {0}'}" TextColor="{StaticResource DrawerPrimaryContainer}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding DistanceFromPreviousStop, StringFormat='Distance: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding RatingText}" IsVisible="{Binding RatingText, Converter={StaticResource StringNotNullOrEmptyConverter}}" TextColor="{StaticResource DrawerSecondary}"/>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Label Style="{StaticResource DrawerBodyLabel}" FontAttributes="Bold" Text="Lunch"/>
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding SelectedDay.Lunch}" Spacing="8">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:Restaurant">
+                            <Border BackgroundColor="White" Padding="12" Stroke="{StaticResource DrawerOutlineVariant}" StrokeShape="RoundRectangle 12" StrokeThickness="1">
+                                <VerticalStackLayout Spacing="3">
+                                    <Label FontAttributes="Bold" FontFamily="Epilogue" FontSize="14" Text="{Binding Name}" TextColor="{StaticResource DrawerPrimary}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding Cuisine, StringFormat='Cuisine: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding CostRange, StringFormat='Cost: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding PopularDishes, StringFormat='Popular dishes: {0}'}" TextColor="{StaticResource DrawerPrimaryContainer}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding DistanceFromPreviousStop, StringFormat='Distance: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding RatingText}" IsVisible="{Binding RatingText, Converter={StaticResource StringNotNullOrEmptyConverter}}" TextColor="{StaticResource DrawerSecondary}"/>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Label Style="{StaticResource DrawerBodyLabel}" FontAttributes="Bold" Text="Dinner"/>
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding SelectedDay.Dinner}" Spacing="8">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:Restaurant">
+                            <Border BackgroundColor="White" Padding="12" Stroke="{StaticResource DrawerOutlineVariant}" StrokeShape="RoundRectangle 12" StrokeThickness="1">
+                                <VerticalStackLayout Spacing="3">
+                                    <Label FontAttributes="Bold" FontFamily="Epilogue" FontSize="14" Text="{Binding Name}" TextColor="{StaticResource DrawerPrimary}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding Cuisine, StringFormat='Cuisine: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding CostRange, StringFormat='Cost: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding PopularDishes, StringFormat='Popular dishes: {0}'}" TextColor="{StaticResource DrawerPrimaryContainer}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding DistanceFromPreviousStop, StringFormat='Distance: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding RatingText}" IsVisible="{Binding RatingText, Converter={StaticResource StringNotNullOrEmptyConverter}}" TextColor="{StaticResource DrawerSecondary}"/>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+
+            <!--  Experiences  -->
+            <VerticalStackLayout IsVisible="{Binding HasItinerary}" Spacing="10">
+                <Label Style="{StaticResource DrawerHeadingLabel}" FontSize="18" Text="Experiences"/>
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Itinerary.Experiences}" Spacing="8">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:Experience">
+                            <Border
+                                BackgroundColor="White"
+                                Padding="12"
+                                Stroke="{StaticResource DrawerOutlineVariant}"
+                                StrokeShape="RoundRectangle 12"
+                                StrokeThickness="1">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label FontAttributes="Bold" FontFamily="Epilogue" FontSize="15" Text="{Binding Name}" TextColor="{StaticResource DrawerPrimary}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding Duration, StringFormat='Duration: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding BestTime, StringFormat='Best time: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding PriceRange, StringFormat='Price: {0}'}" IsVisible="{Binding PriceRange, Converter={StaticResource StringNotNullOrEmptyConverter}}" TextColor="{StaticResource DrawerOutline}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="13" Text="{Binding WhyRecommended}" TextColor="{StaticResource DrawerPrimaryContainer}"/>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+
+            <!--  Trip summary  -->
+            <Border
+                IsVisible="{Binding HasItinerary}"
+                BackgroundColor="White"
+                Padding="16"
+                Stroke="{StaticResource DrawerOutlineVariant}"
+                StrokeShape="RoundRectangle 16"
+                StrokeThickness="1">
+                <VerticalStackLayout Spacing="8">
+                    <Label Style="{StaticResource DrawerHeadingLabel}" FontSize="18" Text="Trip summary"/>
+                    <Label Style="{StaticResource DrawerBodyLabel}" Text="{Binding Itinerary.NightsText, StringFormat='Total trip: {0}'}"/>
+                    <Label Style="{StaticResource DrawerBodyLabel}" Text="{Binding Itinerary.Summary.TotalAttractions, StringFormat='Recommended attractions: {0}'}"/>
+                    <Label Style="{StaticResource DrawerBodyLabel}" Text="{Binding Itinerary.Summary.SightseeingText, StringFormat='Estimated sightseeing: {0}'}"/>
+                    <Label Style="{StaticResource DrawerBodyLabel}" Text="{Binding Itinerary.Summary.BudgetInsights}"/>
+                    <Label FontAttributes="Bold" FontFamily="PlusJakartaSans" FontSize="13" Text="Travel tips" TextColor="{StaticResource DrawerPrimary}"/>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Itinerary.Summary.TravelTips}" Spacing="4">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Label FontFamily="PlusJakartaSans" FontSize="13" Text="{Binding .}" TextColor="{StaticResource DrawerPrimaryContainer}"/>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentView>

@@ -31,6 +31,15 @@
     <Color x:Key="AppTextColor">#73623c</Color>
     <SolidColorBrush x:Key="AppTextBrush" Color="{StaticResource AppTextColor}"/>
 
+    <!-- Itinerary drawer palette (Warm Parchment Expedition, DESIGN.md front matter) -->
+    <Color x:Key="DrawerSurface">#fdf9f1</Color>
+    <Color x:Key="DrawerPrimary">#514122</Color>
+    <Color x:Key="DrawerPrimaryContainer">#6a5837</Color>
+    <Color x:Key="DrawerSecondary">#904d00</Color>
+    <Color x:Key="DrawerSecondaryContainer">#fe932c</Color>
+    <Color x:Key="DrawerOutline">#7e766b</Color>
+    <Color x:Key="DrawerOutlineVariant">#cfc5b8</Color>
+
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
     <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
     <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}"/>
