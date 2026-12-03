@@ -234,28 +234,56 @@ public partial class ConflictDetectorViewModel : ObservableObject
             return;
         }
 
+        var page = Application.Current!.Windows[0].Page!;
+        var choice = await page.DisplayActionSheetAsync(
+            "Choose export format", "Cancel", null, "PDF", "Excel");
+        if (choice is not ("PDF" or "Excel"))
+            return;
+
+        string path;
         try
         {
-            var choice = await Application.Current!.Windows[0].Page!.DisplayActionSheetAsync(
-                "Export report", "Cancel", null, "Excel", "PDF");
-            if (choice is not ("Excel" or "PDF"))
-                return;
-
             var extension = choice == "Excel" ? "xlsx" : "pdf";
             var downloadsFolder = GetDownloadsFolder();
             Directory.CreateDirectory(downloadsFolder);
             var fileName = $"conflict-report-{DateTime.Now:yyyyMMdd-HHmmss}.{extension}";
-            var path = Path.Combine(downloadsFolder, fileName);
-            if (choice == "Excel")
-                await _exporter.ExportExcelAsync(_repository.GetAll(), _repository.GetConflicts(), path);
-            else
-                await _exporter.ExportPdfAsync(_repository.GetAll(), _repository.GetConflicts(), path);
+            path = Path.Combine(downloadsFolder, fileName);
+            var requirements = _repository.GetAll();
+            var conflicts = _repository.GetConflicts();
 
-            StatusMessage = $"Saved {choice} report to {path}";
+            IsBusy = true;
+            StatusMessage = $"Exporting {choice} report…";
+            if (choice == "Excel")
+                await Task.Run(() => _exporter.ExportExcelAsync(requirements, conflicts, path));
+            else
+                await Task.Run(() => _exporter.ExportPdfAsync(requirements, conflicts, path));
         }
         catch (Exception ex)
         {
             StatusMessage = "Export failed: " + ex.Message;
+            return;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+
+        StatusMessage = $"Saved {choice} report to {path}";
+        var open = await page.DisplayAlertAsync(
+            "Export complete",
+            $"Your {choice} report was saved to Downloads as {Path.GetFileName(path)}. Would you like to open it now?",
+            "Open",
+            "Cancel");
+        if (!open)
+            return;
+
+        try
+        {
+            await Launcher.Default.OpenAsync(new OpenFileRequest("Open report", new ReadOnlyFile(path)));
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = "Could not open the report: " + ex.Message;
         }
     }
 
