@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using Syncfusion.Maui.ListView;
 using TravelPlanner.Models;
 using TravelPlanner.ViewModels;
 
@@ -12,6 +11,7 @@ public partial class ItineraryDrawerView : ContentView
     public ItineraryDrawerView()
     {
         InitializeComponent();
+        DayTabs.SelectionChanged += (_, _) => OnDayTabSelectionChanged();
     }
 
     protected override void OnBindingContextChanged()
@@ -40,7 +40,7 @@ public partial class ItineraryDrawerView : ContentView
     }
 
     // The user picks a day tab; the view model keeps the selected day for the timeline.
-    void OnDayTabSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    void OnDayTabSelectionChanged()
     {
         if (_vm?.Itinerary == null || DayTabs.SelectedItem is not ItineraryDay day)
             return;

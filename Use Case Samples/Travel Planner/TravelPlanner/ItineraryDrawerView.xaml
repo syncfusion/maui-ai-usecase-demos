@@ -100,7 +100,6 @@
                 ItemsSource="{Binding Itinerary.Days}"
                 Orientation="Horizontal"
                 SelectionBackground="{StaticResource DrawerSecondaryContainer}"
-                SelectionChanged="OnDayTabSelectionChanged"
                 SelectionMode="Single">
                 <listView:SfListView.ItemTemplate>
                     <DataTemplate x:DataType="models:ItineraryDay">
