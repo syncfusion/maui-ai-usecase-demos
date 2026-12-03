@@ -165,7 +165,8 @@ public partial class MainPage : ContentPage
     {
         if (Width <= 0)
             return;
-        ItineraryDrawerSettings.DrawerWidth = Width >= 600 ? 420 : Width;
+        // Same width as the Trip Assistant: its 600 px column on desktop, the full width on phones.
+        ItineraryDrawerSettings.DrawerWidth = _isDesktop ? 600 : Width;
     }
 
     protected override async void OnAppearing()

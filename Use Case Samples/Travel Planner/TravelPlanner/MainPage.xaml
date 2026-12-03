@@ -164,7 +164,7 @@
                     x:Name="ItineraryDrawerSettings"
                     Position="Right"
                     Transition="SlideOnTop"
-                    DrawerWidth="420"
+                    DrawerWidth="600"
                     Duration="250"
                     EnableSwipeGesture="True"
                     IsOpen="{Binding IsItineraryDrawerOpen}"

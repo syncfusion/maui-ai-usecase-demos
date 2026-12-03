@@ -17,7 +17,7 @@ The chat with `SfAIAssistView` is the hero of the screen. The drawer shows the r
 - **Attraction and restaurant details:** category, visit duration, best time, entry fee (or "Free or not available"), highlights, and breakfast, lunch and dinner options with cuisine, cost range, popular dishes and distance.
 - **Travel guidance:** a chip between stops shows distance, travel time and transport mode, or "Not estimated" when the AI gives no value.
 - **Experiences and trip summary:** destination-specific experiences, plus total duration, attraction count, estimated sightseeing time, budget insights and travel tips.
-- **Right Drawer:** slides over the chat, opens when the plan is ready, and can be reopened from the "View itinerary" suggestion. It is full width on narrow windows and 420 px wide on wide ones.
+- **Right Drawer:** slides over the chat, opens when the plan is ready, and can be reopened from the "View itinerary" suggestion. It is the same width as the Trip Assistant: 600 px on desktop, and the full width on phones.
 - **Sample fallback:** without credentials, or when the AI request fails or stays invalid, a sample itinerary covers every selected date. A banner says why it is shown.
 
 ## AI Workflow
