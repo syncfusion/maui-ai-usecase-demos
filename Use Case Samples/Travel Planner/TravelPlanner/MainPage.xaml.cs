@@ -128,8 +128,9 @@ public partial class MainPage : ContentPage
         // map pins, interests picker selection).
         _vm.TripRestarted += OnVmTripRestarted;
 
-        // The drawer is 420 px on wide windows and the full width on narrow ones.
+        // The drawer covers the Trip Assistant panel on desktop and the full width on phones.
         SizeChanged += (_, _) => UpdateDrawerWidth();
+        DesktopAiPanel.SizeChanged += (_, _) => UpdateDrawerWidth();
 
         this.Loaded += async (_, __) =>
         {
@@ -165,8 +166,10 @@ public partial class MainPage : ContentPage
     {
         if (Width <= 0)
             return;
-        // Same width as the Trip Assistant: its 600 px column on desktop, the full width on phones.
-        ItineraryDrawerSettings.DrawerWidth = _isDesktop ? 600 : Width;
+        // Same width as the Trip Assistant panel on desktop, and the full width on phones.
+        var panelWidth = _isDesktop ? DesktopAiPanel.Width : Width;
+        if (panelWidth > 0)
+            ItineraryDrawerSettings.DrawerWidth = panelWidth;
     }
 
     protected override async void OnAppearing()
