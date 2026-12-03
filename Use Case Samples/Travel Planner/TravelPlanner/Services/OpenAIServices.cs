@@ -1,24 +1,23 @@
 using System;
+using System.ClientModel;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Net.Http;
-using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Azure;
+using Azure.AI.OpenAI;
+using OpenAI.Chat;
 using TravelPlanner.Models;
 
 namespace TravelPlanner.Services
 {
     public class OpenAIServices
     {
-        private static readonly HttpClient _httpClient = new HttpClient();
-
         private static readonly string _endpoint = (Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT") ?? string.Empty).TrimEnd('/');
         private static readonly string _apiKey = Environment.GetEnvironmentVariable("AZURE_OPENAI_KEY") ?? string.Empty;
         private static readonly string _deploymentName = Environment.GetEnvironmentVariable("AZURE_OPENAI_CHAT_DEPLOYMENT") ?? "gpt-4o-mini";
-        private static readonly string _apiVersion = Environment.GetEnvironmentVariable("AZURE_OPENAI_API_VERSION") ?? "2024-08-01-preview";
 
         // True when Azure OpenAI credentials look usable (non-empty, non-placeholder).
         public static bool HasAzureCredentials =>
@@ -48,42 +47,31 @@ namespace TravelPlanner.Services
             var systemPrompt = BuildItinerarySystemPrompt(input.ActivityLevel);
             var userPrompt = BuildItineraryUserPrompt(input, dayCount);
 
-            var url = $"{_endpoint}/openai/deployments/{_deploymentName}/chat/completions?api-version={_apiVersion}";
-            using var req = new HttpRequestMessage(HttpMethod.Post, url);
-            req.Headers.TryAddWithoutValidation("api-key", _apiKey);
-
-            var payload = new
-            {
-                messages = new object[]
-                {
-                    new { role = "system", content = systemPrompt },
-                    new { role = "user", content = userPrompt }
-                },
-                response_format = new { type = "json_object" },
-                max_tokens = 6000,
-                top_p = 1.0
-            };
-            req.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-
-            using var resp = await _httpClient.SendAsync(req, ct);
-            if (!resp.IsSuccessStatusCode)
-            {
-                var errBody = await resp.Content.ReadAsStringAsync(ct);
-                throw new HttpRequestException($"Azure OpenAI request failed with {(int)resp.StatusCode} {resp.ReasonPhrase}: {errBody}");
-            }
-
-            using var stream = await resp.Content.ReadAsStreamAsync(ct);
-            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
-            var content = doc.RootElement
-                .GetProperty("choices")[0]
-                .GetProperty("message")
-                .GetProperty("content")
-                .GetString();
-
+            var content = await CompleteChatAsync(systemPrompt, userPrompt, maxTokens: 6000, jsonOutput: true, ct);
             if (string.IsNullOrWhiteSpace(content))
                 throw new InvalidOperationException("Azure OpenAI returned an empty response.");
 
             return ParseItinerary(content, input);
+        }
+
+        // One chat completion through the Azure OpenAI SDK, the same pattern the other AI samples use.
+        private static async Task<string> CompleteChatAsync(string systemPrompt, string userPrompt, int maxTokens, bool jsonOutput, CancellationToken ct)
+        {
+            var client = new AzureOpenAIClient(new Uri(_endpoint), new AzureKeyCredential(_apiKey));
+            var chatClient = client.GetChatClient(_deploymentName);
+
+            var options = new ChatCompletionOptions { MaxOutputTokenCount = maxTokens };
+            if (jsonOutput)
+                options.ResponseFormat = ChatResponseFormat.CreateJsonObjectFormat();
+
+            List<ChatMessage> messages =
+            [
+                new SystemChatMessage(systemPrompt),
+                new UserChatMessage(userPrompt)
+            ];
+
+            ClientResult<ChatCompletion> result = await chatClient.CompleteChatAsync(messages, options, ct);
+            return string.Concat(result.Value.Content.Select(part => part.Text ?? string.Empty));
         }
 
         static string BuildItinerarySystemPrompt(string activityLevel)
@@ -272,44 +260,7 @@ namespace TravelPlanner.Services
                 if (string.IsNullOrWhiteSpace(systemPrompt)) systemPrompt = "You are a helpful assistant.";
                 if (string.IsNullOrWhiteSpace(userPrompt)) return string.Empty;
 
-                var url = $"{_endpoint}/openai/deployments/{_deploymentName}/chat/completions?api-version={_apiVersion}";
-                using var req = new HttpRequestMessage(HttpMethod.Post, url);
-                req.Headers.TryAddWithoutValidation("api-key", _apiKey);
-
-                var payload = new
-                {
-                    messages = new object[]
-                    {
-                    new { role = "system", content = systemPrompt },
-                    new { role = "user", content = userPrompt ?? string.Empty }
-                    },
-                    max_tokens = 1400,
-                    top_p = 1.0
-                };
-                req.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-
-                using var resp = await _httpClient.SendAsync(req, ct);
-                if (!resp.IsSuccessStatusCode)
-                {
-                    var errBody = await resp.Content.ReadAsStringAsync(ct);
-                    throw new HttpRequestException($"Azure OpenAI request failed with {(int)resp.StatusCode} {resp.ReasonPhrase}: {errBody}");
-                }
-                using var stream = await resp.Content.ReadAsStreamAsync(ct);
-                using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
-                var content = doc.RootElement
-                    .GetProperty("choices")[0]
-                    .GetProperty("message")
-                    .GetProperty("content")
-                    .GetString();
-                return content ?? string.Empty;
-            }
-            catch (System.Net.Sockets.SocketException)
-            {
-                return "Azure OpenAI could not be reached. Check the endpoint and network connection.";
-            }
-            catch (HttpRequestException ex)
-            {
-                return ex.Message;
+                return await CompleteChatAsync(systemPrompt, userPrompt, maxTokens: 1400, jsonOutput: false, ct);
             }
             catch (Exception ex)
             {

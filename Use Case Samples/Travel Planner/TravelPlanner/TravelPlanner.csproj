@@ -53,6 +53,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.8" />
+    <PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
 
     <!-- Syncfusion packages (keep versions consistent) -->
     <PackageReference Include="Syncfusion.Maui.Core" Version="*" /> 

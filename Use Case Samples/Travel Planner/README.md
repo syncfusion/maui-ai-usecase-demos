@@ -52,7 +52,7 @@ Traveller types are described in the prompt: Solo is one person, Couple is two p
 
 ### Model and Provider
 
-The live provider is Azure OpenAI chat completions. `OpenAIServices` reads the endpoint, key, deployment and API version from environment variables. The default deployment is `gpt-4o-mini`, and the default API version is `2024-08-01-preview`. The response is requested as a JSON object. OpenAI and other providers are not implemented.
+The live provider is Azure OpenAI chat completions, called through the `Azure.AI.OpenAI` SDK (`AzureOpenAIClient` and `ChatClient`). `OpenAIServices` reads the endpoint, key and deployment from environment variables. The default deployment is `gpt-4o-mini`. The response is requested as a JSON object. OpenAI and other providers are not implemented.
 
 ### Application Architecture
 
@@ -102,7 +102,6 @@ Set these environment variables in the environment that launches the app:
 - `AZURE_OPENAI_ENDPOINT`: the Azure OpenAI endpoint.
 - `AZURE_OPENAI_KEY`: the Azure OpenAI key.
 - `AZURE_OPENAI_CHAT_DEPLOYMENT`: optional; defaults to `gpt-4o-mini`.
-- `AZURE_OPENAI_API_VERSION`: optional; defaults to `2024-08-01-preview`.
 - `SYNCFUSION_LICENSE_KEY`: the Syncfusion license key, read at startup.
 
 Do not commit credentials. Without the endpoint and key, the sample itinerary is shown with a banner.
