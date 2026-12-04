@@ -1,13 +1,13 @@
 namespace TravelPlanner.Services;
 
 /// <summary>
-/// Picks a bundled picture for an attraction without a photo URL, from its category or name.
-/// The first rule whose keyword appears in the category or name wins.
+/// Picks a bundled picture for an attraction without a photo URL. The first rule whose keyword
+/// appears in the category or name wins. When no keyword matches, one of the pictures is picked
+/// at random, so the placeholder is never shown. The pick is stable for the same text, so a
+/// card keeps its picture when the screen is redrawn.
 /// </summary>
 public static class PlaceImages
 {
-    const string Fallback = "image_not_available.png";
-
     static readonly (string Image, string[] Keywords)[] Rules =
     {
         ("beach.jpg", new[] { "beach", "coast", "island", "shore", "bay" }),
@@ -26,6 +26,8 @@ public static class PlaceImages
         ("luxury.jpg", new[] { "luxury", "resort", "spa", "yacht", "hotel" }),
     };
 
+    static readonly string[] AllImages = Rules.Select(r => r.Image).ToArray();
+
     public static string For(string? category, string? name)
     {
         var text = $"{category} {name}";
@@ -34,6 +36,9 @@ public static class PlaceImages
             if (keywords.Any(k => text.Contains(k, StringComparison.OrdinalIgnoreCase)))
                 return image;
         }
-        return Fallback;
+
+        // Sum of the characters, not string.GetHashCode, which changes between runs.
+        var seed = text.Sum(c => (int)c);
+        return AllImages[seed % AllImages.Length];
     }
 }

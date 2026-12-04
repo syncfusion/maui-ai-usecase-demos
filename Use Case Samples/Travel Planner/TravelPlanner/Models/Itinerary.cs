@@ -75,7 +75,7 @@ public class ItineraryBlock
 
     public string TimeRange => string.IsNullOrWhiteSpace(StartTime) ? Duration : $"{StartTime} – {Duration}";
     public string PeriodLabel => Title.ToUpperInvariant();
-    public string PhotoSource => Attractions.FirstOrDefault()?.ImageSourceOrPlaceholder ?? "image_not_available.png";
+    public string PhotoSource => Attractions.FirstOrDefault()?.ImageSourceOrPlaceholder ?? PlaceImages.For(null, Title);
     public string PhotoCaption => Attractions.FirstOrDefault()?.Name ?? "";
 }
 
