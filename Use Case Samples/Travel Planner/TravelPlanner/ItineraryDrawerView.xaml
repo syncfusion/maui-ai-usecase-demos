@@ -65,7 +65,7 @@
                         <Border Padding="12" BackgroundColor="{StaticResource DrawerSurfaceStat}" HorizontalOptions="Fill" Stroke="Transparent" StrokeShape="RoundRectangle 12">
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                                 <Border Padding="7" BackgroundColor="{StaticResource DrawerPill}" Stroke="Transparent" StrokeShape="RoundRectangle 8" VerticalOptions="Center">
-                                    <Label FontFamily="MaterialAssets" FontSize="16" Text="&#xe0c8;" TextColor="{StaticResource DrawerSecondary}"/>
+                                    <Label FontFamily="MaterialAssets" FontSize="16" Text="&#xe71c;" TextColor="{StaticResource DrawerSecondary}"/>
                                 </Border>
                                 <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
                                     <Label FontFamily="PlusJakartaSans" FontSize="10" FontAttributes="Bold" CharacterSpacing="0.4" Text="CURATED STOPS" TextColor="{StaticResource DrawerOutline}"/>
@@ -76,7 +76,7 @@
                         <Border Grid.Column="1" Padding="12" BackgroundColor="{StaticResource DrawerSurfaceStat}" HorizontalOptions="Fill" Stroke="Transparent" StrokeShape="RoundRectangle 12">
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                                 <Border Padding="7" BackgroundColor="{StaticResource DrawerPill}" Stroke="Transparent" StrokeShape="RoundRectangle 8" VerticalOptions="Center">
-                                    <Label FontFamily="MaterialAssets" FontSize="16" Text="&#xe87a;" TextColor="{StaticResource DrawerSecondary}"/>
+                                    <Label FontFamily="MaterialAssets" FontSize="16" Text="&#xe78a;" TextColor="{StaticResource DrawerSecondary}"/>
                                 </Border>
                                 <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
                                     <Label FontFamily="PlusJakartaSans" FontSize="10" FontAttributes="Bold" CharacterSpacing="0.4" Text="FOCUS" TextColor="{StaticResource DrawerOutline}"/>
