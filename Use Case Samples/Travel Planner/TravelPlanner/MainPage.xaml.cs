@@ -298,6 +298,10 @@ public partial class MainPage : ContentPage
                 if (BindingContext is not TravelPlannerViewModel vm)
                     return;
 
+                // On phones, the chat sheet closes once the itinerary starts to generate.
+                if (vm.Step == ConversationStep.Building && !_isDesktop && BottomSheet != null)
+                    BottomSheet.IsOpen = false;
+
                 bool isDone = vm.Step == ConversationStep.Done;
 
                 // Disable both mobile and desktop AssistViews once the plan is generated.
