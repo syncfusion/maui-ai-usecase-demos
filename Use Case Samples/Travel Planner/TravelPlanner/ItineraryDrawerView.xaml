@@ -183,7 +183,7 @@
                     Stroke="Transparent"
                     StrokeShape="RoundRectangle 20"
                     VerticalOptions="Center">
-                    <Label FontFamily="MaterialAssets" FontSize="20" HorizontalOptions="Center" Text="&#xe878;" TextColor="{StaticResource DrawerSurface}" VerticalOptions="Center"/>
+                    <Label FontFamily="MaterialAssets" FontSize="20" HorizontalOptions="Center" Text="&#xe71d;" TextColor="{StaticResource DrawerSurface}" VerticalOptions="Center"/>
                 </Border>
                 <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
                     <Label FontFamily="Epilogue" FontSize="17" FontAttributes="Bold" Text="{Binding SelectedDay.BannerTitle}" TextColor="{StaticResource DrawerPrimary}"/>

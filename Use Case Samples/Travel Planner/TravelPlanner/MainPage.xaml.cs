@@ -80,6 +80,7 @@ public partial class MainPage : ContentPage
 
     // Track the pin pinned for the device current location
     private MapMarker? _currentLocationMarker;
+    private int _dayMapVersion;
 
     public ICommand AssistRequestCommand { get; }
 
@@ -287,6 +288,10 @@ public partial class MainPage : ContentPage
             if (e.PropertyName == nameof(TravelPlannerViewModel.Destination))
             {
                 await UpdateMainMapForDestinationAsync();
+            }
+            else if (e.PropertyName is nameof(TravelPlannerViewModel.SelectedDay) or nameof(TravelPlannerViewModel.Itinerary))
+            {
+                await ShowSelectedDayOnMapAsync();
             }
             else if (e.PropertyName == nameof(TravelPlannerViewModel.Step))
             {
@@ -627,6 +632,72 @@ public partial class MainPage : ContentPage
             }
         }
         catch { }
+    }
+
+    // Shows the selected day's attractions as location pins. Places without AI coordinates are
+    // located by name and destination; places that cannot be found get no pin.
+    private async Task ShowSelectedDayOnMapAsync()
+    {
+        var version = ++_dayMapVersion;
+        var mainLayer = ActiveMainTileLayer;
+        if (mainLayer == null || _vm == null)
+            return;
+
+        var day = _vm.SelectedDay;
+        if (day == null)
+        {
+            ClearLayerMarkers(mainLayer);
+            return;
+        }
+
+        var pins = new List<CustomMarker>();
+        foreach (var attraction in new[] { day.Morning, day.Afternoon, day.Evening }.SelectMany(b => b.Attractions))
+        {
+            double? lat = attraction.Latitude;
+            double? lon = attraction.Longitude;
+            if (lat == null || lon == null)
+            {
+                try
+                {
+                    var found = (await Geocoding.GetLocationsAsync($"{attraction.Name}, {_vm.Destination}"))?.FirstOrDefault();
+                    if (found == null)
+                        continue;
+                    lat = found.Latitude;
+                    lon = found.Longitude;
+                }
+                catch
+                {
+                    continue;
+                }
+            }
+
+            pins.Add(new CustomMarker
+            {
+                Latitude = lat.Value,
+                Longitude = lon.Value,
+                Name = attraction.Name,
+                Area = attraction.Category,
+            });
+        }
+
+        // A newer day or plan was selected while the places were being located.
+        if (version != _dayMapVersion)
+            return;
+
+        ClearLayerMarkers(mainLayer);
+        var markers = new MapMarkerCollection();
+        foreach (var pin in pins)
+            markers.Add(pin);
+        mainLayer.Markers = markers;
+
+        if (pins.Count > 0)
+        {
+            mainLayer.Center = new MapLatLng { Latitude = pins[0].Latitude, Longitude = pins[0].Longitude };
+            if (mainLayer.ZoomPanBehavior == null)
+                mainLayer.ZoomPanBehavior = new MapZoomPanBehavior { ZoomLevel = 13 };
+            else
+                mainLayer.ZoomPanBehavior.ZoomLevel = 13;
+        }
     }
 
     // Try to obtain device current location and show it on the active main map layer

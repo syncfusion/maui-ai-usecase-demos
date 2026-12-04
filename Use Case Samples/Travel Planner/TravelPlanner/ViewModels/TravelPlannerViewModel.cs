@@ -176,6 +176,7 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
     public ICommand ConfirmInterestsCommand { get; }
     public ICommand CancelInterestsCommand { get; }
     public ICommand CloseItineraryCommand { get; }
+    public ICommand ToggleItineraryDrawerCommand { get; }
 
     // Raised after the trip is reset so views can clear view-only state (calendar selection).
     public event EventHandler? TripRestarted;
@@ -238,6 +239,7 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
         });
 
         CloseItineraryCommand = new Command(() => IsItineraryDrawerOpen = false);
+        ToggleItineraryDrawerCommand = new Command(() => IsItineraryDrawerOpen = !IsItineraryDrawerOpen);
     }
 
     static readonly string[] TravellerTypes = { "Couple", "Solo", "Friends" };

@@ -158,7 +158,7 @@
     </ContentPage.Resources>
 
     <ContentPage.Content>
-        <drawer:SfNavigationDrawer x:Name="ItineraryDrawer" DrawerClosed="OnItineraryDrawerClosed">
+        <drawer:SfNavigationDrawer x:Name="ItineraryDrawer" DrawerClosed="OnItineraryDrawerClosed" GreyOverlayColor="Transparent">
             <drawer:SfNavigationDrawer.DrawerSettings>
                 <drawer:DrawerSettings
                     x:Name="ItineraryDrawerSettings"
@@ -194,6 +194,40 @@
                                     </sfmaps:MapTileLayer>
                                 </sfmaps:SfMaps.Layer>
                             </sfmaps:SfMaps>
+
+                            <!--  Drawer toggle: flight icon when closed, close icon when open; enabled after the trip is built  -->
+                            <Border
+                                Margin="16"
+                                Padding="12"
+                                BackgroundColor="#73623c"
+                                HorizontalOptions="End"
+                                IsEnabled="{Binding HasItinerary}"
+                                Stroke="Transparent"
+                                StrokeShape="RoundRectangle 14"
+                                VerticalOptions="Start"
+                                ZIndex="10">
+                                <Grid WidthRequest="26" HeightRequest="26">
+                                    <Image
+                                        IsVisible="{Binding IsItineraryDrawerOpen, Converter={StaticResource InverseBoolConverter}}"
+                                        Source="flight_icon.png"
+                                        WidthRequest="26"
+                                        HeightRequest="26"/>
+                                    <Label
+                                        FontFamily="MaterialAssets"
+                                        FontSize="22"
+                                        HorizontalOptions="Center"
+                                        IsVisible="{Binding IsItineraryDrawerOpen}"
+                                        Text="&#xe711;"
+                                        TextColor="#fff7e7"
+                                        VerticalOptions="Center"/>
+                                </Grid>
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="14" />
+                                </Border.StrokeShape>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ToggleItineraryDrawerCommand}"/>
+                                </Border.GestureRecognizers>
+                            </Border>
 
                             <!--  Floating AI button  -->
                             <Border
@@ -278,6 +312,8 @@
                                                 Grid.Row="0"
                                                 AssistItems="{Binding AssistItems}"
                                                 Background="#fff7e7"
+                                                AutoScrollBehavior="ScrollToLastResponse"
+                                                CanAutoScrollToBottom="True"
                                                 EnableConversationHistory="False"
                                                 EnableStopResponding="False"
                                                 HeaderText="Let's plan your trip step by step."
@@ -528,6 +564,38 @@
                                 </sfmaps:SfMaps.Layer>
                             </sfmaps:SfMaps>
 
+                            <!--  Drawer toggle: flight icon when closed, close icon when open; enabled after the trip is built  -->
+                            <Border
+                                Grid.Column="0"
+                                Margin="16"
+                                Padding="12"
+                                BackgroundColor="#73623c"
+                                HorizontalOptions="End"
+                                IsEnabled="{Binding HasItinerary}"
+                                Stroke="Transparent"
+                                StrokeShape="RoundRectangle 14"
+                                VerticalOptions="Start"
+                                ZIndex="10">
+                                <Grid WidthRequest="26" HeightRequest="26">
+                                    <Image
+                                        IsVisible="{Binding IsItineraryDrawerOpen, Converter={StaticResource InverseBoolConverter}}"
+                                        Source="flight_icon.png"
+                                        WidthRequest="26"
+                                        HeightRequest="26"/>
+                                    <Label
+                                        FontFamily="MaterialAssets"
+                                        FontSize="22"
+                                        HorizontalOptions="Center"
+                                        IsVisible="{Binding IsItineraryDrawerOpen}"
+                                        Text="&#xe711;"
+                                        TextColor="#fff7e7"
+                                        VerticalOptions="Center"/>
+                                </Grid>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ToggleItineraryDrawerCommand}"/>
+                                </Border.GestureRecognizers>
+                            </Border>
+
                             <!--  Desktop AI Panel - Right side permanent panel  -->
                             <Grid
                                 x:Name="DesktopAiPanel"
@@ -574,6 +642,8 @@
                                         x:Name="DesktopAssistView"
                                         AssistItems="{Binding AssistItems}"
                                         Background="#fff7e7"
+                                        AutoScrollBehavior="ScrollToLastResponse"
+                                        CanAutoScrollToBottom="True"
                                         EnableStopResponding="False"
                                         EnableConversationHistory="False"
                                         ShowToolbar="False"
