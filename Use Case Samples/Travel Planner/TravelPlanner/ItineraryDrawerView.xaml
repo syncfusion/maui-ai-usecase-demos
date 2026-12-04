@@ -150,6 +150,7 @@
                         <Border
                             Margin="4,4,8,4"
                             Padding="14,10"
+                            VerticalOptions="Fill"
                             BackgroundColor="{StaticResource DrawerSurfaceCard}"
                             Stroke="{StaticResource DrawerOutlineVariant}"
                             StrokeShape="RoundRectangle 14"
@@ -160,8 +161,8 @@
                                     <Setter Property="Stroke" Value="{StaticResource DrawerPrimary}"/>
                                 </DataTrigger>
                             </Border.Triggers>
-                            <VerticalStackLayout Spacing="2">
-                                <Grid ColumnDefinitions="*,Auto">
+                            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="2" VerticalOptions="Fill">
+                                <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
                                     <HorizontalStackLayout Spacing="6">
                                         <Label FontFamily="PlusJakartaSans" FontSize="11" FontAttributes="Bold" Text="{Binding DayLabel}" TextColor="{StaticResource DrawerPrimary}">
                                             <Label.Triggers>
@@ -180,21 +181,21 @@
                                         </Label.Triggers>
                                     </Label>
                                 </Grid>
-                                <Label FontFamily="Epilogue" FontSize="15" FontAttributes="Bold" LineBreakMode="TailTruncation" MaxLines="1" Text="{Binding Theme}" TextColor="{StaticResource DrawerPrimary}">
+                                <Label Grid.Row="1" VerticalOptions="Center" FontFamily="Epilogue" FontSize="15" FontAttributes="Bold" LineBreakMode="TailTruncation" MaxLines="2" Text="{Binding Theme}" TextColor="{StaticResource DrawerPrimary}">
                                     <Label.Triggers>
                                         <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
                                             <Setter Property="TextColor" Value="{StaticResource DrawerSurface}"/>
                                         </DataTrigger>
                                     </Label.Triggers>
                                 </Label>
-                                <Label FontFamily="PlusJakartaSans" FontSize="12" LineBreakMode="TailTruncation" MaxLines="1" Text="{Binding Area}" TextColor="{StaticResource DrawerOutline}">
+                                <Label Grid.Row="2" VerticalOptions="End" FontFamily="PlusJakartaSans" FontSize="12" LineBreakMode="TailTruncation" MaxLines="1" Text="{Binding Area}" TextColor="{StaticResource DrawerOutline}">
                                     <Label.Triggers>
                                         <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
                                             <Setter Property="TextColor" Value="{StaticResource DrawerSurface}"/>
                                         </DataTrigger>
                                     </Label.Triggers>
                                 </Label>
-                            </VerticalStackLayout>
+                            </Grid>
                         </Border>
                     </DataTemplate>
                 </listView:SfListView.ItemTemplate>
