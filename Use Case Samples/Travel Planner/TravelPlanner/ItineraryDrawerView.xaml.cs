@@ -12,6 +12,14 @@ public partial class ItineraryDrawerView : ContentView
     {
         InitializeComponent();
         DayTabs.SelectionChanged += (_, _) => OnDayTabSelectionChanged();
+        CloseDrawerButton.IsVisible = DeviceInfo.Idiom == DeviceIdiom.Phone;
+    }
+
+    // Close button on phones: the view model's close command sets the drawer state, which closes the drawer.
+    void OnCloseDrawerTapped(object? sender, TappedEventArgs e)
+    {
+        if (_vm?.CloseItineraryCommand.CanExecute(null) == true)
+            _vm.CloseItineraryCommand.Execute(null);
     }
 
     protected override void OnBindingContextChanged()

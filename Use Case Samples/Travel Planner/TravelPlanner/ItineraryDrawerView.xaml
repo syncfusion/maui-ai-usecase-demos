@@ -27,21 +27,43 @@
                 StrokeShape="RoundRectangle 16"
                 StrokeThickness="1">
                 <VerticalStackLayout Spacing="10">
-                    <Border
-                        Padding="10,4"
-                        BackgroundColor="{StaticResource DrawerPill}"
-                        HorizontalOptions="Start"
-                        Stroke="Transparent"
-                        StrokeShape="RoundRectangle 10">
-                        <Label
-                            FontFamily="PlusJakartaSans"
-                            FontSize="10"
-                            FontAttributes="Bold"
-                            CharacterSpacing="0.4"
-                            Text="FIELD ITINERARY"
-                            TextColor="{StaticResource DrawerSecondary}"
-                            TextTransform="Uppercase"/>
-                    </Border>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Border
+                            Padding="10,4"
+                            BackgroundColor="{StaticResource DrawerPill}"
+                            HorizontalOptions="Start"
+                            Stroke="Transparent"
+                            StrokeShape="RoundRectangle 10">
+                            <Label
+                                FontFamily="PlusJakartaSans"
+                                FontSize="10"
+                                FontAttributes="Bold"
+                                CharacterSpacing="0.4"
+                                Text="FIELD ITINERARY"
+                                TextColor="{StaticResource DrawerSecondary}"
+                                TextTransform="Uppercase"/>
+                        </Border>
+
+                        <!--  Close button, shown on phones only (set in code-behind)  -->
+                        <Border
+                            x:Name="CloseDrawerButton"
+                            Grid.Column="1"
+                            Padding="8,2"
+                            BackgroundColor="{StaticResource DrawerPill}"
+                            HorizontalOptions="End"
+                            Stroke="Transparent"
+                            StrokeShape="RoundRectangle 10">
+                            <Label
+                                FontFamily="PlusJakartaSans"
+                                FontSize="16"
+                                FontAttributes="Bold"
+                                Text="✕"
+                                TextColor="{StaticResource DrawerPrimary}"/>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnCloseDrawerTapped"/>
+                            </Border.GestureRecognizers>
+                        </Border>
+                    </Grid>
                     <Label
                         FontFamily="Epilogue"
                         FontSize="26"
