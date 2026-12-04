@@ -634,6 +634,18 @@ public partial class MainPage : ContentPage
         catch { }
     }
 
+    private static async Task<Location?> LocateAsync(string? query)
+    {
+        try
+        {
+            return (await Geocoding.GetLocationsAsync(query ?? string.Empty))?.FirstOrDefault();
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     // Shows the selected day's attractions as location pins. Places without AI coordinates are
     // located by name and destination; places that cannot be found get no pin.
     private async Task ShowSelectedDayOnMapAsync()
@@ -651,23 +663,31 @@ public partial class MainPage : ContentPage
         }
 
         var pins = new List<CustomMarker>();
+        Location? centre = null;
+        var sampleOffset = 0;
         foreach (var attraction in new[] { day.Morning, day.Afternoon, day.Evening }.SelectMany(b => b.Attractions))
         {
             double? lat = attraction.Latitude;
             double? lon = attraction.Longitude;
             if (lat == null || lon == null)
             {
-                try
+                if (_vm.Itinerary?.IsSample == true)
                 {
-                    var found = (await Geocoding.GetLocationsAsync($"{attraction.Name}, {_vm.Destination}"))?.FirstOrDefault();
+                    // Sample places have no coordinates: spread them around the destination centre.
+                    centre ??= await LocateAsync(_vm.Destination);
+                    if (centre == null)
+                        continue;
+                    lat = centre.Latitude + 0.01 * sampleOffset;
+                    lon = centre.Longitude + 0.01 * sampleOffset;
+                    sampleOffset++;
+                }
+                else
+                {
+                    var found = await LocateAsync($"{attraction.Name}, {_vm.Destination}");
                     if (found == null)
                         continue;
                     lat = found.Latitude;
                     lon = found.Longitude;
-                }
-                catch
-                {
-                    continue;
                 }
             }
 
