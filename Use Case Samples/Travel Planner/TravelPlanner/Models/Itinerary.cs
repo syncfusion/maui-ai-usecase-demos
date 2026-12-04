@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using TravelPlanner.Services;
 
 namespace TravelPlanner.Models;
 
@@ -93,7 +94,7 @@ public class Attraction
     public double? Longitude { get; set; }
 
     public string EntryFeeText => string.IsNullOrWhiteSpace(EntryFee) ? "Free or not available" : EntryFee;
-    public string ImageSourceOrPlaceholder => string.IsNullOrWhiteSpace(ImageUrl) ? "image_not_available.png" : ImageUrl;
+    public string ImageSourceOrPlaceholder => string.IsNullOrWhiteSpace(ImageUrl) ? PlaceImages.For(Category, Name) : ImageUrl;
 }
 
 public class Restaurant
