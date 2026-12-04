@@ -1,5 +1,6 @@
 using System;
 using System.ClientModel;
+using System.ClientModel.Primitives;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -8,7 +9,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Azure;
 using Azure.AI.OpenAI;
-using OpenAI.Chat;
 using TravelPlanner.Models;
 
 namespace TravelPlanner.Services
@@ -54,24 +54,35 @@ namespace TravelPlanner.Services
             return ParseItinerary(content, input);
         }
 
-        // One chat completion through the Azure OpenAI SDK, the same pattern the other AI samples use.
+        // One chat completion through the Azure OpenAI SDK. The request body is sent as JSON with
+        // max_completion_tokens: the SDK's typed MaxOutputTokenCount option is sent as max_tokens,
+        // which this model rejects.
         private static async Task<string> CompleteChatAsync(string systemPrompt, string userPrompt, int maxTokens, bool jsonOutput, CancellationToken ct)
         {
             var client = new AzureOpenAIClient(new Uri(_endpoint), new AzureKeyCredential(_apiKey));
             var chatClient = client.GetChatClient(_deploymentName);
 
-            var options = new ChatCompletionOptions { MaxOutputTokenCount = maxTokens };
+            var payload = new Dictionary<string, object>
+            {
+                ["messages"] = new object[]
+                {
+                    new { role = "system", content = systemPrompt },
+                    new { role = "user", content = userPrompt }
+                },
+                ["max_completion_tokens"] = maxTokens,
+            };
             if (jsonOutput)
-                options.ResponseFormat = ChatResponseFormat.CreateJsonObjectFormat();
+                payload["response_format"] = new { type = "json_object" };
 
-            List<ChatMessage> messages =
-            [
-                new SystemChatMessage(systemPrompt),
-                new UserChatMessage(userPrompt)
-            ];
+            var body = BinaryContent.Create(BinaryData.FromObjectAsJson(payload));
+            ClientResult result = await chatClient.CompleteChatAsync(body, new RequestOptions { CancellationToken = ct });
 
-            ClientResult<ChatCompletion> result = await chatClient.CompleteChatAsync(messages, options, ct);
-            return string.Concat(result.Value.Content.Select(part => part.Text ?? string.Empty));
+            using var doc = JsonDocument.Parse(result.GetRawResponse().Content.ToMemory());
+            return doc.RootElement
+                .GetProperty("choices")[0]
+                .GetProperty("message")
+                .GetProperty("content")
+                .GetString() ?? string.Empty;
         }
 
         static string BuildItinerarySystemPrompt(string activityLevel)
