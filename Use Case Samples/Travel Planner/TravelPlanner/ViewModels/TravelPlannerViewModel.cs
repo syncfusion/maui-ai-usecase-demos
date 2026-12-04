@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Text.Json;
 using System.Windows.Input;
 using Microsoft.Maui.ApplicationModel;
 using TravelPlanner.Models;
@@ -12,9 +13,9 @@ namespace TravelPlanner.ViewModels;
 
 public class TravelPlannerViewModel : INotifyPropertyChanged
 {
-    private static readonly HttpClient ImageLinkHttpClient = new() { Timeout = TimeSpan.FromSeconds(5) };
     private readonly OpenAIServices _aiService;
     private AssistItem? _interestsPromptItem;
+    private const string ViewItineraryText = "View itinerary";
 
     // Controls visibility of the interests popup (bound from XAML).
     // The setter only raises PropertyChanged when the value actually changes so that
@@ -75,36 +76,86 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
     public string TripType { get => _tripType; set { _tripType = value; OnPropertyChanged(); } }
     private string _tripType = string.Empty;
 
+    public string Budget { get => _budget; set { _budget = value; OnPropertyChanged(); } }
+    private string _budget = string.Empty;
+
+    public string ActivityLevel { get => _activityLevel; set { _activityLevel = value; OnPropertyChanged(); } }
+    private string _activityLevel = string.Empty;
+
     public ObservableCollection<string> Interests { get; } = new();
-    
+
     // Interest options for SfChipGroup
     public ObservableCollection<string> InterestOptions { get; } = new()
     {
         "🍴 Food", " 🗺️ Hidden Places", " 🧗 Adventure", " 🛍️ Shopping", " 🏛️ Culture", " 🏖️ Beaches",
-        " 🏔️ Mountains", " 🍸 Nightlife", " 🏰 History", " 🛋️ Relaxation", " 🎨 Art", " 🌿 Nature", " 📷 Photography"
+        " 🏔️ Mountains", " 🍸 Nightlife", " 🏰 History", " 🛋️ Relaxation", " 🎨 Art", " 🌿 Nature", " 📷 Photography",
+        " 💎 Luxury", " 🕉️ Spiritual", " 🎭 Entertainment"
     };
-    
+
     // Selected interests for SfChipGroup
     public ObservableCollection<string> SelectedInterests { get; } = new();
-    
+
     // Error message shown on the interests popup when validation fails
     public string InterestsErrorMessage { get => _interestsErrorMessage; set { _interestsErrorMessage = value; OnPropertyChanged(); } }
     private string _interestsErrorMessage = string.Empty;
+
     // Suggestions shown in SfAIAssistView
     public ObservableCollection<ISuggestion> Suggestions { get; } = new();
 
     // Profile for SfAIAssistView (bind from XAML)
     public Profile AssistantProfile { get; }
 
-    // Outputs
-    public ObservableCollection<PlaceCard> TopPlaces { get; } = new();
-    public ObservableCollection<PlaceCard> Hotels { get; } = new();
-    public ObservableCollection<PlaceCard> FoodSpots { get; } = new();
-    public string DestinationSummary { get => _destinationSummary; set { _destinationSummary = value; OnPropertyChanged(); } }
-    private string _destinationSummary = string.Empty;
+    // Itinerary output shown in the Right Drawer
+    public ItineraryPlan? Itinerary
+    {
+        get => _itinerary;
+        private set
+        {
+            _itinerary = value;
+            ApplyDaySelection();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(HasItinerary));
+            OnPropertyChanged(nameof(SelectedDay));
+        }
+    }
+    private ItineraryPlan? _itinerary;
 
-    public string ConsolidatedDetails { get => _consolidatedDetails; set { _consolidatedDetails = value; OnPropertyChanged(); } }
-    private string _consolidatedDetails = string.Empty;
+    public bool HasItinerary => _itinerary != null;
+
+    public int SelectedDayIndex
+    {
+        get => _selectedDayIndex;
+        set
+        {
+            if (_selectedDayIndex == value)
+                return;
+            _selectedDayIndex = value;
+            ApplyDaySelection();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(SelectedDay));
+        }
+    }
+    private int _selectedDayIndex;
+
+    // Marks the active day tab; the drawer styles tabs from ItineraryDay.IsSelected.
+    void ApplyDaySelection()
+    {
+        if (_itinerary == null)
+            return;
+        for (var i = 0; i < _itinerary.Days.Count; i++)
+            _itinerary.Days[i].IsSelected = i == _selectedDayIndex;
+    }
+
+    public ItineraryDay? SelectedDay => _itinerary is { Days.Count: > 0 } && SelectedDayIndex < _itinerary.Days.Count
+        ? _itinerary.Days[SelectedDayIndex]
+        : null;
+
+    // Shown at the top of the drawer when the itinerary is sample data or the AI result was not usable.
+    public string? ItineraryBanner { get => _itineraryBanner; private set { _itineraryBanner = value; OnPropertyChanged(); } }
+    private string? _itineraryBanner;
+
+    public bool IsItineraryDrawerOpen { get => _isItineraryDrawerOpen; set { if (_isItineraryDrawerOpen == value) return; _isItineraryDrawerOpen = value; OnPropertyChanged(); } }
+    private bool _isItineraryDrawerOpen;
 
     public bool IsBusy { get => _isBusy; set { _isBusy = value; OnPropertyChanged(); } }
     private bool _isBusy;
@@ -116,7 +167,6 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
     public DateTime? PendingEndDate { get => _pendingEndDate; set { _pendingEndDate = value; OnPropertyChanged(); } }
     private DateTime? _pendingEndDate;
 
-    public bool IsSampleItinerary { get; private set; }
     public ICommand StartConversationCommand { get; }
     public ICommand HandleUserInputCommand { get; }
     public ICommand FallbackAiQueryCommand { get; }
@@ -125,8 +175,9 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
     public ICommand CancelDateRangeCommand { get; }
     public ICommand ConfirmInterestsCommand { get; }
     public ICommand CancelInterestsCommand { get; }
+    public ICommand CloseItineraryCommand { get; }
 
-    // Raised after the trip is reset so views can clear view-only state (calendar selection, map pins).
+    // Raised after the trip is reset so views can clear view-only state (calendar selection).
     public event EventHandler? TripRestarted;
 
     // Raised when a new date range should be reflected in the conversation.
@@ -168,7 +219,7 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
             Step = ConversationStep.TripType;
             AddBotTextWithSuggestions(
                 "What kind of trip is this? Pick a suggestion below.",
-                new[] { "Couple", "Solo", "Friends", "Family" }
+                TravellerTypes
             );
 
             ClearPendingDateRange();
@@ -185,7 +236,13 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
             InterestsErrorMessage = string.Empty;
             IsInterestsPopupVisible = false;
         });
+
+        CloseItineraryCommand = new Command(() => IsItineraryDrawerOpen = false);
     }
+
+    static readonly string[] TravellerTypes = { "Couple", "Solo", "Friends" };
+    static readonly string[] BudgetOptions = { "Budget", "Standard", "Premium" };
+    static readonly string[] ActivityLevelOptions = { "Relaxed", "Moderate", "Packed" };
 
     /// <summary>
     /// Stages the range coming out of the SfCalendar popup. Invalid or incomplete
@@ -222,21 +279,21 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
     public void RestartTrip()
     {
         AssistItems.Clear();
-        TopPlaces.Clear();
-        Hotels.Clear();
-        FoodSpots.Clear();
         Suggestions.Clear();
         Destination = string.Empty;
         StartDate = null;
         EndDate = null;
         TripType = string.Empty;
+        Budget = string.Empty;
+        ActivityLevel = string.Empty;
         Interests.Clear();
         SelectedInterests.Clear();
-        DestinationSummary = string.Empty;
-        ConsolidatedDetails = string.Empty;
-        IsSampleItinerary = false;
         InterestsErrorMessage = string.Empty;
         IsInterestsPopupVisible = false;
+        Itinerary = null;
+        ItineraryBanner = null;
+        SelectedDayIndex = 0;
+        IsItineraryDrawerOpen = false;
         ClearPendingDateRange();
 
         Step = ConversationStep.Destination;
@@ -263,7 +320,7 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
         AddUserText(input);
         await HandleUserInputAsync(input);
 
-        // The selection is complete; advance to build.
+        // The selection is complete; advance to budget.
         AddUserText("Done");
         await HandleUserInputAsync("Done");
 
@@ -316,7 +373,7 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
                         // Show trip-type choices as suggestions attached to this bot response
                         AddBotTextWithSuggestions(
                             "What kind of trip is this? Pick a suggestion below.",
-                            new[] { "Couple", "Solo", "Friends", "Family" }
+                            TravellerTypes
                         );
                     }
                     else { AddBotText("Invalid end date. It must be after the start date."); }
@@ -352,7 +409,7 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
                     if (!string.Equals(text, "Done", StringComparison.OrdinalIgnoreCase))
                         RemoveLatestUserRequest(text);
 
-                    // If user taps Done and at least one interest selected, proceed to build
+                    // If user taps Done and at least one interest selected, ask for the budget next
                     if (string.Equals(text, "Done", StringComparison.OrdinalIgnoreCase))
                     {
                         if (Interests.Count == 0)
@@ -362,21 +419,14 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
                         }
 
                         // Replace the auto-added "Done" user bubble with a user entry showing the selected interests
-                        var joined = Interests.Count > 0 ? string.Join(", ", Interests) : "";
+                        var joined = string.Join(", ", Interests);
                         RemoveLatestUserRequest("Done");
-                        if (!string.IsNullOrWhiteSpace(joined))
-                        {
-                            AddUserText(joined);
-                        }
+                        AddUserText(joined);
 
-                        Step = ConversationStep.Building;
-                        await BuildTripAsync();
-                        Step = ConversationStep.Done;
+                        Step = ConversationStep.Budget;
                         Suggestions.Clear();
                         _interestsPromptItem = null;
-                        AddBotText(IsSampleItinerary
-                            ? "Sample itinerary ready. Some or all details are demo data because Azure OpenAI was unavailable or returned incomplete results. Open the drawer to review it."
-                            : "Trip plan generated. Open the drawer to view consolidated details.");
+                        AddBotTextWithSuggestions("What is your budget for this trip?", BudgetOptions);
                         break;
                     }
 
@@ -386,9 +436,29 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
                         if (!string.IsNullOrWhiteSpace(i) && !Interests.Contains(i))
                             Interests.Add(i);
                     }
-
-                    // No in-item suggestions to update; the popup manages selections.
                 }
+                break;
+            case ConversationStep.Budget:
+                Budget = userText.Trim();
+                Step = ConversationStep.ActivityLevel;
+                AddBotTextWithSuggestions("How packed should each day be?", ActivityLevelOptions);
+                break;
+            case ConversationStep.ActivityLevel:
+                ActivityLevel = userText.Trim();
+                Step = ConversationStep.Building;
+                Suggestions.Clear();
+                await BuildItineraryAsync();
+                Step = ConversationStep.Done;
+                AddBotTextWithSuggestions(
+                    ItineraryBanner is null
+                        ? "Trip plan generated. Open the itinerary to review each day."
+                        : "Sample itinerary ready. Open the itinerary to review it.",
+                    new[] { ViewItineraryText });
+                IsItineraryDrawerOpen = true;
+                break;
+            case ConversationStep.Done:
+                if (string.Equals(userText.Trim(), ViewItineraryText, StringComparison.OrdinalIgnoreCase))
+                    IsItineraryDrawerOpen = true;
                 break;
         }
     }
@@ -432,42 +502,11 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
         return item;
     }
 
-    private static TripRecommendation CreateMockRecommendation(TripInput input)
-    {
-        var destination = string.IsNullOrWhiteSpace(input.Destination) ? "your destination" : input.Destination;
-        var interests = input.Interests.Count == 0 ? "sightseeing" : string.Join(", ", input.Interests);
-        var summary = $"Sample itinerary for {destination}: a {input.TripType.ToLowerInvariant()} trip focused on {interests}.";
-
-        return new TripRecommendation
-        {
-            DestinationSummary = summary,
-            TopPlaces = new List<PlaceCard>
-            {
-                new() { Name = $"Sample attraction 1 near {destination}", Address = "Demo district", ImageUrl = "image_not_available.png", Rating = 4.7 },
-                new() { Name = $"Sample attraction 2 near {destination}", Address = "Demo district", ImageUrl = "image_not_available.png", Rating = 4.5 },
-                new() { Name = $"Sample attraction 3 near {destination}", Address = "Demo district", ImageUrl = "image_not_available.png", Rating = 4.6 },
-                new() { Name = $"Sample attraction 4 near {destination}", Address = "Demo district", ImageUrl = "image_not_available.png", Rating = 4.4 },
-                new() { Name = $"Sample attraction 5 near {destination}", Address = "Demo district", ImageUrl = "image_not_available.png", Rating = 4.5 }
-            },
-            Hotels = new List<PlaceCard>
-            {
-                new() { Name = $"Sample hotel 1 near {destination}", Address = "Demo district", ImageUrl = "image_not_available.png", Rating = 4.3 },
-                new() { Name = $"Sample hotel 2 near {destination}", Address = "Demo district", ImageUrl = "image_not_available.png", Rating = 4.2 },
-                new() { Name = $"Sample hotel 3 near {destination}", Address = "Demo district", ImageUrl = "image_not_available.png", Rating = 4.1 },
-                new() { Name = $"Sample hotel 4 near {destination}", Address = "Demo district", ImageUrl = "image_not_available.png", Rating = 4.4 }
-            },
-            FoodSpots = new List<PlaceCard>
-            {
-                new() { Name = $"Sample food spot 1 near {destination}", Address = "Demo district", ImageUrl = "image_not_available.png", Rating = 4.6 },
-                new() { Name = $"Sample food spot 2 near {destination}", Address = "Demo district", ImageUrl = "image_not_available.png", Rating = 4.4 },
-                new() { Name = $"Sample food spot 3 near {destination}", Address = "Demo district", ImageUrl = "image_not_available.png", Rating = 4.5 },
-                new() { Name = $"Sample food spot 4 near {destination}", Address = "Demo district", ImageUrl = "image_not_available.png", Rating = 4.3 },
-                new() { Name = $"Sample food spot 5 near {destination}", Address = "Demo district", ImageUrl = "image_not_available.png", Rating = 4.2 }
-            }
-        };
-    }
-
-    async Task BuildTripAsync()
+    /// <summary>
+    /// Asks the AI for the itinerary. One retry when the answer is not usable; a service failure
+    /// goes straight to the sample. The sample covers every travel date and says why it is shown.
+    /// </summary>
+    async Task BuildItineraryAsync()
     {
         IsBusy = true;
         try
@@ -478,67 +517,59 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
                 StartDate = StartDate,
                 EndDate = EndDate,
                 TripType = TripType,
-                Interests = Interests.ToList()
+                Interests = Interests.ToList(),
+                Budget = Budget,
+                ActivityLevel = ActivityLevel,
             };
 
-            TripRecommendation rec;
-            var useMockData = !OpenAIServices.HasAzureCredentials;
-            try
-            {
-                rec = useMockData
-                    ? CreateMockRecommendation(input)
-                    : await _aiService.GetTripRecommendationsAsync(input);
-            }
-            catch (Exception)
-            {
-                rec = CreateMockRecommendation(input);
-                useMockData = true;
-            }
+            ItineraryPlan? plan = null;
+            string? banner = null;
 
-            useMockData |= rec.TopPlaces.Count == 0 || rec.Hotels.Count == 0 || rec.FoodSpots.Count == 0;
-            if (useMockData)
-                rec = CreateMockRecommendation(input);
-
-            // Defensive normalization to guarantee UI text presence
-            async Task NormalizeList(List<PlaceCard>? list, string fallback)
+            if (!OpenAIServices.HasAzureCredentials)
             {
-                if (list == null) return;
-                foreach (var it in list)
+                banner = UnreachableBanner;
+            }
+            else
+            {
+                for (var attempt = 1; attempt <= 2 && plan == null; attempt++)
                 {
-                    if (it == null) continue;
-                    if (string.IsNullOrWhiteSpace(it.Name)) it.Name = fallback;
-                    if (string.IsNullOrWhiteSpace(it.Address)) it.Address = "Address not available";
-                    if (it.ImageUrl != "image_not_available.png" && !await IsValidLink(it.ImageUrl)) it.ImageUrl = "image_not_available.png";
-                    if (it.Rating <= 0) it.Rating = 4.2;
+                    try
+                    {
+                        var candidate = await _aiService.GetItineraryAsync(input);
+                        if (ItineraryValidator.IsValid(candidate))
+                            plan = candidate;
+                        else
+                            banner = IncompleteBanner;
+                    }
+                    catch (JsonException)
+                    {
+                        banner = IncompleteBanner;
+                    }
+                    catch (Exception)
+                    {
+                        banner = UnreachableBanner;
+                        break;
+                    }
                 }
             }
 
-            var mockRecommendation = CreateMockRecommendation(input);
-            var topPlaces = rec.TopPlaces.Count > 0 ? rec.TopPlaces : mockRecommendation.TopPlaces;
-            var hotels = rec.Hotels.Count > 0 ? rec.Hotels : mockRecommendation.Hotels;
-            var foods = rec.FoodSpots.Count > 0 ? rec.FoodSpots : mockRecommendation.FoodSpots;
+            if (plan == null)
+            {
+                plan = SampleItineraryFactory.Create(input);
+                banner ??= UnreachableBanner;
+            }
+            else
+            {
+                banner = null;
+            }
 
-            await NormalizeList(topPlaces, "Attraction");
-            await NormalizeList(hotels, "Hotel");
-            await NormalizeList(foods, "Food Spot");
-
-            DestinationSummary = useMockData || string.IsNullOrWhiteSpace(rec.DestinationSummary)
-                ? mockRecommendation.DestinationSummary
-                : rec.DestinationSummary;
-
-            ReplaceItems(TopPlaces, topPlaces ?? new());
-            ReplaceItems(Hotels, hotels ?? new());
-            ReplaceItems(FoodSpots, foods ?? new());
-            IsSampleItinerary = useMockData;
-            if (useMockData)
-                AddBotText("Showing sample trip details; these suggestions are not AI-generated or verified for this destination.");
-            OnPropertyChanged(nameof(IsSampleItinerary));
-
-            ConsolidatedDetails = $"Destination: {Destination}\nDates: {StartDate:yyyy-MM-dd} - {EndDate:yyyy-MM-dd}\nTrip Type: {TripType}\nInterests: {string.Join(", ", Interests)}\n\nTop Places: {string.Join(", ", TopPlaces.Select(p => p.Name))}\nHotels: {string.Join(", ", Hotels.Select(h => h.Name))}\nFood: {string.Join(", ", FoodSpots.Select(f => f.Name))}";
-        }
-        catch (Exception ex)
-        {
-            AddBotText($"Something went wrong: {ex.Message}");
+            plan.Focus = input.Interests.Count > 0
+                ? string.Join(" & ", input.Interests.Take(2).Select(PlainInterestName))
+                : "City highlights";
+            FinalizeSummary(plan);
+            ItineraryBanner = plan.IsSample ? banner : null;
+            SelectedDayIndex = 0;
+            Itinerary = plan;
         }
         finally
         {
@@ -546,28 +577,25 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
         }
     }
 
-    public async Task<bool> IsValidLink(string url)
-    {
-        try
-        {
-            using var request = new HttpRequestMessage(HttpMethod.Get, url);
-            using var response = await ImageLinkHttpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
-            return response.IsSuccessStatusCode;
-        }
-        catch
-        {
-            return false;
-        }
-    }
+    const string UnreachableBanner = "Sample itinerary: TravelPlanner could not reach Azure OpenAI";
+    const string IncompleteBanner = "Sample itinerary: TravelPlanner received an incomplete AI result";
 
-    static void ReplaceItems<T>(ObservableCollection<T> target, IEnumerable<T> source)
+    // Chip labels start with an emoji ("🍴 Food"); the focus line shows the name only.
+    static string PlainInterestName(string interest) =>
+        new string(interest.SkipWhile(c => !char.IsLetter(c)).ToArray()).Trim();
+
+    // Totals come from the days themselves, so the summary always matches the plan shown.
+    static void FinalizeSummary(ItineraryPlan plan)
     {
-        target.Clear();
-        foreach (var item in source) target.Add(item);
+        var stops = plan.Days.SelectMany(d => new[] { d.Morning, d.Afternoon, d.Evening }).SelectMany(b => b.Attractions).ToList();
+        plan.Summary.TotalDays = plan.Days.Count;
+        plan.Summary.TotalNights = Math.Max(plan.Days.Count - 1, 0);
+        plan.Summary.TotalAttractions = stops.Count;
+        plan.Summary.TotalSightseeingMinutes = stops.Sum(a => a.DurationMinutes);
     }
 }
 
-public enum ConversationStep { None, Destination, Dates, TripType, Interests, Building, Done }
+public enum ConversationStep { None, Destination, Dates, TripType, Interests, Budget, ActivityLevel, Building, Done }
 
 public sealed class DateTimeRangeCommitted : EventArgs
 {
