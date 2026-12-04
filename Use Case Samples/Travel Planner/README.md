@@ -154,6 +154,6 @@ The app does not book travel, check live prices or confirm availability. It is n
 - Itineraries depend on Azure OpenAI availability and response quality.
 - Times, distances, fees and prices are estimates from the model, not live data.
 - Traffic is described in text only; there is no live traffic data.
-- The model does not return photos; the drawer uses a bundled placeholder image.
+- The model does not return photos; the drawer uses bundled category pictures (matched by the attraction's category or name, or picked at random when nothing matches). They are generic, not photos of the places.
 - Itineraries are kept in memory and are not saved between launches.
 - Map tiles and address lookups need network access.
