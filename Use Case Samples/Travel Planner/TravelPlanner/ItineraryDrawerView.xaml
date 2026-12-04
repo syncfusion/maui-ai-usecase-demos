@@ -57,7 +57,7 @@
                     <Label
                         FontFamily="PlusJakartaSans"
                         FontSize="13"
-                        Text="{Binding Itinerary.Overview}"
+                        Text="{Binding Itinerary.OverviewText}"
                         TextColor="{StaticResource DrawerOutline}"/>
 
                     <!--  Stat cards  -->
@@ -194,6 +194,15 @@
                 </Border>
             </Grid>
 
+            <!--  Places in the order the AI gave them  -->
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding SelectedDay.PlacesInOrder}" IsVisible="{Binding HasItinerary}" Padding="14,0" Spacing="4">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <Label FontFamily="PlusJakartaSans" FontSize="13" Text="{Binding ., StringFormat='• {0}'}" TextColor="{StaticResource DrawerPrimaryContainer}"/>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
             <!--  Timeline: one block per part of the day, with a transit chip after each stop  -->
             <VerticalStackLayout BindableLayout.ItemsSource="{Binding SelectedDay.Blocks}" IsVisible="{Binding HasItinerary}" Spacing="0">
                 <BindableLayout.ItemTemplate>
@@ -296,6 +305,24 @@
                                     </VerticalStackLayout>
                                 </Border>
 
+                                <!--  Meal options for this part of the day  -->
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Meals}" Spacing="8" Margin="0,4,0,0">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="models:Restaurant">
+                                            <Border BackgroundColor="White" Padding="12" Stroke="{StaticResource DrawerOutlineVariant}" StrokeShape="RoundRectangle 12" StrokeThickness="1">
+                                                <VerticalStackLayout Spacing="3">
+                                                    <Label FontAttributes="Bold" FontFamily="Epilogue" FontSize="14" Text="{Binding Name}" TextColor="{StaticResource DrawerPrimary}"/>
+                                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding Cuisine, StringFormat='Cuisine: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
+                                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding CostRange, StringFormat='Cost: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
+                                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding PopularDishes, StringFormat='Popular dishes: {0}'}" TextColor="{StaticResource DrawerPrimaryContainer}"/>
+                                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding DistanceFromPreviousStop, StringFormat='Distance: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
+                                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding RatingText}" IsVisible="{Binding RatingText, Converter={StaticResource StringNotNullOrEmptyConverter}}" TextColor="{StaticResource DrawerSecondary}"/>
+                                                </VerticalStackLayout>
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+
                                 <!--  Transit chips after this block  -->
                                 <FlexLayout BindableLayout.ItemsSource="{Binding Transit}" Wrap="Wrap" Margin="0,2,0,0">
                                     <BindableLayout.ItemTemplate>
@@ -314,65 +341,6 @@
                         </Grid>
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
-            </VerticalStackLayout>
-
-            <!--  Where to eat  -->
-            <VerticalStackLayout IsVisible="{Binding HasItinerary}" Spacing="10">
-                <Label Style="{StaticResource DrawerHeadingLabel}" FontSize="18" Text="Where to eat"/>
-
-                <Label Style="{StaticResource DrawerBodyLabel}" FontAttributes="Bold" Text="Breakfast"/>
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding SelectedDay.Breakfast}" Spacing="8">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="models:Restaurant">
-                            <Border BackgroundColor="White" Padding="12" Stroke="{StaticResource DrawerOutlineVariant}" StrokeShape="RoundRectangle 12" StrokeThickness="1">
-                                <VerticalStackLayout Spacing="3">
-                                    <Label FontAttributes="Bold" FontFamily="Epilogue" FontSize="14" Text="{Binding Name}" TextColor="{StaticResource DrawerPrimary}"/>
-                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding Cuisine, StringFormat='Cuisine: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
-                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding CostRange, StringFormat='Cost: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
-                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding PopularDishes, StringFormat='Popular dishes: {0}'}" TextColor="{StaticResource DrawerPrimaryContainer}"/>
-                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding DistanceFromPreviousStop, StringFormat='Distance: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
-                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding RatingText}" IsVisible="{Binding RatingText, Converter={StaticResource StringNotNullOrEmptyConverter}}" TextColor="{StaticResource DrawerSecondary}"/>
-                                </VerticalStackLayout>
-                            </Border>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </VerticalStackLayout>
-
-                <Label Style="{StaticResource DrawerBodyLabel}" FontAttributes="Bold" Text="Lunch"/>
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding SelectedDay.Lunch}" Spacing="8">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="models:Restaurant">
-                            <Border BackgroundColor="White" Padding="12" Stroke="{StaticResource DrawerOutlineVariant}" StrokeShape="RoundRectangle 12" StrokeThickness="1">
-                                <VerticalStackLayout Spacing="3">
-                                    <Label FontAttributes="Bold" FontFamily="Epilogue" FontSize="14" Text="{Binding Name}" TextColor="{StaticResource DrawerPrimary}"/>
-                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding Cuisine, StringFormat='Cuisine: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
-                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding CostRange, StringFormat='Cost: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
-                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding PopularDishes, StringFormat='Popular dishes: {0}'}" TextColor="{StaticResource DrawerPrimaryContainer}"/>
-                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding DistanceFromPreviousStop, StringFormat='Distance: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
-                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding RatingText}" IsVisible="{Binding RatingText, Converter={StaticResource StringNotNullOrEmptyConverter}}" TextColor="{StaticResource DrawerSecondary}"/>
-                                </VerticalStackLayout>
-                            </Border>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </VerticalStackLayout>
-
-                <Label Style="{StaticResource DrawerBodyLabel}" FontAttributes="Bold" Text="Dinner"/>
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding SelectedDay.Dinner}" Spacing="8">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="models:Restaurant">
-                            <Border BackgroundColor="White" Padding="12" Stroke="{StaticResource DrawerOutlineVariant}" StrokeShape="RoundRectangle 12" StrokeThickness="1">
-                                <VerticalStackLayout Spacing="3">
-                                    <Label FontAttributes="Bold" FontFamily="Epilogue" FontSize="14" Text="{Binding Name}" TextColor="{StaticResource DrawerPrimary}"/>
-                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding Cuisine, StringFormat='Cuisine: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
-                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding CostRange, StringFormat='Cost: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
-                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding PopularDishes, StringFormat='Popular dishes: {0}'}" TextColor="{StaticResource DrawerPrimaryContainer}"/>
-                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding DistanceFromPreviousStop, StringFormat='Distance: {0}'}" TextColor="{StaticResource DrawerOutline}"/>
-                                    <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding RatingText}" IsVisible="{Binding RatingText, Converter={StaticResource StringNotNullOrEmptyConverter}}" TextColor="{StaticResource DrawerSecondary}"/>
-                                </VerticalStackLayout>
-                            </Border>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </VerticalStackLayout>
             </VerticalStackLayout>
 
             <!--  Experiences  -->

@@ -15,6 +15,9 @@ public class ItineraryPlan
     public ItinerarySummary Summary { get; set; } = new();
     public bool IsSample { get; set; }
 
+    public string OverviewText => string.IsNullOrWhiteSpace(Overview)
+        ? "Distances, times and prices are estimates."
+        : $"{Overview} Distances, times and prices are estimates.";
     public string DateRangeText => $"{StartDate:MMM d} – {EndDate:MMM d, yyyy}";
     public string NightsText => $"{Summary.TotalDays} days · {Summary.TotalNights} nights";
     public string SubtitleText => $"{DateRangeText} • {Summary.TotalDays} Days / {Summary.TotalNights} Nights";
@@ -33,9 +36,6 @@ public class ItineraryDay : INotifyPropertyChanged
     public ItineraryBlock Morning { get; set; } = new();
     public ItineraryBlock Afternoon { get; set; } = new();
     public ItineraryBlock Evening { get; set; } = new();
-    public List<Restaurant> Breakfast { get; set; } = new();
-    public List<Restaurant> Lunch { get; set; } = new();
-    public List<Restaurant> Dinner { get; set; } = new();
 
     // Set by the view model so the day tab can show the active state.
     public bool IsSelected
@@ -70,6 +70,7 @@ public class ItineraryBlock
     public string? SunsetPoint { get; set; }
     public List<Attraction> Attractions { get; set; } = new();
     public List<TransitLeg> Transit { get; set; } = new();
+    public List<Restaurant> Meals { get; set; } = new();
 
     public string TimeRange => string.IsNullOrWhiteSpace(StartTime) ? Duration : $"{StartTime} – {Duration}";
     public string PeriodLabel => Title.ToUpperInvariant();
@@ -120,7 +121,8 @@ public class TransitLeg
 
     public string ChipText =>
         $"{(TravelMinutes.HasValue ? $"{TravelMinutes} min" : "Not estimated")} {Mode} · " +
-        $"{(DistanceKm.HasValue ? $"{DistanceKm:0.0} km" : "Not estimated")}";
+        $"{(DistanceKm.HasValue ? $"{DistanceKm:0.0} km" : "Not estimated")}" +
+        (string.IsNullOrWhiteSpace(TrafficNote) ? "" : $"\n{TrafficNote}");
 }
 
 public class Experience

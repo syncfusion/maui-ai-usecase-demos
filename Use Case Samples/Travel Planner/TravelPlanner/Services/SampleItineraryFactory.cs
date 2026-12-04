@@ -45,10 +45,10 @@ public static class SampleItineraryFactory
                     $"Sample afternoon attraction, day {n}", "Culture", 180, "Afternoon", "$10-15"),
                 Evening = Block("Evening Activities", "18:00", "2 h", "Enjoy the evening at a local viewpoint.",
                     $"Sample evening attraction, day {n}", "Viewpoint", 120, "Evening", null, sunsetPoint: "Sample sunset viewpoint"),
-                Breakfast = { SampleRestaurant("Sample breakfast café", "Café", "$5-10", "Pastries, coffee") },
-                Lunch = { SampleRestaurant("Sample lunch bistro", "Local", "$10-20", "Daily special, salad") },
-                Dinner = { SampleRestaurant("Sample dinner restaurant", "Regional", "$20-35", "Signature main course, dessert") },
             });
+            plan.Days[^1].Morning.Meals.Add(SampleRestaurant("Sample breakfast café", "Café", "$5-10", "Pastries, coffee"));
+            plan.Days[^1].Afternoon.Meals.Add(SampleRestaurant("Sample lunch bistro", "Local", "$10-20", "Daily special, salad"));
+            plan.Days[^1].Evening.Meals.Add(SampleRestaurant("Sample dinner restaurant", "Regional", "$20-35", "Signature main course, dessert"));
         }
 
         plan.Experiences.Add(new Experience

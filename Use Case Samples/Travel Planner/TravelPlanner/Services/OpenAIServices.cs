@@ -47,7 +47,7 @@ namespace TravelPlanner.Services
             var systemPrompt = BuildItinerarySystemPrompt(input.ActivityLevel);
             var userPrompt = BuildItineraryUserPrompt(input, dayCount);
 
-            var content = await CompleteChatAsync(systemPrompt, userPrompt, maxTokens: 6000, jsonOutput: true, ct);
+            var content = await CompleteChatAsync(systemPrompt, userPrompt, maxTokens: 12000, jsonOutput: true, ct);
             if (string.IsNullOrWhiteSpace(content))
                 throw new InvalidOperationException("Azure OpenAI returned an empty response.");
 
@@ -78,7 +78,7 @@ namespace TravelPlanner.Services
         {
             var pace = activityLevel switch
             {
-                "Relaxed" => "Relaxed: at most 2 attractions per day, with long breaks and a slow pace.",
+                "Relaxed" => "Relaxed: 3 attractions per day, one in each of morning, afternoon and evening, with long breaks.",
                 "Packed" => "Packed: 5 to 6 stops per day, using the full day.",
                 _ => "Moderate: 3 to 4 stops per day, with time to rest."
             };
@@ -99,9 +99,11 @@ namespace TravelPlanner.Services
                 "1. Return one entry in days for every date requested, in order, with no empty day. " +
                 "2. Every day must have attractions in the morning, afternoon and evening blocks, and at least two stops in total. " +
                 "3. Minimise travel time between attractions, group nearby attractions together, avoid overcrowding a day and balance sightseeing with rest. " +
-                "4. Prioritise the traveller's interests and budget. Handle multi-day trips by spreading attractions across days. " +
-                "5. Give a transit entry between consecutive stops with distance, time, mode and any traffic consideration. " +
-                "6. Use null for any value you do not know; never invent a rating. " +
+                "4. Prioritise the traveller's interests and budget. Spread attractions across the trip's days without repeating a place. " +
+                "5. Include a local experience or night activity in the evening block. " +
+                "6. Give a transit entry for every pair of consecutive stops, including the pair across two blocks, with distance, time, mode and any traffic consideration. " +
+                "7. Give 3 to 5 experiences for the whole trip, covering local cultural shows, food tours, adventure activities, cruises, shopping districts and hidden gems where they fit the destination. " +
+                "8. Use null for any value you do not know; never invent a rating. " +
                 "Pace: " + pace;
         }
 
@@ -122,7 +124,7 @@ namespace TravelPlanner.Services
                 $"Interests: {string.Join(", ", input.Interests)}\n" +
                 $"Budget category: {input.Budget}\n" +
                 $"Preferred activity level: {input.ActivityLevel}\n" +
-                "Give realistic distances, travel times and entry fees, and say in the overview that they are estimates. " +
+                "Give realistic distances, travel times and entry fees, and say in the overview that distances, times and prices are estimates. " +
                 "Give costs as short ranges, such as \"$15-25\".";
         }
 
@@ -153,7 +155,7 @@ namespace TravelPlanner.Services
             {
                 index++;
                 var places = GetArray(d, "placesInOrder").Select(p => p.GetString() ?? "").Where(p => p.Length > 0).ToList();
-                plan.Days.Add(new ItineraryDay
+                var day = new ItineraryDay
                 {
                     Number = index,
                     Date = plan.StartDate.AddDays(index - 1),
@@ -163,10 +165,12 @@ namespace TravelPlanner.Services
                     Morning = ParseBlock(d, "morning"),
                     Afternoon = ParseBlock(d, "afternoon"),
                     Evening = ParseBlock(d, "evening"),
-                    Breakfast = GetArray(d, "breakfast").Select(ParseRestaurant).ToList(),
-                    Lunch = GetArray(d, "lunch").Select(ParseRestaurant).ToList(),
-                    Dinner = GetArray(d, "dinner").Select(ParseRestaurant).ToList(),
-                });
+                };
+                day.Morning.Meals = GetArray(d, "breakfast").Select(ParseRestaurant).ToList();
+                day.Afternoon.Meals = GetArray(d, "lunch").Select(ParseRestaurant).ToList();
+                day.Evening.Meals = GetArray(d, "dinner").Select(ParseRestaurant).ToList();
+                PlaceTransitLegs(day);
+                plan.Days.Add(day);
             }
 
             foreach (var e in GetArray(root, "experiences"))
@@ -188,6 +192,24 @@ namespace TravelPlanner.Services
             }
 
             return plan;
+        }
+
+        // A leg goes after the block that holds its starting stop; a leg whose stop is not found stays in the block it came from.
+        static void PlaceTransitLegs(ItineraryDay day)
+        {
+            var blocks = new[] { day.Morning, day.Afternoon, day.Evening };
+            var legs = blocks.Select(b => (Block: b, Legs: b.Transit.ToList())).ToList();
+            foreach (var block in blocks)
+                block.Transit = new List<TransitLeg>();
+
+            foreach (var (origin, originLegs) in legs)
+            {
+                foreach (var leg in originLegs)
+                {
+                    var owner = blocks.FirstOrDefault(b => b.Attractions.Any(a => string.Equals(a.Name, leg.From, StringComparison.OrdinalIgnoreCase))) ?? origin;
+                    owner.Transit.Add(leg);
+                }
+            }
         }
 
         static ItineraryBlock ParseBlock(JsonElement day, string name)
