@@ -62,19 +62,27 @@
 
                     <!--  Stat cards  -->
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,6,0,0">
-                        <Border Padding="12,10" BackgroundColor="{StaticResource DrawerSurfaceStat}" Stroke="Transparent" StrokeShape="RoundRectangle 12">
-                            <VerticalStackLayout Spacing="2">
-                                <Label FontFamily="MaterialAssets" FontSize="18" Text="&#xe0c8;" TextColor="{StaticResource DrawerSecondary}"/>
-                                <Label FontFamily="PlusJakartaSans" FontSize="10" FontAttributes="Bold" CharacterSpacing="0.4" Text="CURATED STOPS" TextColor="{StaticResource DrawerOutline}"/>
-                                <Label FontFamily="PlusJakartaSans" FontSize="14" FontAttributes="Bold" Text="{Binding Itinerary.CuratedStopsText}" TextColor="{StaticResource DrawerPrimary}"/>
-                            </VerticalStackLayout>
+                        <Border Padding="12" BackgroundColor="{StaticResource DrawerSurfaceStat}" HorizontalOptions="Fill" Stroke="Transparent" StrokeShape="RoundRectangle 12">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                <Border Padding="7" BackgroundColor="{StaticResource DrawerPill}" Stroke="Transparent" StrokeShape="RoundRectangle 8" VerticalOptions="Center">
+                                    <Label FontFamily="MaterialAssets" FontSize="16" Text="&#xe0c8;" TextColor="{StaticResource DrawerSecondary}"/>
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                    <Label FontFamily="PlusJakartaSans" FontSize="10" FontAttributes="Bold" CharacterSpacing="0.4" Text="CURATED STOPS" TextColor="{StaticResource DrawerOutline}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="14" FontAttributes="Bold" Text="{Binding Itinerary.CuratedStopsText}" TextColor="{StaticResource DrawerPrimary}"/>
+                                </VerticalStackLayout>
+                            </Grid>
                         </Border>
-                        <Border Grid.Column="1" Padding="12,10" BackgroundColor="{StaticResource DrawerSurfaceStat}" Stroke="Transparent" StrokeShape="RoundRectangle 12">
-                            <VerticalStackLayout Spacing="2">
-                                <Label FontFamily="MaterialAssets" FontSize="18" Text="&#xe87a;" TextColor="{StaticResource DrawerSecondary}"/>
-                                <Label FontFamily="PlusJakartaSans" FontSize="10" FontAttributes="Bold" CharacterSpacing="0.4" Text="FOCUS" TextColor="{StaticResource DrawerOutline}"/>
-                                <Label FontFamily="PlusJakartaSans" FontSize="14" FontAttributes="Bold" Text="{Binding Itinerary.Focus}" TextColor="{StaticResource DrawerPrimary}"/>
-                            </VerticalStackLayout>
+                        <Border Grid.Column="1" Padding="12" BackgroundColor="{StaticResource DrawerSurfaceStat}" HorizontalOptions="Fill" Stroke="Transparent" StrokeShape="RoundRectangle 12">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                <Border Padding="7" BackgroundColor="{StaticResource DrawerPill}" Stroke="Transparent" StrokeShape="RoundRectangle 8" VerticalOptions="Center">
+                                    <Label FontFamily="MaterialAssets" FontSize="16" Text="&#xe87a;" TextColor="{StaticResource DrawerSecondary}"/>
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                    <Label FontFamily="PlusJakartaSans" FontSize="10" FontAttributes="Bold" CharacterSpacing="0.4" Text="FOCUS" TextColor="{StaticResource DrawerOutline}"/>
+                                    <Label FontFamily="PlusJakartaSans" FontSize="14" FontAttributes="Bold" Text="{Binding Itinerary.Focus}" TextColor="{StaticResource DrawerPrimary}"/>
+                                </VerticalStackLayout>
+                            </Grid>
                         </Border>
                     </Grid>
                 </VerticalStackLayout>
