@@ -217,7 +217,7 @@
                     <Label FontFamily="MaterialAssets" FontSize="20" HorizontalOptions="Center" Text="&#xe71d;" TextColor="{StaticResource DrawerSurface}" VerticalOptions="Center"/>
                 </Border>
                 <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                    <Label FontFamily="Epilogue" FontSize="17" FontAttributes="Bold" Text="{Binding SelectedDay.BannerTitle}" TextColor="{StaticResource DrawerPrimary}"/>
+                    <Label x:Name="BannerTitleLabel" FontFamily="Epilogue" FontSize="17" FontAttributes="Bold" Text="{Binding SelectedDay.BannerTitle}" TextColor="{StaticResource DrawerPrimary}"/>
                     <Label FontFamily="PlusJakartaSans" FontSize="12" Text="{Binding SelectedDay.Theme}" TextColor="{StaticResource DrawerOutline}"/>
                 </VerticalStackLayout>
                 <Border Grid.Column="2" Padding="8,4" BackgroundColor="{StaticResource DrawerPill}" Stroke="Transparent" StrokeShape="RoundRectangle 10" VerticalOptions="Center">

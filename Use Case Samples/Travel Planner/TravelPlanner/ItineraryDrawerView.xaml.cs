@@ -13,6 +13,9 @@ public partial class ItineraryDrawerView : ContentView
         InitializeComponent();
         DayTabs.SelectionChanged += (_, _) => OnDayTabSelectionChanged();
         CloseDrawerButton.IsVisible = DeviceInfo.Idiom == DeviceIdiom.Phone;
+        // On phones the wrapped day title needs more space between its lines.
+        if (DeviceInfo.Idiom == DeviceIdiom.Phone)
+            BannerTitleLabel.LineHeight = 1.4;
     }
 
     // Close button on phones: the view model's close command sets the drawer state, which closes the drawer.
