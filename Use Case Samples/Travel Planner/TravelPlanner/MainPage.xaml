@@ -10,6 +10,7 @@
     xmlns:conv="clr-namespace:TravelPlanner.Converters"
     xmlns:drawer="clr-namespace:Syncfusion.Maui.NavigationDrawer;assembly=Syncfusion.Maui.NavigationDrawer"
     xmlns:sfmaps="clr-namespace:Syncfusion.Maui.Maps;assembly=Syncfusion.Maui.Maps"
+    xmlns:theme="clr-namespace:Syncfusion.Maui.Themes;assembly=Syncfusion.Maui.Core"
     xmlns:shapes="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
     xmlns:sys="clr-namespace:System;assembly=System.Runtime"
     xmlns:viewModels="clr-namespace:TravelPlanner.ViewModels"
@@ -19,6 +20,16 @@
     SafeAreaEdges="All">
 
     <ContentPage.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <theme:SyncfusionThemeResourceDictionary />
+                <ResourceDictionary>
+                    <x:String x:Key="SfNavigationDrawerTheme">CommonTheme</x:String>
+                    <Color x:Key="SfNavigationDrawerGreyLayoutBackground">Transparent</Color>
+                </ResourceDictionary>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+
         <DataTemplate x:Key="CustomSuggestionTemplate">
             <chips:SfChip
                 Text="{Binding Text}"
