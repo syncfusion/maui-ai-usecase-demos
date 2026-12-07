@@ -203,7 +203,6 @@
                                 HorizontalOptions="End"
                                 IsEnabled="{Binding HasItinerary}"
                                 Stroke="Transparent"
-                                StrokeShape="RoundRectangle 14"
                                 VerticalOptions="Start"
                                 ZIndex="10">
                                 <Grid WidthRequest="26" HeightRequest="26">
