@@ -158,7 +158,7 @@
     </ContentPage.Resources>
 
     <ContentPage.Content>
-        <drawer:SfNavigationDrawer x:Name="ItineraryDrawer" DrawerClosed="OnItineraryDrawerClosed" GreyOverlayColor="Transparent">
+        <drawer:SfNavigationDrawer x:Name="ItineraryDrawer" DrawerClosed="OnItineraryDrawerClosed">
             <drawer:SfNavigationDrawer.DrawerSettings>
                 <drawer:DrawerSettings
                     x:Name="ItineraryDrawerSettings"
