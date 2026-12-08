@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using System.Text.Json;
 
 namespace SmartRTEFormatter;
@@ -78,7 +78,7 @@ public sealed class AzureOpenAIFormattingService : IAIFormattingService
     /// <exception cref="JsonException">
     /// Thrown when the service response does not contain a valid formatted document.
     /// </exception>
-    public async Task<FormattingResult> FormatAsync(string content)
+    public async Task<FormattingResult> GetResultsFromAI(string content)
     {
         if (BaseEndpoint.Contains("YOUR_RESOURCE", StringComparison.OrdinalIgnoreCase) ||
             string.IsNullOrWhiteSpace(ApiKey) ||

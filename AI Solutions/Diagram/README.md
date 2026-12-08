@@ -50,6 +50,84 @@ The view model coordinates the request, checks the response, and builds the draf
 
 The model is selected by the configured Azure deployment. The app does not use a model to determine layout geometry.
 
+## Integrating Azure AI
+
+For the Azure OpenAI prerequisites and the configuration steps, see [Prerequisites and Platforms](#prerequisites-and-platforms) and [Configure Azure OpenAI](#configure-azure-openai). This section covers only the integration code.
+
+### GetResultsFromAI
+
+`GetResultsFromAI` in `Sample/AIProcessDiagramDrafting/Services/AzureOpenAIWorkflowExtractionService.cs` (class `AzureOpenAIWorkflowExtractionService`) is the only method that sends the process description to Azure OpenAI. It:
+
+1. Validates that the description is not blank, then builds a POST request to the chat-completions URI from `GetChatCompletionsUri()` with the `api-key` header.
+2. Sends the system prompt and the description with `temperature` 0, a 2,048-token completion limit, and JSON-object response formatting.
+3. Sends the request on a shared `HttpClient` with the caller's cancellation token. Transport failures and non-success HTTP status codes throw `InvalidOperationException`; the method has no built-in timeout.
+4. Reads the first choice's message content, trims any code fences or text outside the outermost `{` and `}`, and deserializes it into `WorkflowResponse` with case-insensitive property names.
+5. Throws `InvalidOperationException` for an empty or invalid workflow JSON, with no raw-text fallback. A response body that is not JSON, or lacks `choices`, is not wrapped and surfaces as a `JsonException`, `KeyNotFoundException`, or `ArgumentOutOfRangeException`.
+
+```csharp
+public async Task<WorkflowResponse> GetResultsFromAI(string processDescription, CancellationToken cancellationToken = default)
+{
+    ArgumentException.ThrowIfNullOrWhiteSpace(processDescription);
+
+    var request = new HttpRequestMessage(HttpMethod.Post, GetChatCompletionsUri());
+    request.Headers.TryAddWithoutValidation("api-key", ApiKey);
+
+    var payload = new
+    {
+        model = DeploymentName,
+        messages = new object[]
+        {
+            new { role = "system", content = SystemPrompt },
+            new { role = "user", content = processDescription }
+        },
+        temperature = 0f,
+        max_completion_tokens = 2048,
+        response_format = new { type = "json_object" }
+    };
+
+    request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+
+    HttpResponseMessage response;
+    try
+    {
+        response = await HttpClient.SendAsync(request, cancellationToken);
+    }
+    catch (HttpRequestException ex)
+    {
+        throw new InvalidOperationException($"Azure OpenAI request failed: {ex.Message}", ex);
+    }
+
+    using (response)
+    {
+        var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException($"Azure OpenAI request failed: HTTP {(int)response.StatusCode} ({response.ReasonPhrase}): {responseBody}");
+        }
+
+        using var responseDocument = JsonDocument.Parse(responseBody);
+        var content = responseDocument.RootElement
+            .GetProperty("choices")[0]
+            .GetProperty("message")
+            .GetProperty("content")
+            .GetString() ?? string.Empty;
+
+        var json = ExtractJsonPayload(content);
+
+        try
+        {
+            return JsonSerializer.Deserialize<WorkflowResponse>(json, JsonOptions)
+                ?? throw new InvalidOperationException("Azure OpenAI returned an empty workflow response.");
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidOperationException("Azure OpenAI returned an invalid workflow response.", ex);
+        }
+    }
+}
+```
+
 ## Syncfusion Controls Used
 
 | Control | Purpose |

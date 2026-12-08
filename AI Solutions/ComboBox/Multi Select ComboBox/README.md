@@ -54,6 +54,68 @@ The request uses a system instruction and one user message. The service does not
 
 No fixed model is selected in the project; the Azure deployment name determines the serving model. The local menu and tags are included with each request.
 
+## Integrating Azure AI
+
+For the Azure OpenAI prerequisites (resource, chat deployment, endpoint, and API key) and the configuration steps, see [Prerequisites and Platforms](#prerequisites-and-platforms) and [Configure Azure OpenAI](#configure-azure-openai). This section covers only the integration code.
+
+### GetResultsFromAI
+
+`GetResultsFromAI` in `AIService/FruitSelectionAzureAIService.cs` is the method in the `FruitSelectionAzureAIService` class that communicates with Azure OpenAI. It:
+
+1. Creates an `AzureOpenAIClient` for the configured endpoint and API key, and gets a chat client for `DeploymentName`.
+2. Sends a system instruction that asks for exact menu names, one per line, or `Empty` when nothing matches, followed by the user's prompt.
+3. Passes the caller's `CancellationToken` to `CompleteChatAsync`. The method sets no timeout of its own, so the caller bounds the request.
+4. Converts HTTP 401 and 404 responses into `InvalidOperationException` with a message about the API key or deployment. Other errors propagate unchanged.
+5. Throws when the completion is empty. Otherwise it joins the content parts and returns the trimmed text, without JSON parsing.
+
+```csharp
+public async Task<string> GetResultsFromAI(
+    string prompt,
+    CancellationToken cancellationToken = default)
+{
+    if (ApiKey == "REPLACE_WITH_ROTATED_AZURE_OPENAI_API_KEY")
+        throw new InvalidOperationException(
+            "Set a rotated Azure OpenAI API key in FruitSelectionAzureAIService before running the sample.");
+
+    var client = new AzureOpenAIClient(new Uri(Endpoint), new AzureKeyCredential(ApiKey));
+    var chatClient = client.GetChatClient(DeploymentName);
+    var messages = new List<ChatMessage>
+    {
+        new SystemChatMessage(
+            "You are an AI fruit-selection assistant for a MultiSelect fruit menu. " +
+            "Choose fruits from the provided menu that match the user's natural-language request. " +
+            "Return ONLY the exact fruit Names from the menu, one per line. " +
+            "Do NOT include tags, numbers, dashes, bullets, explanations, or any preamble. " +
+            "If no fruit matches, return exactly the word: Empty"),
+        new UserChatMessage(prompt)
+    };
+
+    ChatCompletion completion;
+    try
+    {
+        completion = await chatClient.CompleteChatAsync(
+            messages,
+            cancellationToken: cancellationToken);
+    }
+    catch (ClientResultException ex) when (ex.Status == 401)
+    {
+        throw new InvalidOperationException(
+            "Azure OpenAI returned 401. Verify that the API key belongs to the resource at the configured endpoint.", ex);
+    }
+    catch (ClientResultException ex) when (ex.Status == 404)
+    {
+        throw new InvalidOperationException(
+            $"Azure OpenAI returned 404. Verify that deployment '{DeploymentName}' exists on the configured resource.", ex);
+    }
+
+    var content = string.Concat(completion.Content.Select(part => part.Text));
+    if (string.IsNullOrWhiteSpace(content))
+        throw new InvalidOperationException("Azure OpenAI returned empty content.");
+
+    return content.Trim();
+}
+```
+
 ## Syncfusion Controls Used
 
 | Control | Purpose |

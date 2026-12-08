@@ -22,7 +22,7 @@ namespace AIFileSearchTreeView
         /// <param name="fileMetadata">List of file metadata to search through</param>
         /// <param name="cancellationToken">Cancellation token</param>
         /// <returns>List of matching file paths</returns>
-        Task<List<string>> SearchFilesSemanticAsync(
+        Task<List<string>> GetResultsFromAI(
             string query,
             List<FileMetadataContext> fileMetadata,
             CancellationToken cancellationToken = default);

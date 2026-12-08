@@ -182,7 +182,7 @@ public sealed class ProcessDiagramViewModel : INotifyPropertyChanged
         try
         {
             var cts = CreateGenerationTokenSource();
-            var workflow = await workflowExtractionService.ExtractAsync(description, cts.Token);
+            var workflow = await workflowExtractionService.GetResultsFromAI(description, cts.Token);
             cts.Token.ThrowIfCancellationRequested();
 
             if (!validator.Validate(workflow, out var errorMessage))

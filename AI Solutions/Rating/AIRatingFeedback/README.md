@@ -50,6 +50,68 @@ The app validates the endpoint format and required credential values at startup.
 
 The app uses `CommunityToolkit.Mvvm`-style observable view-model logic and Syncfusion `SfRating`, `SfCardView`, and `SfTextInputLayout`. No local AI fallback is registered.
 
+## Integrating Azure AI
+
+For the Azure OpenAI prerequisites (resource, chat deployment, endpoint, and API key) and the configuration steps, see [Prerequisites and Platforms](#prerequisites-and-platforms) and [Configure Azure OpenAI](#configure-azure-openai). This section covers only the integration code.
+
+### GetResultsFromAI
+
+`GetResultsFromAI` in `AIRatingFeedback/Services/OpenAIService.cs` is the only method that communicates with Azure OpenAI. It:
+
+1. Throws `InvalidOperationException` when the client was not configured from the environment variables.
+2. Sends the system prompt and the customer's feedback as chat messages to the chat deployment, passing the caller's cancellation token. No internal timeout is set.
+3. Trims the first completion item and parses it with `NumberStyles.Float` and the invariant culture, so a value such as `1,5` is rejected rather than read as 15.
+4. Clamps a parsed rating to 0.0–5.0 and throws `InvalidOperationException` when the text is not a number.
+5. Rethrows `OperationCanceledException` so superseded requests can be ignored, and wraps `RequestFailedException` in `InvalidOperationException` with the HTTP status.
+
+```csharp
+public async Task<double> GetResultsFromAI(string feedback, CancellationToken cancellationToken = default)
+{
+    if (_client is null)
+    {
+        throw new InvalidOperationException(
+            "Azure OpenAI is not configured. Set the AZURE_OPENAI_ENDPOINT, " +
+            "AZURE_OPENAI_DEPLOYMENT_NAME, and AZURE_OPENAI_API_KEY environment variables.");
+    }
+
+    var messages = new List<ChatMessage>
+    {
+        new SystemChatMessage(SystemPrompt),
+        new UserChatMessage(feedback)
+    };
+
+    try
+    {
+        ChatCompletion response = await _client
+            .GetChatClient(_deploymentName)
+            .CompleteChatAsync(messages, cancellationToken: cancellationToken);
+
+        string result = response.Content[0].Text.Trim();
+
+        // Note: NumberStyles.Float deliberately excludes AllowThousands so that a
+        // model response like "1,5" is not parsed as 15 (which would then clamp to 5).
+        if (double.TryParse(result, NumberStyles.Float, CultureInfo.InvariantCulture, out double rating))
+        {
+            return Math.Clamp(rating, 0.0, 5.0);
+        }
+
+        throw new InvalidOperationException(
+            $"AI returned a value that could not be parsed as a number: '{result}'.");
+    }
+    catch (OperationCanceledException)
+    {
+        // Debounce / superseded by a newer keystroke — propagate so the
+        // caller can ignore the cancellation.
+        throw;
+    }
+    catch (RequestFailedException ex)
+    {
+        throw new InvalidOperationException(
+            $"Azure OpenAI request failed (HTTP {(int)ex.Status} {ex.Status}). {ex.Message}", ex);
+    }
+}
+```
+
 ## Syncfusion Controls Used
 
 | Control | Purpose |
