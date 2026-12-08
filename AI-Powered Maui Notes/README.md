@@ -1,144 +1,151 @@
 # AI-Powered Maui Notes
 
-A cross-platform .NET MAUI notes app that uses Azure OpenAI to edit and improve note content directly in a rich text editor.
+![AI-Powered Maui Notes demo](MauiNotes_windows.gif)
 
 ## Overview
 
-The sample demonstrates how to add AI-assisted writing tools to a personal notes app while keeping the user in control of edits. Users can organize notes and folders, select text (or work on an entire note), request an AI transformation, and review or undo the result.
+AI-Powered Maui Notes is a cross-platform note-taking app with folders, rich-text editing, and Azure OpenAI writing actions. Users can edit a selection or a full note while keeping recovery options available.
 
-- **What the sample does:** Organizes and edits locally persisted notes, with AI writing actions available from the editor.
-- **Who it is for:** Developers exploring AI integration, rich text editing, and note organization in .NET MAUI.
-- **AI capability:** Azure OpenAI chat completions for grammar checking, proofreading, rewriting, summarizing, tone changes, and content restructuring.
-- **Outcome:** Users get a proposed edit applied in place with review, revert, retry, undo, and redo options.
+The sample combines a custom editor adapter, local JSON persistence, and desktop/mobile layouts. Its guarded replacement flow demonstrates how an AI edit can be reviewed and reversed instead of silently replacing user content.
+
+## AI Capabilities
+
+### Writing Actions
+
+The assistant provides Grammar, Proofread, Rewrite, Friendly, Professional, Concise, Summary, Key Points, List, and Table actions. Users can also enter a custom instruction. List and Table request HTML; the other actions improve or transform the selected text.
+
+### Input and Output Rules
+
+When text is selected, only that range is sent and replaced. Otherwise the complete note, including its title, is used. Requests are limited to 20,000 characters. Prompts ask the model to treat note text and custom instructions as data and return an allowed HTML fragment, preserving existing structure without scripts, styles, handlers, or unsupported facts. Output is limited to 2,000 tokens.
+
+### Safe Apply and Recovery
+
+Before applying a response, the app verifies that the same note is active, unlocked, and unchanged. It also checks the captured selection. Older responses are ignored when a newer request begins. The review popup supports Revert, Retry, Undo, Redo, Done, and Cancel. Errors, empty replies, timeouts, and cancellations show messages.
+
+The Azure service has no offline AI fallback. Notes remain usable without configuration, but AI actions report an error.
 
 ## Key Features
 
-- Organize folders and notes, including creating, renaming, duplicating, moving, deleting, and locking notes.
-- Edit notes with rich text formatting, text and highlight colors, tables, links, and images.
-- Apply built-in AI actions or a custom instruction to selected text or the entire note.
-- Review AI changes safely with selection checks, cancellation, revert, retry, undo, and redo.
-- Persist notes locally as JSON and seed sample notes on first launch.
+### Folders, Notes, and Search
 
-## AI Flow
+`SfTreeView` organizes nested folders and notes. Users can create, move, rename, duplicate, lock, and delete notes; folder actions include creating subfolders, moving, renaming, and deleting. Deletion requires confirmation. Search filters as the user types and expands matching folders.
 
-1. The user selects text in a note or starts an AI action without a selection to target the whole note.
-2. The app captures the editor selection or document, along with its HTML and plain-text context.
-3. The AI service sends the requested edit and note content to the configured Azure OpenAI deployment over HTTPS.
-4. The app validates and normalizes the response, then checks that the source note and selection have not changed.
-5. The editor applies the returned HTML to the selected range or whole note; the user can review and manage the change.
-6. If configuration or a request fails, the app displays an error and provides retry where appropriate; the user can cancel a pending request or revert an applied edit.
+### Rich-Text Editing
 
-## Controls Used
+The custom editor wraps `SfRichTextEditor` with a toolbar for AI, text styles, undo, redo, and tables. Formatting includes headings, lists, emphasis, highlight, and text color. Locked notes are read-only. On first run, sample folders and notes are created.
 
-- **Syncfusion .NET MAUI RichTextEditor** — edits formatted note content and provides selection, HTML, and editing history support.
-- **Syncfusion .NET MAUI TreeView** — displays the nested folder and note organization.
-- **Syncfusion .NET MAUI ListView** — presents note and folder collections in the app UI.
-- **Syncfusion .NET MAUI Popup** — hosts AI writing tools, formatting palettes, and review actions.
-- **Syncfusion .NET MAUI Toolbar and Buttons** — provide editor and note actions.
+### Saving and Layout
 
-## Architecture
+Changes save to `maui-notes.json` about 0.4 seconds after editing stops. A temporary file is moved into place, and the app restores notes and the last selection on restart. Damaged or unsupported files fall back to sample notes. Desktop and iOS use a tree beside the editor; Android uses a notes list and a separate editor page.
 
-The app uses MAUI dependency injection and an MVVM design. The page and control layer binds to `NotesViewModel`, which coordinates note organization, editor state, and AI actions. `IAiEditingService` abstracts AI generation; `AzureOpenAiEditingService` constructs and sends requests to Azure OpenAI. `AzureOpenAiOptions` reads the AI configuration from environment variables. `JsonNotePersistenceService` stores and loads the note tree in the app's local data directory. The `CustomRichTextEditor` project wraps the Syncfusion editor to capture selections and apply or restore HTML replacements.
+## AI Workflow
 
-Data flows from the editor to the view model and AI service, then back through a guarded editor replacement; note changes are autosaved through the persistence service.
-
-## Prerequisites
-
-- .NET 10 SDK.
-- .NET MAUI workload for the target platform(s).
-- Visual Studio 2022 (17.12 or later) with the .NET MAUI workload, or VS Code with the corresponding .NET MAUI tooling.
-- Syncfusion .NET MAUI packages (version 35.1.37 in this sample) and a valid Syncfusion Community or Commercial license key.
-- An Azure OpenAI resource with a deployed chat model that supports the Azure OpenAI v1 chat completions API.
-
-## AI Configuration
-
-The sample uses a real Azure OpenAI service; it does not include mock AI or offline AI behavior. Set the following environment variables before launching the app. A Syncfusion license key is also read from the environment at startup.
-
-| Variable | Required | Description |
-|---|---|---|
-| `MAUINOTES_AZURE_OPENAI_ENDPOINT` | yes | Absolute HTTPS endpoint of the Azure OpenAI resource. |
-| `MAUINOTES_AZURE_OPENAI_API_KEY` | yes | Azure OpenAI resource API key. |
-| `MAUINOTES_AZURE_OPENAI_DEPLOYMENT` | yes | Name of the deployed chat model. |
-| `SYNCFUSION_LICENSE_KEY` | yes | Syncfusion license key required to register the Syncfusion controls. |
-
-The app's `HttpClient` timeout is set to 60 seconds in code; there is no environment variable for configuring it. If the Azure OpenAI settings are missing, notes and local editing remain available, but AI actions show a configuration message. The AI endpoint must use HTTPS. Do not commit keys to source control; use environment variables, user secrets, or another secure secret store.
-
-## Default Behavior
-
-- **AI:** Real Azure OpenAI chat completions; no mock or local/offline fallback is included.
-- **Notes:** Stored locally in the app data directory as JSON. First launch seeds sample folders and notes.
-- **Missing AI configuration:** The notes app remains usable, and AI actions display an explanatory configuration error.
-
-## Run
-
-Build and run from the sample directory with the target platform framework. For example:
-
-```sh
-dotnet build MauiNotes.slnx -t:Run -f net10.0-android
+```text
+Selected Text or Full Note
+             ↓
+      NotesViewModel
+             ↓
+ AzureOpenAiEditingService
+             ↓
+ Azure OpenAI Chat Completions
+             ↓
+ Validate Note and Selection State
+             ↓
+ Apply, Review, or Restore Content
 ```
 
-For other supported targets, use the corresponding framework:
+1. The user chooses an action for selected text or the full note.
+2. The view model captures text, HTML, and selection state.
+3. The AI service sends the request to Azure OpenAI.
+4. The app validates that the source has not changed.
+5. The editor applies the result or leaves the original intact.
 
-```sh
-dotnet build MauiNotes.slnx -t:Run -f net10.0-ios
-dotnet build MauiNotes.slnx -t:Run -f net10.0-maccatalyst
-dotnet build MauiNotes.slnx -t:Run -f net10.0-windows10.0.19041.0
+## AI Models and Services
+
+### Provider and Request Handling
+
+`IAiEditingService` and `AzureOpenAiEditingService` call Azure OpenAI chat completions using the configured endpoint, API key, and deployment. The request uses the `openai/v1/chat/completions` route and a 60-second `HttpClient` timeout. The response is normalized before the editor applies it.
+
+### Application Architecture
+
+| Component | Purpose |
+| --- | --- |
+| `MauiNotes/Views/` | Desktop and mobile notes and editor pages. |
+| `MauiNotes/ViewModels/` | Note tree, editor, persistence, and AI state. |
+| `MauiNotes/Services/AI/` | Azure editing service and request contracts. |
+| `MauiNotes/Services/Persistence/` | JSON note storage and document model. |
+| `CustomRichTextEditor/` | Selection snapshots and safe HTML replacement. |
+
+## Syncfusion Controls Used
+
+- `SfRichTextEditor` — rich-text editing.
+- `SfTreeView` — folder and note navigation.
+- `SfPopup` — AI actions and result review.
+- `SfToolbar` — formatting and editing actions.
+- `SfButton` — editor and recovery actions.
+
+## Getting Started
+
+### Prerequisites
+
+- .NET 10 SDK and the MAUI workload for the target platform.
+- NuGet access to packages in `MauiNotes.csproj` and `CustomRichTextEditor.csproj`.
+- Azure OpenAI chat deployment for live editing.
+
+### Supported Platforms
+
+- Android: `net10.0-android`.
+- iOS and Mac Catalyst: require macOS and a compatible Apple toolchain.
+- Windows: `net10.0-windows10.0.19041.0`, on Windows.
+
+### Configure AI and Licensing
+
+Set the following environment variables:
+
+| Variable | Purpose |
+| --- | --- |
+| `MAUINOTES_AZURE_OPENAI_ENDPOINT` | HTTPS Azure OpenAI endpoint. |
+| `MAUINOTES_AZURE_OPENAI_API_KEY` | Azure OpenAI API key. |
+| `MAUINOTES_AZURE_OPENAI_DEPLOYMENT` | Chat deployment name. |
+| `SYNCFUSION_LICENSE_KEY` | Optional startup license registration. |
+
+The three Azure settings are required for AI edits. Do not commit keys. The service uses a 60-second timeout.
+
+### Restore, Build, and Run
+
+From `Use Case Samples/AI-Powered Maui Notes/MauiNotes`:
+
+```text
+dotnet restore MauiNotes.slnx
+dotnet build MauiNotes/MauiNotes.csproj -t:Run -f net10.0-android
 ```
 
-Set the required environment variables in the app's launch environment before running if you want to use AI features.
+Select the platform target for Windows or, on macOS, iOS and Mac Catalyst. Create or open a note, select text if needed, and choose an AI action from the editor toolbar.
 
-## Output
+### Project Structure
 
-![AI-Powered Maui Notes running on Windows](MauiNotes_windows.gif)
+The solution contains `MauiNotes/` for the application and `CustomRichTextEditor/` for the editor adapter. The app folder contains `Controls/`, `Models/`, `Services/`, `ViewModels/`, `Views/`, `Platforms/`, and `Resources/`.
 
-## Project Structure
+### Troubleshooting and Documentation
 
-- `MauiNotes/MauiNotes/Views/` — mobile and desktop pages and layouts.
-- `MauiNotes/MauiNotes/ViewModels/` — presentation logic for notes, editor state, and AI workflows.
-- `MauiNotes/MauiNotes/Models/` — note, folder, and AI request/action data structures.
-- `MauiNotes/MauiNotes/Services/AI/` — AI service abstraction, Azure OpenAI implementation, and configuration.
-- `MauiNotes/MauiNotes/Services/Persistence/` — local JSON note persistence.
-- `MauiNotes/MauiNotes/Controls/` — editor host, toolbars, and AI/formatting popups.
-- `MauiNotes/CustomRichTextEditor/` — rich text editor wrapper, selection handling, and HTML adapter.
-- `MauiNotes/MauiNotes/Resources/` — styles, images, fonts, and other assets.
+- **AI action unavailable:** Check all three Azure environment variables.
+- **Result not applied:** The note or selection may have changed during the request.
+- **Sample notes appear:** The saved JSON may be damaged or use an unsupported version.
+- **Build fails:** Confirm .NET 10 workloads and Syncfusion package restore.
 
-## Troubleshooting
+Documentation: [Syncfusion RichTextEditor](https://help.syncfusion.com/maui/rich-text-editor/getting-started), [Azure OpenAI](https://learn.microsoft.com/azure/ai-services/openai/), and [.NET MAUI](https://learn.microsoft.com/dotnet/maui/).
 
-**Issue: Missing AI configuration**
+## Responsible AI Considerations
 
-Cause: One or more Azure OpenAI environment variables are unset, or the endpoint is not an absolute HTTPS URL.
+Selected or full note content is sent to Azure OpenAI. Avoid confidential text and review the deployment's data-handling policy before use. The prompt constrains output but cannot guarantee that facts, meaning, or formatting are preserved.
 
-Fix: Set the endpoint, API key, and deployment name in the app's environment, then restart it.
+Review the result before keeping it, especially for legal, medical, work, or published notes. Revert and undo help recover content, but they do not replace backups or human review.
 
-**Issue: Build or workload errors**
+## Limitations
 
-Cause: The required .NET SDK or platform MAUI workload is missing or incompatible.
-
-Fix: Verify the .NET 10 SDK and install the MAUI workload for the target platform. Confirm that the installed Syncfusion package versions are compatible.
-
-**Issue: AI response is unexpected or the request fails**
-
-Cause: The prompt, selected input, endpoint, deployment, credentials, or service availability may be incorrect.
-
-Fix: Check the content and action sent to AI, verify the endpoint/deployment/key, and review the displayed service error. Retry when the service is available.
-
-**Issue: An AI result is not applied**
-
-Cause: The note, lock state, or editor selection changed while the AI request was in progress.
-
-Fix: No stale result is applied; reopen the AI tools, select the intended content again, and retry.
-
-## Security and Privacy Notes
-
-- Do not hard-code or commit Azure OpenAI or Syncfusion license keys.
-- Use environment variables, user secrets, or secure storage for credentials.
-- Send only the note content needed for the requested edit; selected content or the full note is sent to Azure OpenAI depending on the user's selection.
-- Review your Azure OpenAI data handling and privacy requirements before sending sensitive note content.
-- The AI endpoint is validated as HTTPS, and the service limits request size; avoid including unnecessary sensitive information in notes submitted for AI processing.
-
-## Supported Platforms
-
-- Android
-- iOS
-- Windows
-- macOS (Mac Catalyst)
+- Live AI requires valid Azure configuration; there is no AI fallback.
+- Requests are limited to 20,000 input characters and 2,000 output tokens.
+- A response is not applied if the note or selection changes.
+- Notes are stored locally in one JSON file and are not synchronized.
+- Invalid persistence falls back to sample data.
+- Platform layouts differ; Android uses separate list and editor pages.

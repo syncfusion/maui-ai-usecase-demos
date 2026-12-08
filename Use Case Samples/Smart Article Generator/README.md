@@ -1,84 +1,143 @@
-# Build a Source-Backed Article Workspace with .NET MAUI AI AssistView and Azure OpenAI 
+# Smart Article Generator
 
-A cross-platform .NET MAUI application that uses **Azure OpenAI** and the **Syncfusion AIAssistView** to generate structured, Markdown-formatted articles on any topic complete with auto-extracted resource links and a built-in Markdown viewer.
+![Smart Article Generator demo](SmartArticleGenerator.gif)
 
-## Highlights
+## Overview
 
-- Generates full GitHub-flavored Markdown (GFM) articles via Azure OpenAI GPT-4.1
-- Renders Markdown content in-app using **Syncfusion MarkdownViewer**
-- Extracts and displays reference links automatically from AI responses
-- Manages a curated resource panel with add/delete/open-URL support
-- Resilient AI client with exponential-backoff retry and offline fallback content
-- MVVM architecture with dependency injection for clean, testable code
-- Works across **iOS, Android, Windows, and macOS**
+Smart Article Generator is a .NET MAUI article workspace that turns a topic into a Markdown draft and extracts source links. Users can review the article and manage sources in the same workspace.
 
-## Prerequisites
+The app combines a chat prompt, article viewer, and source panel. Desktop uses a side-by-side layout; mobile opens the assistant as an overlay.
 
-- .NET 10.0+
-- Visual Studio 2022 (17.12+) or VS Code with .NET MAUI workload
-- Syncfusion .NET MAUI AIAssistView and MarkdownViewer (Community/Commercial)
-- Microsoft Semantic Kernel
-- An active **Azure OpenAI** resource with a deployed model (e.g., `gpt-4.1`)
+## AI Capabilities
 
-## Quick Install
+### Article Generation
 
-**Clone:**
-```bash
-git clone https://github.com/syncfusion/maui-ai-usecase-demos
-cd SmartArticleGenerator
+The app wraps the user's topic in a prompt that requests GitHub-flavored Markdown, an `## Title`, headings, paragraphs, lists, and code fences where useful. It asks for roughly 2,000–4,000 words and a References section with three to six Markdown links.
+
+Microsoft Semantic Kernel sends the prompt to Azure OpenAI. The article response replaces the previous draft. Session history keeps only user prompts; when it exceeds five messages, the two oldest are removed. Model replies are not added to that history.
+
+### Source Extraction
+
+`ResponseParserService` extracts Markdown links and HTML anchors, removes duplicate URLs, and keeps up to five. Untitled links use the host name. Sources are rebuilt after each valid response. If no links are present, local shortcuts named `Article: <topic>` and up to four `Deep Dive: <keyword>` items open Google searches. Their source types are chosen from a fixed list, and they are not verified references.
+
+### Offline Fallback
+
+If a live request fails or credentials are placeholders, the app returns seeded HTML only for four exact prompts (case-insensitive): team collaboration, time management, engaging blog posts, or Syncfusion MAUI ListView. Other prompts show a connection message and clear sources. Fallback articles are not live AI output.
+
+## Key Features
+
+### Article Workspace
+
+`MainPage` shows an Article Draft, Article Sources panel, and assistant. On Windows and Mac Catalyst, the chat occupies a side panel. On Android and iOS, a floating button opens a full-screen overlay.
+
+### Draft and Sources
+
+`SfMarkdownViewer` renders the latest article. Source cards display title, relevance, type, URL, and a short description. Extracted links receive descending relevance scores starting at 88. Tapping a URL opens the system browser; a missing scheme is prefixed with HTTPS. Users can delete sources or add a custom source with a required title and URL. Custom sources are marked `Custom` with 100% relevance; adding one requires a generated article.
+
+The viewer height is 600 on Windows, Mac Catalyst, and iOS, and 560 with scrolling on Android.
+
+## AI Workflow
+
+```text
+Topic
+  ↓
+ArticleViewModel Prompt
+  ↓
+Semantic Kernel / Azure OpenAI
+  ↓
+Markdown Article
+  ↓
+ResponseParserService
+  ↓
+Draft and Extracted Sources
 ```
 
-**Configure Azure OpenAI credentials** in `Services/AzureBaseService.cs`:
-```csharp
-private const string endpoint      = "YOUR_AZURE_OPENAI_ENDPOINT";
-private const string deploymentName = "YOUR_DEPLOYMENT_NAME";
-private const string key           = "YOUR_API_KEY";
+## AI Models and Services
+
+### Provider and Fallback
+
+Azure OpenAI is accessed through Microsoft Semantic Kernel and `AzureAIService`. `AzureBaseService` configures credentials and HTTP handling. The app does not use a second AI call to verify source links.
+
+### Application Architecture
+
+| Component | Purpose |
+| --- | --- |
+| `MainPage`, `ChatView` | Workspace and article draft. |
+| `ArticleViewModel` | Topic prompt and article state. |
+| `AzureBaseService`, `AzureAIService` | Azure and Semantic Kernel setup. |
+| `ResponseParserService` | Article sections and source extraction. |
+| `ResourcesService`, `ResourceItem` | In-memory source collection. |
+
+## Syncfusion Controls Used
+
+- `SfAIAssistView` — topic input and chat.
+- `SfMarkdownViewer` — generated article.
+- `SfChipGroup` — source cards.
+- `SfShimmer` — loading presentation.
+
+## Getting Started
+
+### Prerequisites
+
+- .NET 10 SDK and MAUI workload for the target platform.
+- Syncfusion AIAssistView, MarkdownViewer, and Core packages.
+- Microsoft Semantic Kernel.
+- Azure OpenAI credentials for live article generation.
+
+### Supported Platforms
+
+- Android: `net10.0-android`.
+- iOS and Mac Catalyst: require macOS and Apple toolchain.
+- Windows: `net10.0-windows10.0.19041.0`, on Windows.
+
+### Configure AI
+
+Replace the placeholder constants in `Services/AzureBaseService.cs`:
+
+| Constant | Purpose |
+| --- | --- |
+| `endpoint` | Azure OpenAI endpoint. |
+| `deploymentName` | Chat deployment. |
+| `imageDeploymentName` | Declared and checked, but not used for article generation. |
+| `key` | Azure OpenAI API key. |
+
+Android certificate handling also refers to the configured endpoint host. Credentials are not read from environment variables or secure storage. Do not commit real keys.
+
+### Restore, Build, and Run
+
+From `Use Case Samples/Smart Article Generator/Sample/SmartArticleGenerator`:
+
+```text
+dotnet restore SmartArticleGenerator.csproj
+dotnet build SmartArticleGenerator.csproj -t:Run -f net10.0-android
 ```
 
-**Register Syncfusion license** in `MauiProgram.cs`:
-```csharp
-Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("YOUR_LICENSE_KEY");
-```
+Use the Windows target on Windows; iOS and Mac Catalyst require macOS. Enter a topic and review both the draft and extracted links.
 
-## Key Components (API)
+### Project Structure
 
-| Member | Description |
-|---|---|
-| `ArticleViewModel.AssistViewRequestCommand` | Handles AIAssistView submission; triggers AI article generation |
-| `ArticleViewModel.GetResult(inputQuery)` | Orchestrates the AI call, parses the response, and updates `HtmlContent` and `Resources` |
-| `ArticleViewModel.GetUserAIPrompt(userPrompt)` | Builds a structured GFM prompt with word-count and references guidelines |
-| `AzureAIService.GetResultsFromAI(userPrompt, aiPrompt, ct)` | Sends prompt to Azure OpenAI with up to 3 exponential-backoff retries; falls back to offline data |
-| `ResponseParserService.ExtractResourcesFromResponse(content, query)` | Parses Markdown `[Title](URL)` and HTML `<a href>` links into `ResourceItem` list |
-| `AzureBaseService.ValidateCredential()` | Validates endpoint/key format and tests a live call on startup |
+`SmartArticleGenerator/` contains `Models/`, `Services/`, `ViewModels/`, `Views/`, `Converters/`, `Platforms/`, and `Resources/`.
 
-## Why Use This
+### Troubleshooting and Documentation
 
-- **Productivity:** Generate structured, 2000–4000-word articles on any topic in seconds
-- **Resilience:** Automatic retry with exponential backoff; graceful offline fallback prevents blank screens
-- **Clean Architecture:** Full MVVM with DI makes every layer independently testable
-- **Rich UI:** Native Markdown rendering on all platforms without a WebView dependency
-- **Extensibility:** Swap the AI backend or add new resource providers with minimal changes
+- **Offline response appears:** Check whether credential placeholders remain or the live request failed.
+- **No sources appear:** The reply may contain no supported Markdown or HTML links.
+- **Build fails:** Restore packages and check the platform workload.
 
-## Screenshot
+Documentation: [Syncfusion AIAssistView](https://help.syncfusion.com/maui/aiassistview/getting-started), [Syncfusion MarkdownViewer](https://help.syncfusion.com/maui/markdownviewer/overview), [Microsoft Semantic Kernel](https://learn.microsoft.com/semantic-kernel/overview/), and [Azure OpenAI](https://learn.microsoft.com/azure/ai-services/openai/).
 
-![Smart article generator in .NET MAUI ImageEditor](SmartArticleGenerator.gif)
+## Responsible AI Considerations
 
-## Resources
+Topics and prompts are sent to Azure OpenAI in live mode. Do not include confidential research or personal data. Generated facts and references can be incorrect or outdated; verify every citation and claim before publication.
 
-- Syncfusion AIAssistView docs: https://help.syncfusion.com/maui/aiassistview/getting-started
-- Syncfusion MarkdownViewer docs: https://help.syncfusion.com/maui/markdownviewer/getting-started
-- Microsoft Semantic Kernel: https://learn.microsoft.com/semantic-kernel/overview/
-- Azure OpenAI Service: https://learn.microsoft.com/azure/ai-services/openai/overview
-- .NET MAUI: https://dotnet.microsoft.com/apps/maui
+Search shortcuts and seeded fallback articles are demonstration content, not verified evidence. The app extracts links but does not check whether a page supports the article's claims.
 
-## Support
+## Limitations
 
-For current Syncfusion customers, the newest version of Essential Studio is available from the [license and downloads page](https://www.syncfusion.com/account/downloads). If you are not yet a customer, you can try our [30-day free trial](https://www.syncfusion.com/downloads/maui) to check out these new features.
-
-For questions, you can contact us through our [support forums](https://www.syncfusion.com/forums), [feedback portal](https://www.syncfusion.com/feedback/maui), or [support portal](https://support.syncfusion.com). We are always happy to assist you!
-
-## Troubleshooting
-
-**Path Too Long Exception**
-
-If you are facing a path too long exception when building this example project, close Visual Studio and rename the repository to a shorter name, then rebuild the project.
+- Live generation requires valid Azure credentials.
+- Offline article generation works only for four built-in prompts.
+- Source extraction supports Markdown links and HTML anchors only.
+- At most five extracted links are shown.
+- Source links are not verified by a second AI call or external search.
+- Chat history keeps user prompts only and is limited to five messages.
+- Drafts and source collections are not persisted.

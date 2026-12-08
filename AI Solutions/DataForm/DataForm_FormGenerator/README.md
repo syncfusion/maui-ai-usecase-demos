@@ -1,150 +1,113 @@
-# Education-Form-Generator-by-using-DataForm
+# AI-Assisted Education Forms with .NET MAUI DataForm
 
-This sample demonstrates an AI-powered dynamic education form generator built with **.NET MAUI** and **Syncfusion DataForm**. The application leverages **Azure OpenAI** to automatically generate education-specific form schemas and dynamically render the appropriate fields based on the selected education level.
+![Education forms in Syncfusion DataForm](DataForm_Windows.gif)
 
 ## Overview
 
-Educational applications frequently require different sets of fields for different education levels. For example, High School records may require SAT/ACT scores, while Bachelor's and Master's degrees require GPA, major, graduation year, and university information.
+This sample demonstrates adding education-history forms for a student profile. The user selects an education level, the app requests a JSON schema from Azure OpenAI, and an education card appears for review and editing with Syncfusion `SfDataForm`.
 
-This sample uses Azure OpenAI to generate structured form schemas at runtime. When a user selects an education level, the AI service analyzes the request and produces a JSON schema containing the appropriate fields, validation rules, and input types. The generated schema is then rendered as an interactive Syncfusion DataForm.
+The sample is a focused integration demo. It supports a fixed set of education levels and uses predefined typed models for the displayed fields; it is not a general form designer or a student-record service.
 
-The AI engine generates fields based on:
+## AI Capabilities
 
-- Education level
-- Institution information
-- Program or major
-- Enrollment status
-- Start and end dates
-- Academic performance metrics
-- Graduation information
-- Education-specific requirements such as SAT/ACT scores, GPA, country, state, and degree details
+The Azure service is prompted to create an education form schema with field names, labels, types, required flags, ranges, and options. The supported selections are High School, Diploma, Associate Degree, Bachelor's Degree, and Master's Degree.
 
-The application allows users to add multiple education entries, manage them independently, and build a complete education history through dynamically generated forms.
+There is an important implementation boundary: the app parses the returned schema and uses its title, but the schema's returned field definitions are not mapped to the visible editors. The displayed editors are created from the local `EducationFormCatalog` and typed entry models for the selected level. The AI request therefore does not currently customize the field set shown in the DataForm.
 
-## Sample
+## Key Features
 
-```xaml
-<dataForm:SfDataForm
-    DataObject="{Binding Entry}"
-    AutoGenerateItems="True"
-    ValidationMode="PropertyChanged"
-    CommitMode="PropertyChanged">
-</dataForm:SfDataForm>
+- Show a student-information form with sample values.
+- Select one of five education levels to add an education card.
+- Request an education schema from Azure OpenAI.
+- Edit the predefined fields for each selected level.
+- Add multiple education entries, collapse cards, mark them done, or remove them.
+- Show credential, generation, and validation messages in the UI.
+- Validate the predefined form fields through DataForm metadata.
+
+The app sends a small credential probe during startup. Generated education cards are held in memory for the current session; there is no save or export workflow.
+
+## AI Workflow
+
+```text
+Select education level
+          ↓
+EducationFormViewModel starts generation
+          ↓
+Azure OpenAI returns a JSON schema
+          ↓
+Parse schema and take its title
+          ↓
+Build local typed entry for that level
+          ↓
+Display editable SfDataForm card
 ```
 
-### Azure OpenAI Schema Generation
+The request asks for a schema matching the selected education type. The service validates the JSON and rejects empty field sets. The service layer then creates a local typed POCO from the fixed catalog; the generated schema fields themselves are not applied to that POCO.
 
-```csharp
-var user = $"Create an education form schema for: {educationType}. " +
-           "Cover institution, program, status, dates, and any metrics relevant to this level of education.";
+## AI Models and Services
 
-var messages = new List<ChatMessage>
-{
-    new SystemChatMessage(PromptSystem),
-    new UserChatMessage(user)
-};
+`AzureOpenAiSchemaService` uses Azure OpenAI through `Azure.AI.OpenAI` 2.1.0 and requests JSON-object output. `AzureOpenAiOptions` loads endpoint, deployment, and key from the `AzureOpenAI` section of the embedded `appsettings.json`. `EducationFormService` coordinates generation and maps the selection to the local catalog. A mock service exists in the project, but the current `MauiProgram` registers the Azure service.
 
-var chatOptions = new ChatCompletionOptions
-{
-    Temperature = 0f,
-    ResponseFormat = ChatResponseFormat.CreateJsonObjectFormat(),
-    MaxOutputTokenCount = 4096
-};
+The configured deployment determines the model. The JSON schema is not a guarantee of a suitable form, and, as noted above, returned field definitions are currently not used by the UI.
 
-var result = await chat.CompleteChatAsync(messages, chatOptions);
+## Syncfusion Controls Used
+
+| Control | Purpose |
+| --- | --- |
+| `SfDataForm` | Displays the student information and each education entry. |
+| `SfComboBox` | Lets the user select an education level. |
+
+`DataFormProviderBehavior` supplies dropdown options for predefined fields. Other controls in the page use standard .NET MAUI layouts and buttons.
+
+## Getting Started
+
+### Prerequisites and Platforms
+
+- .NET 10 SDK and the .NET MAUI workload for your target.
+- An Azure OpenAI resource with a chat deployment.
+- NuGet access to `Azure.AI.OpenAI`, `Microsoft.Extensions.Configuration.Json`, `Syncfusion.Maui.Core`, and `Syncfusion.Maui.DataForm`. DataForm brings in `Syncfusion.Maui.Inputs` transitively for the `SfComboBox` used by this sample.
+- An authorized Syncfusion license where required for your use.
+
+The project targets `net10.0-android`, adds iOS and Mac Catalyst on non-Linux hosts, and adds `net10.0-windows10.0.19041.0` on Windows. iOS and Mac Catalyst require a supported macOS toolchain.
+
+### Configure Azure OpenAI
+
+Update the `AzureOpenAI` values in `DataForm_FormGenerator/DataForm_FormGenerator/appsettings.json`. The file is embedded into the app assembly, so a real API key placed there can be extracted from a distributed package. Keep real credentials out of source control and use a secured backend for production.
+
+The current settings file contains placeholders. At startup, the app sends a small probe request and displays credential errors in the page when the endpoint, key, or deployment is invalid.
+
+### Restore, Build, and Run
+
+From the repository root:
+
+```text
+dotnet restore "AI Solutions/DataForm/DataForm_FormGenerator/DataForm_FormGenerator/DataForm_FormGenerator.csproj"
+dotnet build "AI Solutions/DataForm/DataForm_FormGenerator/DataForm_FormGenerator/DataForm_FormGenerator.csproj" -f net10.0-android
 ```
 
-## Supported Education Types
+Use the Windows target on Windows, or the iOS and Mac Catalyst targets on macOS. Run the app, select an education level, review and edit the generated card, and use **Done** when finished. Add another level to create another card.
 
-The sample supports the following education levels:
+### Project Structure and Troubleshooting
 
-- High School
-- Diploma
-- Associate Degree
-- Bachelor's Degree
-- Master's Degree
+| Path | Purpose |
+| --- | --- |
+| `DataForm_FormGenerator/Configuration/` | Azure OpenAI settings and validation. |
+| `DataForm_FormGenerator/Services/` | Azure schema request, form coordination, and mock provider. |
+| `DataForm_FormGenerator/Models/` | Schema, fixed education catalog, and typed entries. |
+| `DataForm_FormGenerator/ViewModels/` | Student form and education-card state. |
+| `DataForm_FormGenerator/Behaviors/` | DataForm dropdown option provider. |
+| `DataForm_FormGenerator/appsettings.json` | Embedded Azure settings placeholders. |
 
-## How It Works
+For a connection error, verify the endpoint and the deployment name on the same Azure resource. If the generated title appears but the visible fields remain the catalog fields, that is the current implementation behavior. See [Syncfusion DataForm](https://help.syncfusion.com/maui/dataform/getting-started), [Syncfusion ComboBox](https://help.syncfusion.com/maui/combobox/getting-started), [system requirements](https://help.syncfusion.com/maui/system-requirements), and [Azure AI documentation](https://learn.microsoft.com/azure/foundry/).
 
-1. The user clicks **Add Education**.
-2. An education level is selected from the picker.
-3. The application sends the selected education type to Azure OpenAI.
-4. Azure OpenAI generates a JSON schema describing the required form fields.
-5. The schema is validated and converted into a DataForm structure.
-6. A new education card is created.
-7. The generated form is displayed to the user.
-8. Users complete the form and mark the card as done.
-9. Additional education entries can be added as needed.
+## Responsible AI Considerations
 
-## Output
+The sample sends a selected education level to Azure OpenAI. It also displays a local student form prefilled with demonstration data. Do not replace that data with real student information in an unsecured test deployment. Review generated content and validation rules before using an education record.
 
-![Education DataForm](DataForm_Windows.gif)
+## Limitations
 
-## Requirements to Run the Demo
-
-To run the demo, ensure the following prerequisites are installed:
-
-- Visual Studio 2022
-- .NET MAUI workload
-- Syncfusion .NET MAUI DataForm
-- Azure OpenAI Resource
-- Azure OpenAI Deployment
-- Valid Azure OpenAI Endpoint
-- Azure OpenAI API Key
-
-For .NET MAUI requirements, refer to: https://help.syncfusion.com/maui/system-requirements
-
-## Azure OpenAI Configuration
-
-Set your Azure OpenAI values in `DataForm_FormGenerator/appsettings.json` (embedded into the app at build time) before running the application:
-
-```json
-{
-  "AzureOpenAI": {
-    "Endpoint": "https://your-resource.openai.azure.com/",
-    "ApiKey": "YOUR_API_KEY",
-    "DeploymentName": "YOUR_DEPLOYMENT_NAME"
-  }
-}
-```
-
-The application validates Azure OpenAI credentials during startup and displays descriptive error messages if the configuration is invalid.
-
-## Validation Support
-
-The generated forms support validation rules such as:
-
-- Required fields
-- Numeric ranges
-- String length restrictions
-- Date validation
-- Dropdown selections
-- Education-specific constraints generated by the AI schema
-
-## Troubleshooting
-
-### Invalid API Key or Endpoint
-
-If the application reports an Azure OpenAI connection error:
-
-- Verify the Endpoint URL.
-- Verify the API Key.
-- Confirm the Deployment Name exists.
-- Ensure the deployment supports chat completion requests.
-
-### Form Generation Failed
-
-If form generation fails:
-
-- Verify Azure OpenAI connectivity.
-- Check deployment availability.
-- Confirm the selected education level is supported.
-- Review the application error message for additional details.
-
-### Path Too Long Exception
-
-If you encounter a "Path Too Long" exception while building the project, close Visual Studio, rename the repository folder to a shorter name, and rebuild the project.
-
-## License
-
-Syncfusion has no liability for any damage or consequence that may arise from using or viewing the samples. The samples are for demonstrative purposes. If you choose to use or access the samples, you agree to not hold Syncfusion liable, in any form, for any damage related to use, for accessing, or viewing the samples. By accessing, viewing, or seeing the samples, you acknowledge and agree Syncfusion's samples will not allow you seek injunctive relief in any form for any claim related to the sample. If you do not agree to this, do not view, access, utilize, or otherwise do anything with Syncfusion's samples.
+- The AI-generated field definitions are parsed but are not used to create the visible editors.
+- Visible forms come from a fixed catalog of five education levels and predefined POCOs.
+- The sample does not save or submit the student profile or education history.
+- The embedded settings file is not a secure location for a production API key.
+- AI schema output and field titles can vary; user review remains necessary.
