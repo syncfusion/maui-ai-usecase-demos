@@ -14,10 +14,9 @@ namespace SmartColorPaletteGenerator
     /// </summary>
     public abstract class AzureBaseService
     {
-
-		protected static readonly string Endpoint = "AZURE_OPENAI_ENDPOINT";
-		protected static readonly string DeploymentName = "AZURE_OPENAI_DEPLOYMENT";
-		protected static readonly string ApiKey = "AZURE_OPENAI_KEY";
+		protected static readonly string endpoint = "AZURE_OPENAI_ENDPOINT";
+		protected static readonly string deploymentName = "AZURE_OPENAI_DEPLOYMENT";
+		protected static readonly string key = "AZURE_OPENAI_KEY";
 		private const string apiVersion = "2024-06-01";
 
         private static readonly HttpClient _httpClient = CreateHttpClient();

@@ -16,20 +16,13 @@
     <Grid>
         <ScrollView IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}">
             <VerticalStackLayout Padding="40" Spacing="24">
-                <Label Text="AI Powered Color Palette"
-                       FontSize="48"
-                       HorizontalOptions="Center"
-                       TextColor="#111827"
-                       FontAttributes="Bold" />
+				<Label Text="AI Color Palette Generator"
+					   FontSize="48"
+					   HorizontalOptions="Center"
+					   TextColor="#111827"
+					   FontAttributes="Bold" />
 
-                <Label Text="Generate stunning application themes using AI-powered color recommendations and integrate seamlessly with .NET MAUI."
-                       FontSize="20"
-                       HorizontalTextAlignment="Center"
-                       HorizontalOptions="Center"
-                       TextColor="#6B7280"
-                       MaximumWidthRequest="700" />
-
-                <Border MaximumWidthRequest="1000"
+				<Border MaximumWidthRequest="1000"
                         HorizontalOptions="Center"
                         Padding="20"
                         BackgroundColor="White"
