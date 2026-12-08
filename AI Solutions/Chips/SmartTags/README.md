@@ -53,59 +53,6 @@ The page passes the description to the view model. The AI service returns plain 
 
 The model is asked for all relevant vocabulary tags, but the client limits displayed output to 12. The model's output is not a classification guarantee; users should check the tags before using them as metadata.
 
-## Integrating Azure AI
-
-For the prerequisites and configuration steps, see [Prerequisites and Platforms](#prerequisites-and-platforms) and [Configure Azure OpenAI](#configure-azure-openai). This section covers only the integration code.
-
-### GetResultsFromAI
-
-`GetResultsFromAI` in `SmartAITags/SmartAITags/AIService/AzureOpenAITagService.cs` is a method of the `AzureOpenAITagService` class, which implements `IAzureTagService`. It is the only method that communicates with Azure OpenAI. It:
-
-1. Creates an `AzureOpenAIClient` from the configured endpoint and API key, then gets a chat client for `DeploymentName`.
-2. Sends the fixed vocabulary system prompt and the user's description as chat messages.
-3. Awaits `CompleteChatAsync` using the caller's cancellation token; no internal timeout is applied.
-4. Maps HTTP 401 and 404 responses to `InvalidOperationException` with a configuration hint; other exceptions propagate unchanged.
-5. Throws when the completion is empty or whitespace; otherwise it joins the content parts and returns the trimmed text, leaving line parsing and vocabulary filtering to the view model.
-
-```csharp
-public async Task<string> GetResultsFromAI(
-    string prompt,
-    CancellationToken cancellationToken = default)
-{
-    var client = new AzureOpenAIClient(new Uri(Endpoint), new AzureKeyCredential(ApiKey));
-    var chatClient = client.GetChatClient(DeploymentName);
-    var messages = new List<ChatMessage>
-    {
-        new SystemChatMessage(SystemPrompt),
-        new UserChatMessage(prompt)
-    };
-
-    ChatCompletion completion;
-    try
-    {
-        completion = await chatClient.CompleteChatAsync(
-            messages,
-            cancellationToken: cancellationToken);
-    }
-    catch (ClientResultException ex) when (ex.Status == 401)
-    {
-        throw new InvalidOperationException(
-            "Azure OpenAI returned 401. Verify that the API key belongs to the resource at the configured endpoint.", ex);
-    }
-    catch (ClientResultException ex) when (ex.Status == 404)
-    {
-        throw new InvalidOperationException(
-            $"Azure OpenAI returned 404. Verify that deployment '{DeploymentName}' exists on the configured resource.", ex);
-    }
-
-    var content = string.Concat(completion.Content.Select(part => part.Text));
-    if (string.IsNullOrWhiteSpace(content))
-        throw new InvalidOperationException("Azure OpenAI returned empty content.");
-
-    return content.Trim();
-}
-```
-
 ## Syncfusion Controls Used
 
 | Control | Purpose |
