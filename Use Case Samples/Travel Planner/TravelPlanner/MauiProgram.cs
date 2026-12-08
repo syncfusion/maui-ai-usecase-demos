@@ -14,7 +14,8 @@ public static class MauiProgram
 {
 	public static MauiApp CreateMauiApp()
 	{
-		var builder = MauiApp.CreateBuilder();
+        Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("Ngo9BigBOggjGyl/VkN+XU9FfVZLVGpUf1FrRmJJfV16cVxMZVVaRnZdRF1kSHlSfkZqWnlfc3xSTWNZ");
+        var builder = MauiApp.CreateBuilder();
 		builder
 			.UseMauiApp<App>()
             .ConfigureSyncfusionToolkit()

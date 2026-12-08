@@ -8,7 +8,7 @@
     xmlns:calendar="clr-namespace:Syncfusion.Maui.Calendar;assembly=Syncfusion.Maui.Calendar"
     xmlns:chips="clr-namespace:Syncfusion.Maui.Toolkit.Chips;assembly=Syncfusion.Maui.Toolkit"
     xmlns:conv="clr-namespace:TravelPlanner.Converters"
-    xmlns:drawer="clr-namespace:Syncfusion.Maui.NavigationDrawer;assembly=Syncfusion.Maui.NavigationDrawer"
+    xmlns:expander="clr-namespace:Syncfusion.Maui.Expander;assembly=Syncfusion.Maui.Expander"
     xmlns:sfmaps="clr-namespace:Syncfusion.Maui.Maps;assembly=Syncfusion.Maui.Maps"
     xmlns:theme="clr-namespace:Syncfusion.Maui.Themes;assembly=Syncfusion.Maui.Core"
     xmlns:shapes="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
@@ -23,10 +23,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <theme:SyncfusionThemeResourceDictionary />
-                <ResourceDictionary>
-                    <x:String x:Key="SfNavigationDrawerTheme">CommonTheme</x:String>
-                    <Color x:Key="SfNavigationDrawerGreyLayoutBackground">Transparent</Color>
-                </ResourceDictionary>
+                
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
 
@@ -157,6 +154,61 @@
         </Style>
         <conv:EqualsConverter x:Key="EqualsConverter"/>
         <conv:InverseBoolConverter x:Key="InverseBoolConverter"/>
+        <DataTemplate x:Key="StopMarkerTemplate">
+            <!--  The marker is centred on its coordinate; the pin is lifted so its tip sits on the place.  -->
+            <Grid WidthRequest="60" HeightRequest="60">
+                <!--  Blinking highlight, drawn first so it sits beneath the pin  -->
+                <shapes:Ellipse
+                    Fill="#81D4FA"
+                    WidthRequest="56"
+                    HeightRequest="22"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    IsVisible="{Binding IsHighlight}">
+                    <shapes:Ellipse.Behaviors>
+                        <local:RippleBehavior/>
+                    </shapes:Ellipse.Behaviors>
+                </shapes:Ellipse>
+
+                <!--  Device location pin (not a numbered stop)  -->
+                <Image Source="location.png"
+                       WidthRequest="30"
+                       HeightRequest="30"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"
+                       IsVisible="{Binding IsDevicePin}"/>
+
+                <!--  Numbered stop: red location pin with the visiting order inside  -->
+                <Grid WidthRequest="28"
+                      HeightRequest="40"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center"
+                      TranslationY="-20"
+                      IsVisible="{Binding IsStop}">
+                    <shapes:Path
+                        Data="M 14,40 C 14,40 0,24 0,14 A 14,14 0 0 1 28,14 C 28,24 14,40 14,40 Z"
+                        Fill="#E53935"
+                        Stroke="#B71C1C"
+                        StrokeThickness="1"/>
+                    <Border
+                        BackgroundColor="#FFFFFF"
+                        Stroke="Transparent"
+                        StrokeShape="RoundRectangle 11"
+                        WidthRequest="22"
+                        HeightRequest="22"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Start"
+                        Margin="0,3,0,0">
+                        <Label Text="{Binding Order}"
+                               FontAttributes="Bold"
+                               FontSize="12"
+                               TextColor="#B71C1C"
+                               HorizontalTextAlignment="Center"
+                               VerticalTextAlignment="Center"/>
+                    </Border>
+                </Grid>
+            </Grid>
+        </DataTemplate>
         <conv:StringNotNullOrEmptyConverter x:Key="StringNotNullOrEmptyConverter"/>
         <LinearGradientBrush x:Key="AiGradient"
                              StartPoint="0,0"
@@ -169,34 +221,16 @@
     </ContentPage.Resources>
 
     <ContentPage.Content>
-        <drawer:SfNavigationDrawer x:Name="ItineraryDrawer" DrawerClosed="OnItineraryDrawerClosed">
-            <drawer:SfNavigationDrawer.DrawerSettings>
-                <drawer:DrawerSettings
-                    x:Name="ItineraryDrawerSettings"
-                    Position="Right"
-                    Transition="SlideOnTop"
-                    DrawerWidth="600"
-                    Duration="250"
-                    EnableSwipeGesture="True"
-                    IsOpen="{Binding IsItineraryDrawerOpen}"
-                    ContentBackground="#fdf9f1">
-                    <drawer:DrawerSettings.DrawerContentView>
-                        <local:ItineraryDrawerView x:Name="ItineraryPane"/>
-                    </drawer:DrawerSettings.DrawerContentView>
-                </drawer:DrawerSettings>
-            </drawer:SfNavigationDrawer.DrawerSettings>
-
-            <drawer:SfNavigationDrawer.ContentView>
-                <OnIdiom x:TypeArguments="View">
+        <OnIdiom x:TypeArguments="View">
                     <OnIdiom.Phone>
-                        <Grid>
+                        <Grid RowDefinitions="*,Auto">
                             <!--  Phone: Fullscreen map  -->
                             <sfmaps:SfMaps
                                 x:Name="MainMap"
                                 HorizontalOptions="Fill"
                                 VerticalOptions="Fill">
                                 <sfmaps:SfMaps.Layer>
-                                    <sfmaps:MapTileLayer x:Name="MainMapLayer" UrlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png" MarkerTemplate="{StaticResource Location}"
+                                    <sfmaps:MapTileLayer x:Name="MainMapLayer" UrlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png" MarkerTemplate="{StaticResource StopMarkerTemplate}"
                                         ShowMarkerTooltip="True"
                                         MarkerTooltipTemplate="{StaticResource MarkerTooltipTemplate}">
                                         <sfmaps:MapTileLayer.ZoomPanBehavior>
@@ -206,38 +240,7 @@
                                 </sfmaps:SfMaps.Layer>
                             </sfmaps:SfMaps>
 
-                            <!--  Drawer toggle: flight icon when closed, close icon when open; enabled after the trip is built  -->
-                            <Border
-                                Margin="16"
-                                Padding="12"
-                                BackgroundColor="#73623c"
-                                HorizontalOptions="End"
-                                IsEnabled="{Binding HasItinerary}"
-                                Stroke="Transparent"
-                                VerticalOptions="Start"
-                                ZIndex="10">
-                                <Grid WidthRequest="26" HeightRequest="26">
-                                    <Image
-                                        IsVisible="{Binding IsItineraryDrawerOpen, Converter={StaticResource InverseBoolConverter}}"
-                                        Source="flight_icon.png"
-                                        WidthRequest="26"
-                                        HeightRequest="26"/>
-                                    <Label
-                                        FontFamily="MaterialAssets"
-                                        FontSize="22"
-                                        HorizontalOptions="Center"
-                                        IsVisible="{Binding IsItineraryDrawerOpen}"
-                                        Text="&#xe711;"
-                                        TextColor="#fff7e7"
-                                        VerticalOptions="Center"/>
-                                </Grid>
-                                <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="14" />
-                                </Border.StrokeShape>
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding ToggleItineraryDrawerCommand}"/>
-                                </Border.GestureRecognizers>
-                            </Border>
+                            <!--  Place highlight: blinks at the map centre after a place is tapped in the itinerary  -->
 
                             <!--  Floating AI button  -->
                             <Border
@@ -347,9 +350,44 @@
                                 </bottom:SfBottomSheet.BottomSheetContent>
                             </bottom:SfBottomSheet>
 
+                            <!--  Itinerary panel: docked under the map so the map stays fully usable  -->
+                            <expander:SfExpander
+                                Grid.Row="1"
+                                BackgroundColor="#fdf9f1"
+                                HeaderBackground="#73623c"
+                                HeaderIconColor="#fdf9f1"
+                                IsVisible="{Binding HasItinerary}"
+                                IsEnabled="{Binding HasItinerary}"
+                                IsExpanded="{Binding IsItineraryDrawerOpen, Mode=TwoWay}">
+                                <expander:SfExpander.Header>
+                                    <Grid
+                                        Padding="16,12"
+                                        BackgroundColor="#73623c"
+                                        ColumnDefinitions="Auto,*"
+                                        ColumnSpacing="12">
+                                        <Image
+                                            HeightRequest="22"
+                                            Source="flight_icon.png"
+                                            VerticalOptions="Center"
+                                            WidthRequest="22"/>
+                                        <Label
+                                            Grid.Column="1"
+                                            FontAttributes="Bold"
+                                            FontSize="16"
+                                            Text="Itinerary"
+                                            TextColor="#fff7e7"
+                                            VerticalOptions="Center"/>
+                                    </Grid>
+                                </expander:SfExpander.Header>
+                                <expander:SfExpander.Content>
+                                    <local:ItineraryDrawerView x:Name="ItineraryPane"/>
+                                </expander:SfExpander.Content>
+                            </expander:SfExpander>
+
                             <!--  Date Range Popup Overlay  -->
                             <Grid
                                 x:Name="DatePopupOverlay"
+                                Grid.RowSpan="2"
                                 BackgroundColor="#80000000"
                                 HorizontalOptions="Fill"
                                 IsVisible="{Binding Step, Converter={StaticResource EqualsConverter}, ConverterParameter=Dates}"
@@ -429,6 +467,7 @@
                             <!-- Interests Popup Overlay (mobile) -->
                             <Grid
                                 x:Name="InterestsPopupOverlay"
+                                Grid.RowSpan="2"
                                 BackgroundColor="#80000000"
                                 HorizontalOptions="Fill"
                                 IsVisible="{Binding IsInterestsPopupVisible}"
@@ -518,6 +557,7 @@
                             <!--  Global loading overlay (toggled by ViewModel.IsBusy)  -->
                             <Grid
                                 x:Name="BusyOverlay"
+                                Grid.RowSpan="2"
                                 BackgroundColor="#80000000"
                                 IsVisible="{Binding IsBusy}"
                                 ZIndex="100">
@@ -550,7 +590,7 @@
                                 HorizontalOptions="Fill"
                                 VerticalOptions="Fill">
                                 <sfmaps:SfMaps.Layer>
-                                    <sfmaps:MapTileLayer x:Name="MainMapDesktopLayer" UrlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png"  MarkerTemplate="{StaticResource Location}"
+                                    <sfmaps:MapTileLayer x:Name="MainMapDesktopLayer" UrlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png"  MarkerTemplate="{StaticResource StopMarkerTemplate}"
                                         ShowMarkerTooltip="True">
                                         <sfmaps:MapTileLayer.ZoomPanBehavior>
                                             <sfmaps:MapZoomPanBehavior ZoomLevel="4" />
@@ -606,10 +646,10 @@
                                 </Border.GestureRecognizers>
                             </Border>
 
-                            <!--  Desktop AI Panel - Right side permanent panel  -->
-                            <Grid
+                            <!--  Right column: Trip Assistant and Itinerary share the column and toggle by visibility  -->
+                            <Grid Grid.Column="1" IsClippedToBounds="True">
+                                <Grid
                                 x:Name="DesktopAiPanel"
-                                Grid.Column="1"
                                 Padding="16"
                                 Background="#fff7e7">
                                 <Grid.RowDefinitions>
@@ -673,6 +713,10 @@
                                         </ai:SfAIAssistView.RequestButtonIcon>
                                     </ai:SfAIAssistView>
                                 </Border>
+                            </Grid>
+                                <local:ItineraryDrawerView
+                                    x:Name="ItineraryPaneDesktop"
+                                    IsVisible="False"/>
                             </Grid>
 
                             <!--  Date Range Popup Overlay  -->
@@ -864,7 +908,5 @@
                         </Grid>
                     </OnIdiom.Desktop>
                 </OnIdiom>
-            </drawer:SfNavigationDrawer.ContentView>
-        </drawer:SfNavigationDrawer>
     </ContentPage.Content>
 </ContentPage>

@@ -9,6 +9,7 @@ using Syncfusion.Maui.Toolkit.BottomSheet;
 using Syncfusion.Maui.Toolkit.Chips;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -81,6 +82,7 @@ public partial class MainPage : ContentPage
     // Track the pin pinned for the device current location
     private MapMarker? _currentLocationMarker;
     private int _dayMapVersion;
+    private MapPolylineLayer? _dayRouteLayer;
 
     public ICommand AssistRequestCommand { get; }
 
@@ -111,6 +113,7 @@ public partial class MainPage : ContentPage
 
         // The itinerary drawer is created in XAML; it needs the same view model for its bindings.
         ItineraryPane.BindingContext = _vm;
+        ItineraryPaneDesktop.BindingContext = _vm;
 
 #if ANDROID
         if (Platform.CurrentActivity != null)
@@ -129,9 +132,11 @@ public partial class MainPage : ContentPage
         // map pins, interests picker selection).
         _vm.TripRestarted += OnVmTripRestarted;
 
-        // The drawer covers the Trip Assistant panel on desktop and the full width on phones.
-        SizeChanged += (_, _) => UpdateDrawerWidth();
-        DesktopAiPanel.SizeChanged += (_, _) => UpdateDrawerWidth();
+        // Tapping a place in the day plan zooms the map to it.
+        _vm.PlaceSelected += OnPlaceSelected;
+
+        // On phones the itinerary panel takes the lower half of the screen; the map keeps the rest.
+        SizeChanged += (_, _) => UpdateItineraryPaneHeight();
 
         this.Loaded += async (_, __) =>
         {
@@ -163,14 +168,13 @@ public partial class MainPage : ContentPage
         TryStartConversation();
     }
 
-    private void UpdateDrawerWidth()
+
+    // On phones the itinerary panel takes the lower half of the screen; the map keeps the rest.
+    private void UpdateItineraryPaneHeight()
     {
-        if (Width <= 0)
+        if (Height <= 0 || _isDesktop)
             return;
-        // Same width as the Trip Assistant panel on desktop, and the full width on phones.
-        var panelWidth = _isDesktop ? DesktopAiPanel.Width : Width;
-        if (panelWidth > 0)
-            ItineraryDrawerSettings.DrawerWidth = panelWidth;
+        ItineraryPane.HeightRequest = Height * 0.5;
     }
 
     protected override async void OnAppearing()
@@ -293,6 +297,15 @@ public partial class MainPage : ContentPage
             {
                 await ShowSelectedDayOnMapAsync();
             }
+            else if (e.PropertyName == nameof(TravelPlannerViewModel.IsItineraryDrawerOpen) && _isDesktop)
+            {
+                await AnimateDesktopDrawerAsync(_vm.IsItineraryDrawerOpen);
+            }
+            else if (e.PropertyName == nameof(TravelPlannerViewModel.IsItineraryDrawerOpen) && !_isDesktop && _vm.IsItineraryDrawerOpen && BottomSheet != null)
+            {
+                // On phones, opening the itinerary closes the chat sheet completely.
+                BottomSheet.State = BottomSheetState.Hidden;
+            }
             else if (e.PropertyName == nameof(TravelPlannerViewModel.Step))
             {
                 if (BindingContext is not TravelPlannerViewModel vm)
@@ -300,7 +313,7 @@ public partial class MainPage : ContentPage
 
                 // On phones, the chat sheet closes once the itinerary starts to generate.
                 if (vm.Step == ConversationStep.Building && !_isDesktop && BottomSheet != null)
-                    BottomSheet.IsOpen = false;
+                    BottomSheet.State = BottomSheetState.Hidden;
 
                 bool isDone = vm.Step == ConversationStep.Done;
 
@@ -314,15 +327,12 @@ public partial class MainPage : ContentPage
         catch { }
     }
 
-    // The drawer closes by swipe or its close button; keep the view model in step with it.
-    private void OnItineraryDrawerClosed(object? sender, EventArgs e)
-    {
-        if (BindingContext is TravelPlannerViewModel vm)
-            vm.IsItineraryDrawerOpen = false;
-    }
-
     private void OnStateChanged(object sender, StateChangedEventArgs args)
     {
+        // On phones, opening the chat collapses the itinerary.
+        if (!_isDesktop && args.NewState is BottomSheetState.HalfExpanded or BottomSheetState.FullExpanded)
+            _vm.IsItineraryDrawerOpen = false;
+
         if (args.NewState == BottomSheetState.HalfExpanded)
         {
             // Hide the floating AI button while the sheet is half-expanded
@@ -375,6 +385,51 @@ public partial class MainPage : ContentPage
         }
     }
 
+    private int _drawerAnimationId;
+
+    // Desktop only: the Itinerary slides in from the right while the Trip Assistant slides out to the left,
+    // and the reverse when the Trip Assistant comes back.
+    private async Task AnimateDesktopDrawerAsync(bool showItinerary)
+    {
+        var assistant = DesktopAiPanel;
+        var itinerary = ItineraryPaneDesktop;
+        var distance = assistant.Width;
+        if (distance <= 0)
+        {
+            assistant.IsVisible = !showItinerary;
+            itinerary.IsVisible = showItinerary;
+            return;
+        }
+
+        var id = ++_drawerAnimationId;
+        const uint duration = 300;
+        var easing = Easing.CubicInOut;
+
+        if (showItinerary)
+        {
+            itinerary.IsVisible = true;
+            itinerary.TranslationX = distance;
+            await Task.WhenAll(
+                assistant.TranslateToAsync(-distance, 0, duration, easing),
+                itinerary.TranslateToAsync(0, 0, duration, easing));
+            if (id != _drawerAnimationId)
+                return;
+            assistant.IsVisible = false;
+            assistant.TranslationX = 0;
+        }
+        else
+        {
+            assistant.IsVisible = true;
+            assistant.TranslationX = -distance;
+            await Task.WhenAll(
+                itinerary.TranslateToAsync(distance, 0, duration, easing),
+                assistant.TranslateToAsync(0, 0, duration, easing));
+            if (id != _drawerAnimationId)
+                return;
+            itinerary.IsVisible = false;
+            itinerary.TranslationX = 0;
+        }
+    }
     private void OnKeyboardVisibilityChanged(object? sender, bool isVisible)
     {
         if (!isVisible)
@@ -650,8 +705,9 @@ public partial class MainPage : ContentPage
         }
     }
 
-    // Shows the selected day's attractions as location pins. Places without AI coordinates are
-    // located by name and destination; places that cannot be found get no pin.
+    // Shows the selected day's places on the map as numbered stops in visiting order (morning, afternoon,
+    // evening), joined by a route line. Places without AI coordinates are located by name and destination;
+    // places that cannot be found get no stop.
     private async Task ShowSelectedDayOnMapAsync()
     {
         var version = ++_dayMapVersion;
@@ -662,11 +718,12 @@ public partial class MainPage : ContentPage
         var day = _vm.SelectedDay;
         if (day == null)
         {
-            ClearLayerMarkers(mainLayer);
+            mainLayer.Markers = new MapMarkerCollection();
+            RemoveRouteLayer(mainLayer);
             return;
         }
 
-        var pins = new List<CustomMarker>();
+        var stops = new List<CustomMarker>();
         Location? centre = null;
         var sampleOffset = 0;
         foreach (var attraction in new[] { day.Morning, day.Afternoon, day.Evening }.SelectMany(b => b.Attractions))
@@ -695,12 +752,17 @@ public partial class MainPage : ContentPage
                 }
             }
 
-            pins.Add(new CustomMarker
+            // Keep the point the stop is drawn at, so tapping the place zooms to the same spot.
+            attraction.Latitude = lat;
+            attraction.Longitude = lon;
+
+            stops.Add(new CustomMarker
             {
                 Latitude = lat.Value,
                 Longitude = lon.Value,
                 Name = attraction.Name,
                 Area = attraction.Category,
+                Order = stops.Count + 1,
             });
         }
 
@@ -708,20 +770,121 @@ public partial class MainPage : ContentPage
         if (version != _dayMapVersion)
             return;
 
-        ClearLayerMarkers(mainLayer);
         var markers = new MapMarkerCollection();
-        foreach (var pin in pins)
-            markers.Add(pin);
+        foreach (var stop in stops)
+            markers.Add(stop);
         mainLayer.Markers = markers;
+        ShowRouteLayer(mainLayer, stops);
 
-        if (pins.Count > 0)
+        if (stops.Count > 0)
+            CenterMap(mainLayer, stops[0].Latitude, stops[0].Longitude, 13);
+    }
+
+    // Connects the day's stops in visiting order with one line.
+    private void ShowRouteLayer(MapTileLayer layer, List<CustomMarker> stops)
+    {
+        RemoveRouteLayer(layer);
+        if (stops.Count < 2)
+            return;
+
+        var route = new MapPolylineLayer();
+        route.Polylines.Add(new MapPolyline
         {
-            mainLayer.Center = new MapLatLng { Latitude = pins[0].Latitude, Longitude = pins[0].Longitude };
-            if (mainLayer.ZoomPanBehavior == null)
-                mainLayer.ZoomPanBehavior = new MapZoomPanBehavior { ZoomLevel = 13 };
-            else
-                mainLayer.ZoomPanBehavior.ZoomLevel = 13;
+            Points = new ObservableCollection<MapLatLng>(stops.Select(s => new MapLatLng { Latitude = s.Latitude, Longitude = s.Longitude })),
+            Stroke = Microsoft.Maui.Graphics.Color.FromArgb("#1E88E5"),
+            StrokeThickness = 3
+        });
+        layer.Sublayers.Add(route);
+        _dayRouteLayer = route;
+    }
+
+    private void RemoveRouteLayer(MapTileLayer layer)
+    {
+        if (_dayRouteLayer != null)
+            layer.Sublayers.Remove(_dayRouteLayer);
+        _dayRouteLayer = null;
+    }
+
+    // Zooms the map to a place picked in the day plan, with its stop in the centre.
+    private async void OnPlaceSelected(object? sender, Attraction place)
+    {
+        try
+        {
+            await ZoomToPlaceAsync(place);
         }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"OnPlaceSelected error: {ex}");
+        }
+    }
+
+    private async Task ZoomToPlaceAsync(Attraction place)
+    {
+        var mainLayer = ActiveMainTileLayer;
+        if (mainLayer == null || _vm == null)
+            return;
+
+        double? lat = place.Latitude;
+        double? lon = place.Longitude;
+        if (lat == null || lon == null)
+        {
+            var found = await LocateAsync($"{place.Name}, {_vm.Destination}");
+            if (found == null)
+                return;
+            lat = found.Latitude;
+            lon = found.Longitude;
+            place.Latitude = lat;
+            place.Longitude = lon;
+        }
+
+        CenterMap(mainLayer, lat.Value, lon.Value, 16);
+        ShowPlaceHighlight(mainLayer, lat.Value, lon.Value);
+    }
+
+    // Light-blue ripple drawn beneath the pin of the place picked in the itinerary.
+    // The highlight is added to the same marker set as the pins, so both appear together.
+    private CustomMarker? _placeHighlight;
+
+    private void ShowPlaceHighlight(MapTileLayer layer, double latitude, double longitude)
+    {
+        var highlight = new CustomMarker { Latitude = latitude, Longitude = longitude, IsHighlight = true };
+        _placeHighlight = highlight;
+
+        var markers = new MapMarkerCollection { highlight };
+        if (layer.Markers != null)
+        {
+            foreach (var marker in layer.Markers)
+            {
+                if (marker is not CustomMarker { IsHighlight: true })
+                    markers.Add(marker);
+            }
+        }
+        layer.Markers = markers;
+        _ = RemovePlaceHighlightLaterAsync(layer, highlight);
+    }
+
+    private async Task RemovePlaceHighlightLaterAsync(MapTileLayer layer, CustomMarker highlight)
+    {
+        await Task.Delay(4000);
+        if (_placeHighlight != highlight)
+            return;
+
+        _placeHighlight = null;
+        var markers = new MapMarkerCollection();
+        foreach (var marker in layer.Markers)
+        {
+            if (marker != highlight)
+                markers.Add(marker);
+        }
+        layer.Markers = markers;
+    }
+    private static void CenterMap(MapTileLayer layer, double latitude, double longitude, double zoomLevel)
+    {
+        layer.Center = new MapLatLng { Latitude = latitude, Longitude = longitude };
+        if (layer.ZoomPanBehavior == null)
+            layer.ZoomPanBehavior = new MapZoomPanBehavior { ZoomLevel = zoomLevel };
+        else
+            layer.ZoomPanBehavior.ZoomLevel = zoomLevel;
     }
 
     // Try to obtain device current location and show it on the active main map layer
@@ -940,4 +1103,8 @@ public class CustomMarker : MapMarker
 {
     public string? Name { get; set; }
     public string? Area { get; set; }
+    public int Order { get; set; }
+    public bool IsStop => Order > 0;
+    public bool IsHighlight { get; set; }
+    public bool IsDevicePin => Order == 0 && !IsHighlight;
 }

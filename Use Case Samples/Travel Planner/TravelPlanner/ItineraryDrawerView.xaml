@@ -8,6 +8,7 @@
     xmlns:listView="clr-namespace:Syncfusion.Maui.ListView;assembly=Syncfusion.Maui.ListView"
     xmlns:models="clr-namespace:TravelPlanner.Models"
     xmlns:shapes="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
+    x:Name="PaneRoot"
     BackgroundColor="{StaticResource DrawerSurface}">
 
     <ContentView.Resources>
@@ -307,6 +308,10 @@
                                             <BindableLayout.ItemTemplate>
                                                 <DataTemplate x:DataType="models:Attraction">
                                                     <Border Padding="12" BackgroundColor="{StaticResource DrawerSurfaceStat}" Stroke="Transparent" StrokeShape="RoundRectangle 12">
+                                                        <!--  Tapping a place zooms the map to it  -->
+                                                        <Border.GestureRecognizers>
+                                                            <TapGestureRecognizer Command="{Binding BindingContext.SelectPlaceCommand, Source={x:Reference PaneRoot}}" CommandParameter="{Binding .}"/>
+                                                        </Border.GestureRecognizers>
                                                         <VerticalStackLayout Spacing="3">
                                                             <Label FontFamily="Epilogue" FontSize="15" FontAttributes="Bold" Text="{Binding Name}" TextColor="{StaticResource DrawerPrimary}"/>
                                                             <Label FontFamily="PlusJakartaSans" FontSize="11" Text="{Binding Category}" TextColor="{StaticResource DrawerSecondary}"/>

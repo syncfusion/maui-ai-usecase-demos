@@ -177,6 +177,10 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
     public ICommand CancelInterestsCommand { get; }
     public ICommand CloseItineraryCommand { get; }
     public ICommand ToggleItineraryDrawerCommand { get; }
+    public ICommand SelectPlaceCommand { get; }
+
+    // Raised when a place in the day plan is tapped; the map zooms to it.
+    public event EventHandler<Attraction>? PlaceSelected;
 
     // Raised after the trip is reset so views can clear view-only state (calendar selection).
     public event EventHandler? TripRestarted;
@@ -240,6 +244,11 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
 
         CloseItineraryCommand = new Command(() => IsItineraryDrawerOpen = false);
         ToggleItineraryDrawerCommand = new Command(() => IsItineraryDrawerOpen = !IsItineraryDrawerOpen);
+        SelectPlaceCommand = new Command<Attraction>(place =>
+        {
+            if (place != null)
+                PlaceSelected?.Invoke(this, place);
+        });
     }
 
     static readonly string[] TravellerTypes = { "Couple", "Solo", "Friends" };
