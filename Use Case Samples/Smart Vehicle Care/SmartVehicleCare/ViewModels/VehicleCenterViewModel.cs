@@ -77,13 +77,6 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
 
         SelectNearbyNetworkCommand = new Command<NearbyNetworkItem>(SelectNearbyNetwork);
 
-        // Auto-refresh whenever the user saves/clears the API key in Settings
-        AzureOpenAIService.ApiKeyChanged += () =>
-            MainThread.BeginInvokeOnMainThread(() =>
-            {
-                _ = RefreshNearbyNetworkAsync();
-                _ = RefreshSpendingOptimizationAsync();
-            });
 
 
         // Add Service
@@ -340,7 +333,7 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
         set => SetProperty(ref _selectedTabIndex, value);
     }
 
-    private DateTime _currentMonthDisplayDate = DateTime.Today;
+    private DateTime _currentMonthDisplayDate = AppClock.Today;
     public DateTime CurrentMonthDisplayDate
     {
         get => _currentMonthDisplayDate;
@@ -392,7 +385,7 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
         {
             if (ServiceHistory.Count == 0) return "No records";
             var latest = ServiceHistory.OrderByDescending(s => s.ServiceDate).First();
-            var diff = DateTime.Today - latest.ServiceDate;
+            var diff = AppClock.Today - latest.ServiceDate;
             if (diff.TotalDays < 1) return "Today";
             var daysSinceService = (int)diff.TotalDays;
             return $"{daysSinceService} day{(daysSinceService == 1 ? string.Empty : "s")} ago";
@@ -422,7 +415,7 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
     {
         var next = ComputeNextServiceDate(out _);
         if (next == DateTime.MinValue) return "Not scheduled";
-        var days = (int)(next - DateTime.Today).TotalDays;
+        var days = (int)(next - AppClock.Today).TotalDays;
         return days <= 0 ? "Today" : $"~{days} days";
     }
 
@@ -531,7 +524,7 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
         }
     }
 
-    private DateTime _customExpenseStartDate = DateTime.Today.AddMonths(-3);
+    private DateTime _customExpenseStartDate = AppClock.Today.AddMonths(-3);
     public DateTime CustomExpenseStartDate
     {
         get => _customExpenseStartDate;
@@ -542,7 +535,7 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
         }
     }
 
-    private DateTime _customExpenseEndDate = DateTime.Today;
+    private DateTime _customExpenseEndDate = AppClock.Today;
     public DateTime CustomExpenseEndDate
     {
         get => _customExpenseEndDate;
@@ -702,7 +695,7 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
     public string EditServiceMileage { get => _editServiceMileage; set => SetProperty(ref _editServiceMileage, value); }
     private string _editServiceNotes = string.Empty;
     public string EditServiceNotes { get => _editServiceNotes; set => SetProperty(ref _editServiceNotes, value); }
-    private DateTime _editServiceDate = DateTime.Today;
+    private DateTime _editServiceDate = AppClock.Today;
     public DateTime EditServiceDate
     {
         get => _editServiceDate;
@@ -788,7 +781,7 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
             return "₹0.00";
         }
     }
-    private DateTime _editFuelDate = DateTime.Today;
+    private DateTime _editFuelDate = AppClock.Today;
     public DateTime EditFuelDate
     {
         get => _editFuelDate;
@@ -959,7 +952,7 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
     {
         // 1. Any future scheduled appointment
         var nextAppt = ServiceAppointments
-            .Where(a => a.StartTime > DateTime.Now)
+            .Where(a => a.StartTime > AppClock.Now)
             .OrderBy(a => a.StartTime)
             .FirstOrDefault();
         if (nextAppt != null)
@@ -997,7 +990,7 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
         // New vehicles still receive a first-service forecast from setup date.
         source = "Vehicle setup:";
         return vehicle.CreatedDate == default
-            ? DateTime.Today.AddDays(interval.Days)
+            ? AppClock.Today.AddDays(interval.Days)
             : vehicle.CreatedDate.Date.AddDays(interval.Days);
     }
 
@@ -1079,7 +1072,7 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
     public ICommand SetWeekViewCommand { get; }
     public ICommand SetMonthViewCommand { get; }
 
-    public DateTime CalendarSelectedDate { get; } = DateTime.Today;
+    public DateTime CalendarSelectedDate { get; } = AppClock.Today;
 
     // ── Init ─────────────────────────────────────────────────────────────────
 
@@ -1224,14 +1217,11 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
             return;
         }
 
-        // Ensure key is loaded from storage before checking
-        await AzureOpenAIService.EnsureApiKeyLoadedAsync();
-
         if (!AzureOpenAIService.HasApiKey)
         {
             SetSpendingInsight(
                 "AI insights are not configured",
-                "Add your Azure OpenAI API key in Settings to analyze spending patterns.",
+                "Set the API_KEY environment variable and restart the app to analyze spending patterns.",
                 "You can still use the expense chart to review logged costs.");
             return;
         }
@@ -1242,8 +1232,8 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
 
         var serviceSpend = services.Sum(s => VehicleCenterCalculations.ParseCurrency(s.Amount));
         var fuelSpend = fuels.Sum(f => f.TotalCost);
-        var currentWindowStart = DateTime.Today.AddDays(-90);
-        var previousWindowStart = DateTime.Today.AddDays(-180);
+        var currentWindowStart = AppClock.Today.AddDays(-90);
+        var previousWindowStart = AppClock.Today.AddDays(-180);
         var recentServiceSpend = services.Where(s => s.ServiceDate >= currentWindowStart).Sum(s => VehicleCenterCalculations.ParseCurrency(s.Amount));
         var previousServiceSpend = services.Where(s => s.ServiceDate >= previousWindowStart && s.ServiceDate < currentWindowStart).Sum(s => VehicleCenterCalculations.ParseCurrency(s.Amount));
         var recentFuelSpend = fuels.Where(f => f.FuelDate >= currentWindowStart).Sum(f => f.TotalCost);
@@ -1406,7 +1396,7 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
     {
         ExpenseHistory.Clear();
 
-        var today = DateTime.Today;
+        var today = AppClock.Today;
         var start = SelectedExpenseFilter switch
         {
             "Day" => today.AddDays(-13),
@@ -1522,9 +1512,6 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
         {
             System.Diagnostics.Debug.WriteLine($"[NearbyNetwork] GPS error: {ex.Message}");
         }
-
-        // Ensure the API key is loaded (guards against the App startup race condition)
-        await AzureOpenAIService.EnsureApiKeyLoadedAsync();
 
         // Check if this refresh is still current
         if (refreshVersion != _nearbyNetworkRefreshVersion)
@@ -1825,7 +1812,7 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
             .ThenBy(r => r.DueTime)
             .ToList();
 
-        var now = DateTime.Now;
+        var now = AppClock.Now;
         var soon = now.AddDays(14);
 
         foreach (var reminder in reminders)
