@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AIDispatchLoadPlanner.ViewModels.Intake"
+             xmlns:models="clr-namespace:AIDispatchLoadPlanner.Models"
+             xmlns:shared="clr-namespace:AIDispatchLoadPlanner.Views.Shared"
+             xmlns:controls="clr-namespace:AIDispatchLoadPlanner.Helpers"
+             x:Class="AIDispatchLoadPlanner.Views.Intake.ConfigureAiView"
+             x:DataType="vm:ConfigureAiViewModel">
+    <VerticalStackLayout Spacing="12">
+        <Label Text="The key is stored in secure storage on this device and is never shown again. It is never part of the source code."
+               Style="{StaticResource SecondaryLabel}" FontSize="14" />
+        <shared:AlertRow Severity="Blocking" Message="{Binding ErrorMessage}" IsVisible="{Binding HasError}" />
+        <Label Text="An AI key is already stored. Leave the key blank to keep it." IsVisible="{Binding HasStoredKey}"
+               Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Endpoint (https) *" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+		            <Border Stroke="DarkGray" StrokeThickness="0.75" Padding="8,2" StrokeShape="RoundRectangle 8">
+		                <controls:BorderlessEntry Background="Transparent" Text="{Binding Endpoint}" Keyboard="Url" Placeholder="https://your-resource.openai.azure.com/openai/v1" MinimumHeightRequest="44" SemanticProperties.Description="Endpoint (https)" />
+		            </Border>
+		        </VerticalStackLayout>
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="API key" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+		            <Border Stroke="DarkGray" StrokeThickness="0.75" Padding="8,2" StrokeShape="RoundRectangle 8">
+		                <controls:BorderlessEntry Background="Transparent" Text="{Binding ApiKey}" IsPassword="True" MinimumHeightRequest="44" SemanticProperties.Description="API key" />
+		            </Border>
+		        </VerticalStackLayout>
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Deployment (model) *" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+		            <Border Stroke="DarkGray" StrokeThickness="0.75" Padding="8,2" StrokeShape="RoundRectangle 8">
+		                <controls:BorderlessEntry Background="Transparent" Text="{Binding Deployment}" MinimumHeightRequest="44" SemanticProperties.Description="Deployment (model)" />
+		            </Border>
+		        </VerticalStackLayout>
+        <HorizontalStackLayout Spacing="12">
+            <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" />
+            <Button Text="Save" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}" />
+        </HorizontalStackLayout>
+    </VerticalStackLayout>
+</ContentView>

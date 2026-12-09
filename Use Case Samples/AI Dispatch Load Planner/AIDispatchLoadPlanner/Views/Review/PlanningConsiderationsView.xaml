@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:rev="clr-namespace:AIDispatchLoadPlanner.ViewModels.Review"
+             xmlns:shared="clr-namespace:AIDispatchLoadPlanner.Views.Shared"
+             x:Class="AIDispatchLoadPlanner.Views.Review.PlanningConsiderationsView"
+             x:DataType="rev:PlanningConsiderationsViewModel">
+    <VerticalStackLayout Spacing="12">
+        <Label Text="{Binding Heading}" Style="{StaticResource TitleLabel}" />
+        <Label Text="Calculated by C#" FontFamily="OpenSansSemibold" FontSize="13" />
+        <VerticalStackLayout Spacing="6">
+            <Label Text="{Binding RouteFact}" />
+            <Label Text="{Binding CapacityFact}" />
+            <Label Text="{Binding TimingFact}" />
+            <Label Text="{Binding CapabilityFact}" />
+            <Label Text="{Binding AlternativesFact}" />
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Spacing="4" IsVisible="{Binding HasAiText}">
+            <Label Text="&#xE65F; AI suggestion" FontFamily="MaterialIcons" FontSize="12"
+                   TextColor="{AppThemeBinding Light={StaticResource StateBlueLight}, Dark={StaticResource StateBlueDark}}" />
+            <Label Text="{Binding AiText}" FontSize="13" />
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Spacing="6">
+            <Button Text="Explain with AI" Style="{StaticResource SecondaryButton}" HorizontalOptions="Start" Command="{Binding ExplainCommand}" />
+            <ActivityIndicator IsRunning="{Binding IsExplaining}" IsVisible="{Binding IsExplaining}" HorizontalOptions="Start" />
+            <VerticalStackLayout Spacing="4" IsVisible="{Binding HasExplanation}">
+                <Label Text="&#xE65F; AI suggestion" FontFamily="MaterialIcons" FontSize="12"
+                       TextColor="{AppThemeBinding Light={StaticResource StateBlueLight}, Dark={StaticResource StateBlueDark}}" />
+                <Label Text="{Binding Explanation}" FontSize="13" />
+            </VerticalStackLayout>
+            <shared:AlertRow Severity="Warning" Message="{Binding ErrorMessage}" IsVisible="{Binding HasError}" />
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+</ContentView>

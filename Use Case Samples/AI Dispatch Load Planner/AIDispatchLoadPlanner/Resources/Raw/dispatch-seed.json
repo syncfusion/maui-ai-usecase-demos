@@ -1,0 +1,346 @@
+{
+  "distributionCenter": "Dallas, TX",
+  "timing": {
+    "dockStart": "7:15 AM",
+    "serviceMinutes": 8,
+    "shiftEnd": "5:00 PM",
+    "expressWarningMinutes": 15,
+    "loadMinutes": {
+      "Standard": 3,
+      "Express": 3,
+      "Fragile": 6,
+      "Refrigerated": 8,
+      "Heavy": 15
+    }
+  },
+  "routes": [
+    {
+      "id": "R1",
+      "name": "West",
+      "zone": "West",
+      "description": "Irving, Grand Prairie, Arlington, Fort Worth"
+    },
+    {
+      "id": "R2",
+      "name": "North",
+      "zone": "North",
+      "description": "Richardson, Plano, Allen, Frisco, McKinney"
+    },
+    {
+      "id": "R3",
+      "name": "South and East",
+      "zone": "South and East",
+      "description": "Garland, Mesquite, Rockwall, Lancaster, Duncanville, Waxahachie"
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "VH-01",
+      "name": "Cargo Van 1",
+      "color": "Blue",
+      "routeIds": [
+        "R1"
+      ],
+      "departure": "8:00 AM",
+      "maxWeightLb": 320,
+      "maxVolumeCuFt": 60,
+      "capabilities": [
+        "FragileHandling"
+      ],
+      "status": "Available",
+      "notes": ""
+    },
+    {
+      "id": "VH-02",
+      "name": "Reefer Van 2",
+      "color": "Teal",
+      "routeIds": [
+        "R2"
+      ],
+      "departure": "8:30 AM",
+      "maxWeightLb": 300,
+      "maxVolumeCuFt": 55,
+      "capabilities": [
+        "Refrigeration",
+        "FragileHandling"
+      ],
+      "status": "Available",
+      "notes": ""
+    },
+    {
+      "id": "VH-03",
+      "name": "Heavy Truck 3",
+      "color": "Orange",
+      "routeIds": [
+        "R3"
+      ],
+      "departure": "9:00 AM",
+      "maxWeightLb": 1800,
+      "maxVolumeCuFt": 260,
+      "capabilities": [
+        "HeavyLift"
+      ],
+      "status": "Available",
+      "notes": ""
+    },
+    {
+      "id": "VH-04",
+      "name": "Flex Van 4",
+      "color": "Purple",
+      "routeIds": [
+        "R1",
+        "R2"
+      ],
+      "departure": "7:45 AM",
+      "maxWeightLb": 250,
+      "maxVolumeCuFt": 45,
+      "capabilities": [
+        "FragileHandling"
+      ],
+      "status": "Available",
+      "notes": ""
+    }
+  ],
+  "packages": [
+    {
+      "id": "PKG-1001",
+      "destination": "Fort Worth, TX",
+      "weightLb": 42,
+      "volumeCuFt": 6,
+      "type": "Standard",
+      "routeId": "R1",
+      "depthMinutes": 35,
+      "expressDeadline": null,
+      "handlingNotes": "",
+      "notes": ""
+    },
+    {
+      "id": "PKG-1002",
+      "destination": "Arlington, TX",
+      "weightLb": 18,
+      "volumeCuFt": 3,
+      "type": "Express",
+      "routeId": "R1",
+      "depthMinutes": 22,
+      "expressDeadline": "10:30 AM",
+      "handlingNotes": "",
+      "notes": ""
+    },
+    {
+      "id": "PKG-1003",
+      "destination": "Grand Prairie, TX",
+      "weightLb": 64,
+      "volumeCuFt": 9,
+      "type": "Standard",
+      "routeId": "R1",
+      "depthMinutes": 15,
+      "expressDeadline": null,
+      "handlingNotes": "",
+      "notes": ""
+    },
+    {
+      "id": "PKG-1004",
+      "destination": "Fort Worth, TX",
+      "weightLb": 27,
+      "volumeCuFt": 5,
+      "type": "Fragile",
+      "routeId": "R1",
+      "depthMinutes": 38,
+      "expressDeadline": null,
+      "handlingNotes": "",
+      "notes": ""
+    },
+    {
+      "id": "PKG-1005",
+      "destination": "Irving, TX",
+      "weightLb": 12,
+      "volumeCuFt": 2,
+      "type": "Express",
+      "routeId": "R1",
+      "depthMinutes": 12,
+      "expressDeadline": "9:30 AM",
+      "handlingNotes": "",
+      "notes": ""
+    },
+    {
+      "id": "PKG-1006",
+      "destination": "Arlington, TX",
+      "weightLb": 85,
+      "volumeCuFt": 14,
+      "type": "Standard",
+      "routeId": "R1",
+      "depthMinutes": 25,
+      "expressDeadline": null,
+      "handlingNotes": "",
+      "notes": ""
+    },
+    {
+      "id": "PKG-1007",
+      "destination": "Plano, TX",
+      "weightLb": 31,
+      "volumeCuFt": 5,
+      "type": "Standard",
+      "routeId": "R2",
+      "depthMinutes": 28,
+      "expressDeadline": null,
+      "handlingNotes": "",
+      "notes": ""
+    },
+    {
+      "id": "PKG-1008",
+      "destination": "Frisco, TX",
+      "weightLb": 22,
+      "volumeCuFt": 4,
+      "type": "Refrigerated",
+      "routeId": "R2",
+      "depthMinutes": 38,
+      "expressDeadline": null,
+      "handlingNotes": "",
+      "notes": ""
+    },
+    {
+      "id": "PKG-1009",
+      "destination": "McKinney, TX",
+      "weightLb": 48,
+      "volumeCuFt": 7,
+      "type": "Refrigerated",
+      "routeId": "R2",
+      "depthMinutes": 50,
+      "expressDeadline": null,
+      "handlingNotes": "",
+      "notes": ""
+    },
+    {
+      "id": "PKG-1010",
+      "destination": "Richardson, TX",
+      "weightLb": 15,
+      "volumeCuFt": 2,
+      "type": "Express",
+      "routeId": "R2",
+      "depthMinutes": 18,
+      "expressDeadline": "10:00 AM",
+      "handlingNotes": "",
+      "notes": ""
+    },
+    {
+      "id": "PKG-1011",
+      "destination": "Allen, TX",
+      "weightLb": 36,
+      "volumeCuFt": 6,
+      "type": "Fragile",
+      "routeId": "R2",
+      "depthMinutes": 34,
+      "expressDeadline": null,
+      "handlingNotes": "",
+      "notes": ""
+    },
+    {
+      "id": "PKG-1012",
+      "destination": "Plano, TX",
+      "weightLb": 58,
+      "volumeCuFt": 10,
+      "type": "Standard",
+      "routeId": "R2",
+      "depthMinutes": 30,
+      "expressDeadline": null,
+      "handlingNotes": "",
+      "notes": ""
+    },
+    {
+      "id": "PKG-1013",
+      "destination": "Garland, TX",
+      "weightLb": 44,
+      "volumeCuFt": 8,
+      "type": "Standard",
+      "routeId": "R3",
+      "depthMinutes": 16,
+      "expressDeadline": null,
+      "handlingNotes": "",
+      "notes": ""
+    },
+    {
+      "id": "PKG-1014",
+      "destination": "Mesquite, TX",
+      "weightLb": 420,
+      "volumeCuFt": 60,
+      "type": "Heavy",
+      "routeId": "R3",
+      "depthMinutes": 20,
+      "expressDeadline": null,
+      "handlingNotes": "",
+      "notes": ""
+    },
+    {
+      "id": "PKG-1015",
+      "destination": "Waxahachie, TX",
+      "weightLb": 610,
+      "volumeCuFt": 85,
+      "type": "Heavy",
+      "routeId": "R3",
+      "depthMinutes": 45,
+      "expressDeadline": null,
+      "handlingNotes": "",
+      "notes": ""
+    },
+    {
+      "id": "PKG-1016",
+      "destination": "Rockwall, TX",
+      "weightLb": 19,
+      "volumeCuFt": 3,
+      "type": "Express",
+      "routeId": "R3",
+      "depthMinutes": 30,
+      "expressDeadline": "11:00 AM",
+      "handlingNotes": "",
+      "notes": ""
+    },
+    {
+      "id": "PKG-1017",
+      "destination": "Lancaster, TX",
+      "weightLb": 33,
+      "volumeCuFt": 5,
+      "type": "Standard",
+      "routeId": "R3",
+      "depthMinutes": 24,
+      "expressDeadline": null,
+      "handlingNotes": "",
+      "notes": ""
+    },
+    {
+      "id": "PKG-1018",
+      "destination": "Duncanville, TX",
+      "weightLb": 380,
+      "volumeCuFt": 52,
+      "type": "Heavy",
+      "routeId": "R3",
+      "depthMinutes": 26,
+      "expressDeadline": null,
+      "handlingNotes": "",
+      "notes": ""
+    },
+    {
+      "id": "PKG-1019",
+      "destination": "Frisco, TX",
+      "weightLb": 16,
+      "volumeCuFt": 3,
+      "type": "Express",
+      "routeId": "R2",
+      "depthMinutes": 40,
+      "expressDeadline": "10:15 AM",
+      "handlingNotes": "",
+      "notes": ""
+    },
+    {
+      "id": "PKG-1020",
+      "destination": "Fort Worth, TX",
+      "weightLb": 24,
+      "volumeCuFt": 4,
+      "type": "Fragile",
+      "routeId": "R1",
+      "depthMinutes": 36,
+      "expressDeadline": null,
+      "handlingNotes": "",
+      "notes": ""
+    }
+  ]
+}

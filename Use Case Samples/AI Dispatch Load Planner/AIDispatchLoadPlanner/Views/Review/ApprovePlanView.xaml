@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:rev="clr-namespace:AIDispatchLoadPlanner.ViewModels.Review"
+             xmlns:shared="clr-namespace:AIDispatchLoadPlanner.Views.Shared"
+             x:Class="AIDispatchLoadPlanner.Views.Review.ApprovePlanView"
+             x:DataType="rev:ApprovePlanViewModel">
+    <VerticalStackLayout Spacing="14">
+        <Label Text="Review the final plan. C# validates it again when you approve." Style="{StaticResource SecondaryLabel}" FontSize="13" />
+
+        <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Vehicles}">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="rev:ApprovalVehicleSummary">
+                    <Border Style="{StaticResource Card}" Padding="10">
+                        <VerticalStackLayout Spacing="4">
+                            <shared:VehicleChip VehicleName="{Binding TitleText}" ColorToken="{Binding ColorToken}" />
+                            <HorizontalStackLayout Spacing="8">
+                                <Label Text="{Binding ShipmentText}" VerticalOptions="Center" FontSize="13" />
+                                <shared:CapacityStateChip State="{Binding CapacityState}" />
+                                <Label Text="{Binding UtilizationText}" VerticalOptions="Center" FontSize="13" />
+                            </HorizontalStackLayout>
+                            <Label Text="{Binding TimingText}" FontSize="12" Style="{StaticResource SecondaryLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Spacing="6" IsVisible="{Binding HasBlocking}">
+            <Label Text="Blocking issues" FontFamily="OpenSansSemibold" FontSize="13" />
+            <Label Text="{Binding BlockMessage}" FontSize="13" />
+            <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Blocking}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="rev:AlertItemViewModel"><shared:AlertRow Severity="{Binding Severity}" Message="{Binding Message}" /></DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Spacing="6" IsVisible="{Binding HasWarnings}">
+            <Label Text="Warnings (these do not block approval)" FontFamily="OpenSansSemibold" FontSize="13" />
+            <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Warnings}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="rev:AlertItemViewModel"><shared:AlertRow Severity="{Binding Severity}" Message="{Binding Message}" /></DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Spacing="6" IsVisible="{Binding HasFuture}">
+            <Label Text="Scheduled for future dispatch" FontFamily="OpenSansSemibold" FontSize="13" />
+            <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding FutureDispatch}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="rev:FutureDispatchItemViewModel">
+                        <Label FontSize="13"><Label.Text>
+                            <MultiBinding StringFormat="{}{0} · {1}">
+                                <Binding Path="PackageId" />
+                                <Binding Path="ReasonText" />
+                            </MultiBinding>
+                        </Label.Text></Label>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+
+        <HorizontalStackLayout Spacing="8">
+            <CheckBox IsChecked="{Binding Reviewed}" VerticalOptions="Center" SemanticProperties.Description="I have reviewed the plan" />
+            <Label Text="I have reviewed the plan" VerticalOptions="Center" Margin="{OnIdiom Default=0, Desktop='-90,0,0,0'}"/>
+        </HorizontalStackLayout>
+
+        <shared:AlertRow Severity="Blocking" Message="{Binding ErrorMessage}" IsVisible="{Binding HasError}" />
+        <HorizontalStackLayout Spacing="8">
+            <Button Text="Approve Dispatch Plan" Style="{StaticResource PrimaryButton}" Command="{Binding ApproveCommand}" IsEnabled="{Binding CanApprove}" />
+            <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" />
+        </HorizontalStackLayout>
+    </VerticalStackLayout>
+</ContentView>

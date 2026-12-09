@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:conv="clr-namespace:AIDispatchLoadPlanner.Converters"
+             xmlns:syncTheme="clr-namespace:Syncfusion.Maui.Themes;assembly=Syncfusion.Maui.Core"
+             x:Class="AIDispatchLoadPlanner.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+                <syncTheme:SyncfusionThemeResourceDictionary />
+                <ResourceDictionary>
+                    <x:String x:Key="SfListViewTheme">CommonTheme</x:String>
+                    <Color x:Key="SfListViewNormalListViewItemBackground">Transparent</Color>
+                    <Color x:Key="SfListViewHoverListViewItemBackground">Transparent</Color>
+                </ResourceDictionary>
+            </ResourceDictionary.MergedDictionaries>
+            <conv:StringNotEmptyConverter x:Key="NotEmpty" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
