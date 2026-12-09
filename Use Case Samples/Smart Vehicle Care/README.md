@@ -108,7 +108,7 @@ Set these environment variables. Never put real keys in source code or commit th
 
 | Variable | Value |
 | --- | --- |
-| `API_ENDPOINT` | Your API endpoint, for example an Azure AI Foundry `/openai/v1` base URL. |
+| `API_ENDPOINT` | Your API base URL. For Azure OpenAI, use the resource host, for example `https://<resource>.openai.azure.com`; the `/openai/v1/` path is added automatically. Other compatible APIs use their base URL as given. |
 | `API_KEY` | Your API key. |
 | `API_DEPLOYMENT_NAME` | Your model or deployment name. |
 

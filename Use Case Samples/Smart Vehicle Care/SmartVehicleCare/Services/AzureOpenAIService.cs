@@ -26,20 +26,35 @@ internal class AzureOpenAIService
 
     private const string ChatCompletionsSuffix = "/chat/completions";
 
+    // Resolves the base URL the SDK posts "chat/completions" to.
+    // Azure OpenAI's v1 API lives under /openai/v1/; a bare resource host returns 404 "Resource not found".
+    internal static string ResolveBaseEndpoint(string endpoint)
+    {
+        var value = endpoint.Trim().TrimEnd('/');
+        if (value.EndsWith(ChatCompletionsSuffix, StringComparison.OrdinalIgnoreCase))
+            value = value[..^ChatCompletionsSuffix.Length].TrimEnd('/');
+
+        var uri = new Uri(value);
+        var isAzureOpenAIHost = uri.Host.EndsWith(".openai.azure.com", StringComparison.OrdinalIgnoreCase)
+            || uri.Host.EndsWith(".cognitiveservices.azure.com", StringComparison.OrdinalIgnoreCase);
+        if (isAzureOpenAIHost && !uri.AbsolutePath.Contains("/openai", StringComparison.OrdinalIgnoreCase))
+            value += "/openai/v1";
+
+        // The trailing slash is required, or the SDK's relative "chat/completions" replaces the last segment.
+        return value + "/";
+    }
+
     // Shared client: the SDK expects the base URL and appends the chat path itself.
     private static readonly Lazy<IChatClient?> SharedChatClient = new(() =>
     {
         if (!IsConfigured) return null;
 
-        var endpoint = BaseEndpoint.EndsWith(ChatCompletionsSuffix, StringComparison.OrdinalIgnoreCase)
-            ? BaseEndpoint[..^ChatCompletionsSuffix.Length]
-            : BaseEndpoint;
+        var baseEndpoint = ResolveBaseEndpoint(BaseEndpoint);
+        System.Diagnostics.Debug.WriteLine($"[AzureAI] Chat endpoint: {baseEndpoint}chat/completions");
 
-        // A trailing slash is required: otherwise "chat/completions" replaces the last segment
-        // (for example "/openai/v1" becomes "/openai/chat/completions" and returns 404).
         return new OpenAIClient(
                 new ApiKeyCredential(ApiKey),
-                new OpenAIClientOptions { Endpoint = new Uri(endpoint.TrimEnd('/') + "/") })
+                new OpenAIClientOptions { Endpoint = new Uri(baseEndpoint) })
             .GetChatClient(DeploymentName)
             .AsIChatClient();
     });
