@@ -41,6 +41,15 @@ public partial class ModalSurface : ContentView
             ? GridLength.Auto
             : new GridLength(1, GridUnitType.Star);
 
-    private void RefreshBody() =>
-        BodyHost.Content = IsActive ? ModalViewFactory.Create(_host?.ModalContent) : null;
+    protected override void OnHandlerChanged()
+    {
+        base.OnHandlerChanged();
+        RefreshBody();
+    }
+
+    private void RefreshBody()
+    {
+        var factory = Handler?.MauiContext?.Services.GetService<IModalViewFactory>();
+        BodyHost.Content = IsActive ? factory?.Create(_host?.ModalContent) : null;
+    }
 }

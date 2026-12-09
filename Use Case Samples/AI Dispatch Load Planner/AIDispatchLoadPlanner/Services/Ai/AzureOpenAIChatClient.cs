@@ -14,13 +14,12 @@ public sealed class AzureOpenAIChatClient : IChatCompletionClient
 
     private readonly HttpClient _http;
     private readonly AiConfigurationService _config;
-    private readonly TimeSpan _timeout;
+    private readonly TimeSpan _timeout = DefaultTimeout;
 
-    public AzureOpenAIChatClient(HttpClient http, AiConfigurationService config, TimeSpan? timeout = null)
+    public AzureOpenAIChatClient(HttpClient http, AiConfigurationService config)
     {
         _http = http;
         _config = config;
-        _timeout = timeout ?? DefaultTimeout;
     }
 
     public async Task<AiResult<string>> CompleteJsonAsync(string systemPrompt, string userPrompt, CancellationToken cancellationToken)

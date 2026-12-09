@@ -33,6 +33,7 @@ public static class MauiProgram
             });
 
         // Pure services: one in-memory session for the whole app.
+        builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton<EligibilityValidationService>();
         builder.Services.AddSingleton<CapacityCalculationService>();
         builder.Services.AddSingleton<TimingCalculationService>();
@@ -48,11 +49,12 @@ public static class MauiProgram
         builder.Services.AddSingleton<ISeedSource, MauiSeedSource>();
         builder.Services.AddSingleton<AiConfigurationService>();
         builder.Services.AddSingleton<AiEnvironmentImporter>();
-        builder.Services.AddSingleton(new HttpClient
-        {
-            Timeout = TimeSpan.FromMinutes(2.5)
-        });
+        // One shared HttpClient for the app's lifetime (avoids socket exhaustion without needing IHttpClientFactory).
+        // The client enforces its own two-minute timeout per request, so this one is set just above it.
+        builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromMinutes(2.5) });
         builder.Services.AddSingleton<IChatCompletionClient, AzureOpenAIChatClient>();
+        builder.Services.AddSingleton<PlanningRequestBuilder>();
+        builder.Services.AddSingleton<SuggestedPlanValidator>();
         builder.Services.AddSingleton<DispatchPlanningService>();
 
         builder.Services.AddSingleton<PackageIntakeViewModel>();
@@ -69,16 +71,17 @@ public static class MauiProgram
 
 
         // Modal content: the same view is shown in the desktop dialog and the mobile bottom sheet.
-        ModalViewFactory.Register<PackageEditorViewModel, PackageEditorView>();
-        ModalViewFactory.Register<VehicleEditorViewModel, VehicleEditorView>();
-        ModalViewFactory.Register<ConfigureAiViewModel, ConfigureAiView>();
-        ModalViewFactory.Register<ConfirmationViewModel, ConfirmationView>();
-        ModalViewFactory.Register<ShipmentDetailsViewModel, ShipmentDetailsView>();
-        ModalViewFactory.Register<AssignVehicleViewModel, AssignVehicleView>();
-        ModalViewFactory.Register<DeferShipmentViewModel, DeferShipmentView>();
-        ModalViewFactory.Register<PlanningConsiderationsViewModel, PlanningConsiderationsView>();
-        ModalViewFactory.Register<AlternativePlanViewModel, AlternativePlanView>();
-        ModalViewFactory.Register<ApprovePlanViewModel, ApprovePlanView>();
+        builder.Services.AddSingleton<IModalViewFactory>(new ModalViewFactory()
+            .Register<PackageEditorViewModel, PackageEditorView>()
+            .Register<VehicleEditorViewModel, VehicleEditorView>()
+            .Register<ConfigureAiViewModel, ConfigureAiView>()
+            .Register<ConfirmationViewModel, ConfirmationView>()
+            .Register<ShipmentDetailsViewModel, ShipmentDetailsView>()
+            .Register<AssignVehicleViewModel, AssignVehicleView>()
+            .Register<DeferShipmentViewModel, DeferShipmentView>()
+            .Register<PlanningConsiderationsViewModel, PlanningConsiderationsView>()
+            .Register<AlternativePlanViewModel, AlternativePlanView>()
+            .Register<ApprovePlanViewModel, ApprovePlanView>());
 
 #if DEBUG
         builder.Logging.AddDebug();

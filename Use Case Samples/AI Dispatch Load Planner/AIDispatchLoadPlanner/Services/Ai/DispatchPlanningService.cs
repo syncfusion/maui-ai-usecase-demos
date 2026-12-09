@@ -16,13 +16,11 @@ public sealed class DispatchPlanningService
     private readonly SuggestedPlanValidator _validator;
 
     public DispatchPlanningService(
-        IChatCompletionClient client,
-        PlanningRequestBuilder? builder = null,
-        SuggestedPlanValidator? validator = null)
+        IChatCompletionClient client, PlanningRequestBuilder builder, SuggestedPlanValidator validator)
     {
         _client = client;
-        _builder = builder ?? new PlanningRequestBuilder();
-        _validator = validator ?? new SuggestedPlanValidator();
+        _builder = builder;
+        _validator = validator;
     }
 
     /// <summary>The request that would be sent. Exposed so the UI and tests can inspect what AI is given.</summary>
