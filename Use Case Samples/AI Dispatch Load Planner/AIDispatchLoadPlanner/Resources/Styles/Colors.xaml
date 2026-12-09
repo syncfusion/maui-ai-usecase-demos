@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Every token has a Light and a Dark variant: {Token}Light / {Token}Dark.
+         Components pick by key (see Helpers/ThemeColors.cs); XAML uses the themed brushes in Styles.xaml. -->
+
+    <Color x:Key="PrimaryLight">#1F5FBF</Color>
+    <Color x:Key="PrimaryDark">#8AB4F8</Color>
+    <Color x:Key="OnPrimaryLight">#FFFFFF</Color>
+    <Color x:Key="OnPrimaryDark">#0B1E3A</Color>
+    <Color x:Key="BackgroundLight">#F4F6F9</Color>
+    <Color x:Key="BackgroundDark">#0F1317</Color>
+    <Color x:Key="SurfaceLight">#FFFFFF</Color>
+    <Color x:Key="SurfaceDark">#191E25</Color>
+    <Color x:Key="SurfaceAltLight">#EEF1F5</Color>
+    <Color x:Key="SurfaceAltDark">#222932</Color>
+    <Color x:Key="BorderLight">#D5DBE3</Color>
+    <Color x:Key="BorderDark">#323B46</Color>
+    <Color x:Key="TextPrimaryLight">#1B2430</Color>
+    <Color x:Key="TextPrimaryDark">#E8ECF1</Color>
+    <Color x:Key="TextSecondaryLight">#4F5B69</Color>
+    <Color x:Key="TextSecondaryDark">#A8B2BF</Color>
+    <Color x:Key="StateGreenLight">#1B6E36</Color>
+    <Color x:Key="StateGreenDark">#6FD58A</Color>
+    <Color x:Key="StateGreenContainerLight">#E2F3E7</Color>
+    <Color x:Key="StateGreenContainerDark">#16301F</Color>
+    <Color x:Key="StateAmberLight">#7A5000</Color>
+    <Color x:Key="StateAmberDark">#F2C14E</Color>
+    <Color x:Key="StateAmberContainerLight">#FFF1CC</Color>
+    <Color x:Key="StateAmberContainerDark">#392D0E</Color>
+    <Color x:Key="StateOrangeLight">#A24300</Color>
+    <Color x:Key="StateOrangeDark">#FFA45C</Color>
+    <Color x:Key="StateOrangeContainerLight">#FFE6D2</Color>
+    <Color x:Key="StateOrangeContainerDark">#3B2211</Color>
+    <Color x:Key="StateRedLight">#B3261E</Color>
+    <Color x:Key="StateRedDark">#FF8A80</Color>
+    <Color x:Key="StateRedContainerLight">#FCE4E2</Color>
+    <Color x:Key="StateRedContainerDark">#3E1A18</Color>
+    <Color x:Key="StateBlueLight">#1F5FBF</Color>
+    <Color x:Key="StateBlueDark">#8AB4F8</Color>
+    <Color x:Key="StateBlueContainerLight">#E2ECFA</Color>
+    <Color x:Key="StateBlueContainerDark">#16294A</Color>
+    <Color x:Key="TypeStandardLight">#434F5E</Color>
+    <Color x:Key="TypeStandardDark">#B8C3D1</Color>
+    <Color x:Key="TypeStandardContainerLight">#E7EBF0</Color>
+    <Color x:Key="TypeStandardContainerDark">#262E38</Color>
+    <Color x:Key="TypeExpressLight">#3A3AB5</Color>
+    <Color x:Key="TypeExpressDark">#B0B0FF</Color>
+    <Color x:Key="TypeExpressContainerLight">#E5E5FA</Color>
+    <Color x:Key="TypeExpressContainerDark">#24244A</Color>
+    <Color x:Key="TypeFragileLight">#9C1F5A</Color>
+    <Color x:Key="TypeFragileDark">#FFA0CB</Color>
+    <Color x:Key="TypeFragileContainerLight">#FAE3EE</Color>
+    <Color x:Key="TypeFragileContainerDark">#3D1A2C</Color>
+    <Color x:Key="TypeHeavyLight">#6A4A3C</Color>
+    <Color x:Key="TypeHeavyDark">#D9BBAA</Color>
+    <Color x:Key="TypeHeavyContainerLight">#EEE5E0</Color>
+    <Color x:Key="TypeHeavyContainerDark">#33271F</Color>
+    <Color x:Key="TypeRefrigeratedLight">#00657A</Color>
+    <Color x:Key="TypeRefrigeratedDark">#6FD7EC</Color>
+    <Color x:Key="TypeRefrigeratedContainerLight">#DAF2F6</Color>
+    <Color x:Key="TypeRefrigeratedContainerDark">#10333A</Color>
+    <Color x:Key="VehicleBlueLight">#1E6FD9</Color>
+    <Color x:Key="VehicleBlueDark">#6AA8FF</Color>
+    <Color x:Key="VehicleTealLight">#0F8B8D</Color>
+    <Color x:Key="VehicleTealDark">#4FD1D3</Color>
+    <Color x:Key="VehicleOrangeLight">#D9680B</Color>
+    <Color x:Key="VehicleOrangeDark">#FFA050</Color>
+    <Color x:Key="VehiclePurpleLight">#7B3FC4</Color>
+    <Color x:Key="VehiclePurpleDark">#BE94F5</Color>
+    <Color x:Key="VehicleNeutralLight">#6B7684</Color>
+    <Color x:Key="VehicleNeutralDark">#A3ADBA</Color>
+
+</ResourceDictionary>

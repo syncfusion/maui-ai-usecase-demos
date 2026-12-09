@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AIDispatchLoadPlanner.ViewModels.Intake"
+             xmlns:models="clr-namespace:AIDispatchLoadPlanner.Models"
+             xmlns:shared="clr-namespace:AIDispatchLoadPlanner.Views.Shared"
+             xmlns:controls="clr-namespace:AIDispatchLoadPlanner.Helpers"
+             x:Class="AIDispatchLoadPlanner.Views.Intake.VehicleEditorView"
+             x:DataType="vm:VehicleEditorViewModel">
+    <VerticalStackLayout Spacing="14">
+        <shared:AlertRow Severity="Blocking" Message="{Binding LockedMessage}" IsVisible="{Binding ShowLockedNote}" />
+        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Errors}" Spacing="6" IsVisible="{Binding HasErrors}">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                    <shared:AlertRow Severity="Blocking" Message="{Binding .}" />
+                </DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Spacing="10" IsVisible="{Binding ShowDetails}">
+            <shared:VehicleChip VehicleName="{Binding NameDisplay}" ColorToken="{Binding ColorToken}" />
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="120,*" RowSpacing="8" ColumnSpacing="8">
+                <Label Grid.Row="0" Text="Routes" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                <Label Grid.Row="0" Grid.Column="1" Text="{Binding RoutesDisplay}" />
+                <Label Grid.Row="1" Text="Departure" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                <Label Grid.Row="1" Grid.Column="1" Text="{Binding DepartureDisplay}" />
+                <Label Grid.Row="2" Text="Capacity" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                <Label Grid.Row="2" Grid.Column="1" Text="{Binding CapacityDisplay}" />
+                <Label Grid.Row="3" Text="Capabilities" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                <Label Grid.Row="3" Grid.Column="1" Text="{Binding CapabilitiesDisplay}" />
+                <Label Grid.Row="4" Text="Status" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                <Label Grid.Row="4" Grid.Column="1" Text="{Binding StatusDisplay}" />
+                <Label Grid.Row="5" Text="Notes" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                <Label Grid.Row="5" Grid.Column="1" Text="{Binding NotesDisplay}" />
+            </Grid>
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Spacing="10" IsVisible="{Binding IsEditing}">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Vehicle ID *" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                <Border Stroke="DarkGray" StrokeThickness="0.75" Padding="8,2" StrokeShape="RoundRectangle 8">
+                    <controls:BorderlessEntry Background="Transparent" Text="{Binding Id}" IsEnabled="{Binding IsAdd}" MinimumHeightRequest="44" SemanticProperties.Description="Vehicle ID" />
+                </Border>
+                <HorizontalStackLayout Spacing="4" IsVisible="{Binding IdError, Converter={StaticResource NotEmpty}}">
+                        <Label Text="&#xE000;" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
+                        <Label Text="{Binding IdError}" FontSize="12" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Name *" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                <Border Stroke="DarkGray" StrokeThickness="0.75" Padding="8,2" StrokeShape="RoundRectangle 8">
+                    <controls:BorderlessEntry Background="Transparent" Text="{Binding Name}" MinimumHeightRequest="44" SemanticProperties.Description="Name" />
+                </Border>
+                <HorizontalStackLayout Spacing="4" IsVisible="{Binding NameError, Converter={StaticResource NotEmpty}}">
+                        <Label Text="&#xE000;" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
+                        <Label Text="{Binding NameError}" FontSize="12" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Routes served *" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding RouteChoices}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RouteChoice">
+                                <HorizontalStackLayout Spacing="8" MinimumHeightRequest="44">
+                                    <CheckBox IsChecked="{Binding IsSelected}" VerticalOptions="Center" SemanticProperties.Description="{Binding Label}" />
+                                <Label Text="{Binding Label}" VerticalOptions="Center" HorizontalOptions="Start" Margin="{OnIdiom Default=0, Desktop='-90,0,0,0'}"/>
+                                </HorizontalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Label Text="{Binding RoutesError}" IsVisible="{Binding RoutesError, Converter={StaticResource NotEmpty}}" FontSize="12" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Departure time *" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                <Border Stroke="DarkGray" StrokeThickness="0.75" Padding="8,2" StrokeShape="RoundRectangle 8">
+                    <controls:BorderlessEntry Background="Transparent" Text="{Binding DepartureText}" Placeholder="8:00 AM" MinimumHeightRequest="44" SemanticProperties.Description="Departure time" />
+                </Border>
+                <HorizontalStackLayout Spacing="4" IsVisible="{Binding DepartureError, Converter={StaticResource NotEmpty}}">
+                        <Label Text="&#xE000;" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
+                        <Label Text="{Binding DepartureError}" FontSize="12" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <VerticalStackLayout Spacing="2" Grid.Column="0">
+                    <Label Text="Max weight (lb) *" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                    <Border Stroke="DarkGray" StrokeThickness="0.75" Padding="8,2" StrokeShape="RoundRectangle 8">
+                    <controls:BorderlessEntry Background="Transparent" Text="{Binding MaxWeightText}" Keyboard="Numeric" MinimumHeightRequest="44" SemanticProperties.Description="Max weight (lb)" />
+                    </Border>
+                        <HorizontalStackLayout Spacing="4" IsVisible="{Binding MaxWeightError, Converter={StaticResource NotEmpty}}">
+                        <Label Text="&#xE000;" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
+                        <Label Text="{Binding MaxWeightError}" FontSize="12" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="2" Grid.Column="1">
+                    <Label Text="Max volume (cu ft) *" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                    <Border Stroke="DarkGray" StrokeThickness="0.75" Padding="8,2" StrokeShape="RoundRectangle 8">
+                    <controls:BorderlessEntry Background="Transparent" Text="{Binding MaxVolumeText}" Keyboard="Numeric" MinimumHeightRequest="44" SemanticProperties.Description="Max volume (cu ft)" />
+                    </Border>
+                        <HorizontalStackLayout Spacing="4" IsVisible="{Binding MaxVolumeError, Converter={StaticResource NotEmpty}}">
+                        <Label Text="&#xE000;" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
+                        <Label Text="{Binding MaxVolumeError}" FontSize="12" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+                </Grid>
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Capabilities" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding CapabilityChoices}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CapabilityChoice">
+                                <HorizontalStackLayout Spacing="8" MinimumHeightRequest="44">
+                                    <CheckBox IsChecked="{Binding IsSelected}" VerticalOptions="Center" SemanticProperties.Description="{Binding Label}" />
+                                <Label Text="{Binding Label}" VerticalOptions="Center" HorizontalOptions="Start" Margin="{OnIdiom Default=0, Desktop='-90,0,0,0'}"/>
+                                </HorizontalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Status" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                    <Picker ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding SelectedStatus}" MinimumHeightRequest="44" SemanticProperties.Description="Status" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Notes" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                    <Editor Text="{Binding Notes}" AutoSize="TextChanges" MinimumHeightRequest="60" SemanticProperties.Description="Notes" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+
+        <!-- View actions -->
+        <HorizontalStackLayout Spacing="12" IsVisible="{Binding ShowViewActions}">
+            <Button Text="Edit" Style="{StaticResource PrimaryButton}" Command="{Binding EditCommand}" />
+            <Button Text="Delete" Style="{StaticResource SecondaryButton}" Command="{Binding RequestDeleteCommand}" />
+        </HorizontalStackLayout>
+
+        <!-- Inline delete confirmation (no second dialog) -->
+        <Border Style="{StaticResource Card}" IsVisible="{Binding IsConfirmingDelete}"
+                SemanticProperties.Description="Delete confirmation">
+            <VerticalStackLayout Spacing="10">
+                <Label Text="{Binding DeleteQuestion}" FontFamily="OpenSansSemibold" />
+                <HorizontalStackLayout Spacing="12">
+                    <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelDeleteCommand}" />
+                    <Button Text="Delete" Style="{StaticResource PrimaryButton}" Command="{Binding ConfirmDeleteCommand}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Edit / add actions -->
+        <HorizontalStackLayout Spacing="12" IsVisible="{Binding ShowEditActions}">
+            <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelEditCommand}" />
+            <Button Text="Save" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" />
+        </HorizontalStackLayout>
+    </VerticalStackLayout>
+</ContentView>

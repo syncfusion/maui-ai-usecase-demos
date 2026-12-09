@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:rev="clr-namespace:AIDispatchLoadPlanner.ViewModels.Review"
+             xmlns:shared="clr-namespace:AIDispatchLoadPlanner.Views.Shared"
+             x:Class="AIDispatchLoadPlanner.Views.Review.ReviewBanners"
+             x:DataType="rev:DispatchPlanReviewViewModel">
+    <!-- Messages shared by both layouts: a failed dispatcher action, or a failed alternative-plan request. -->
+    <VerticalStackLayout Spacing="8">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding HasActionMessage}">
+            <shared:AlertRow Severity="Warning" Message="{Binding ActionMessage}" />
+            <Button Grid.Column="1" Text="&#xE5CD;" Style="{StaticResource IconButton}" Command="{Binding DismissActionMessageCommand}"
+                    SemanticProperties.Description="Dismiss message" />
+        </Grid>
+
+        <Border Style="{StaticResource Card}" IsVisible="{Binding HasError}">
+            <VerticalStackLayout Spacing="6">
+                <HorizontalStackLayout Spacing="8">
+                    <Label Text="&#xE000;" Style="{StaticResource IconLabel}" FontSize="20"
+                           TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
+                    <Label Text="{Binding ErrorTitle}" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <Label Text="{Binding ErrorMessage}" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                <Label Text="{Binding ErrorDetail}" Style="{StaticResource SecondaryLabel}" FontSize="12" />
+                <HorizontalStackLayout Spacing="8">
+                    <Button Text="Retry" Style="{StaticResource PrimaryButton}" IsVisible="{Binding ShowRetry}" Command="{Binding GenerateAlternativeCommand}" />
+                    <Button Text="Configure AI" Style="{StaticResource PrimaryButton}" IsVisible="{Binding ShowConfigure}" Command="{Binding ConfigureAiCommand}" />
+                    <Button Text="Dismiss" Style="{StaticResource SecondaryButton}" Command="{Binding DismissErrorCommand}" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+    </VerticalStackLayout>
+</ContentView>

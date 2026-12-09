@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:rev="clr-namespace:AIDispatchLoadPlanner.ViewModels.Review"
+             xmlns:shared="clr-namespace:AIDispatchLoadPlanner.Views.Shared"
+             x:Class="AIDispatchLoadPlanner.Views.Review.ShipmentDetailsView"
+             x:DataType="rev:ShipmentDetailsViewModel">
+    <VerticalStackLayout Spacing="14">
+        <HorizontalStackLayout Spacing="10">
+            <Label Text="{Binding PackageId}" Style="{StaticResource TitleLabel}" VerticalOptions="Center" />
+            <shared:TypeBadge PackageType="{Binding Type}" VerticalOptions="Center" />
+        </HorizontalStackLayout>
+        <Grid ColumnDefinitions="110,*" RowSpacing="8" ColumnSpacing="8">
+            <Grid.RowDefinitions>Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto</Grid.RowDefinitions>
+            <Label Grid.Row="0" Text="Destination" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+            <Label Grid.Row="0" Grid.Column="1" Text="{Binding Destination}" LineBreakMode="WordWrap" />
+            <Label Grid.Row="1" Text="Weight" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+            <Label Grid.Row="1" Grid.Column="1" Text="{Binding WeightText}" LineBreakMode="WordWrap" />
+            <Label Grid.Row="2" Text="Volume" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+            <Label Grid.Row="2" Grid.Column="1" Text="{Binding VolumeText}" LineBreakMode="WordWrap" />
+            <Label Grid.Row="3" Text="Route" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+            <Label Grid.Row="3" Grid.Column="1" Text="{Binding RouteText}" LineBreakMode="WordWrap" />
+            <Label Grid.Row="4" Text="Deadline" Style="{StaticResource SecondaryLabel}" FontSize="13" IsVisible="{Binding HasDeadline}" />
+            <Label Grid.Row="4" Grid.Column="1" Text="{Binding DeadlineText}" LineBreakMode="WordWrap" IsVisible="{Binding HasDeadline}" />
+            <Label Grid.Row="5" Text="Vehicle" Style="{StaticResource SecondaryLabel}" FontSize="13" IsVisible="{Binding HasVehicle}" />
+            <Label Grid.Row="5" Grid.Column="1" Text="{Binding VehicleText}" LineBreakMode="WordWrap" IsVisible="{Binding HasVehicle}" />
+            <Label Grid.Row="6" Text="Stop" Style="{StaticResource SecondaryLabel}" FontSize="13" IsVisible="{Binding HasStop}" />
+            <Label Grid.Row="6" Grid.Column="1" Text="{Binding StopText}" LineBreakMode="WordWrap" IsVisible="{Binding HasStop}" />
+            <Label Grid.Row="7" Text="ETA" Style="{StaticResource SecondaryLabel}" FontSize="13" IsVisible="{Binding HasEta}" />
+            <Label Grid.Row="7" Grid.Column="1" Text="{Binding EtaText}" LineBreakMode="WordWrap" IsVisible="{Binding HasEta}" />
+            <Label Grid.Row="8" Text="Deadline status" Style="{StaticResource SecondaryLabel}" FontSize="13" IsVisible="{Binding HasExpressText}" />
+            <Label Grid.Row="8" Grid.Column="1" Text="{Binding ExpressText}" LineBreakMode="WordWrap" IsVisible="{Binding HasExpressText}" />
+            <Label Grid.Row="9" Text="Status" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+            <Label Grid.Row="9" Grid.Column="1" Text="{Binding StatusText}" LineBreakMode="WordWrap" />
+            <Label Grid.Row="10" Text="Handling" Style="{StaticResource SecondaryLabel}" FontSize="13" IsVisible="{Binding HasHandlingNotes}" />
+            <Label Grid.Row="10" Grid.Column="1" Text="{Binding HandlingNotes}" LineBreakMode="WordWrap" IsVisible="{Binding HasHandlingNotes}" />
+            <Label Grid.Row="11" Text="Notes" Style="{StaticResource SecondaryLabel}" FontSize="13" IsVisible="{Binding HasNotes}" />
+            <Label Grid.Row="11" Grid.Column="1" Text="{Binding Notes}" LineBreakMode="WordWrap" IsVisible="{Binding HasNotes}" />
+        </Grid>
+
+        <Label Text="&#xE3C9; Changed by the dispatcher" FontFamily="MaterialIcons" FontSize="13" IsVisible="{Binding IsDispatcherModified}"
+               TextColor="{AppThemeBinding Light={StaticResource StateBlueLight}, Dark={StaticResource StateBlueDark}}" />
+
+        <VerticalStackLayout Spacing="6" IsVisible="{Binding HasAlerts}">
+            <Label Text="Alerts" FontFamily="OpenSansSemibold" FontSize="13" />
+            <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Alerts}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="rev:AlertItemViewModel"><shared:AlertRow Severity="{Binding Severity}" Message="{Binding Message}" /></DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Spacing="4" IsVisible="{Binding HasConsideration}">
+            <Label Text="&#xE65F; AI suggestion" FontFamily="MaterialIcons" FontSize="12"
+                   TextColor="{AppThemeBinding Light={StaticResource StateBlueLight}, Dark={StaticResource StateBlueDark}}" />
+            <Label Text="{Binding ConsiderationText}" FontSize="13" />
+        </VerticalStackLayout>
+
+        <FlexLayout Wrap="Wrap" IsVisible="{Binding ShowActions}">
+            <Button Text="Planning considerations" Style="{StaticResource SecondaryButton}" Command="{Binding ShowConsiderationsCommand}" Margin="0,0,8,8" />
+            <Button Text="Assign to another vehicle" Style="{StaticResource SecondaryButton}" Command="{Binding AssignCommand}" Margin="0,0,8,8" />
+            <Button Text="Mark for future dispatch" Style="{StaticResource SecondaryButton}" Command="{Binding DeferCommand}" Margin="0,0,8,8" />
+        </FlexLayout>
+        <Button Text="Close" Style="{StaticResource PrimaryButton}" Command="{Binding CloseCommand}" HorizontalOptions="Start" />
+    </VerticalStackLayout>
+</ContentView>
