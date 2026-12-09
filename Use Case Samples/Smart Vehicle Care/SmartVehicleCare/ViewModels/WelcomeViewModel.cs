@@ -311,7 +311,7 @@ public class WelcomeViewModel : INotifyPropertyChanged
             Model           = VehicleModel,
             Variant         = Variant,
             OdometerReading = OdaMeterReading,
-            CreatedDate     = DateTime.Now,
+            CreatedDate     = AppClock.Now,
             IsActive        = true
         };
 
@@ -333,7 +333,7 @@ public class WelcomeViewModel : INotifyPropertyChanged
             Variant = "Sportz",
             OdometerReading = "45230",
             ServiceInterval = "Every 10,000 km",
-            CreatedDate = DateTime.Now,
+            CreatedDate = AppClock.Now,
             IsActive = true
         };
 
@@ -346,7 +346,7 @@ public class WelcomeViewModel : INotifyPropertyChanged
             Variant = "125",
             OdometerReading = "18950",
             ServiceInterval = "Every 5,000 km",
-            CreatedDate = DateTime.Now,
+            CreatedDate = AppClock.Now,
             IsActive = true
         };
 
@@ -357,7 +357,7 @@ public class WelcomeViewModel : INotifyPropertyChanged
         _dataService.AddServiceRecord(car.Id, new ServiceRecord
         {
             ServiceType = "Oil & Filter Change",
-            ServiceDate = DateTime.Today.AddDays(-24),
+            ServiceDate = AppClock.Today.AddDays(-24),
             Workshop = "Hyundai Authorized Service",
             Amount = "₹3200",
             Mileage = "45200 km",
@@ -368,7 +368,7 @@ public class WelcomeViewModel : INotifyPropertyChanged
         _dataService.AddServiceRecord(car.Id, new ServiceRecord
         {
             ServiceType = "Brake Inspection",
-            ServiceDate = DateTime.Today.AddDays(-61),
+            ServiceDate = AppClock.Today.AddDays(-61),
             Workshop = "City Auto Works",
             Amount = "₹1850",
             Mileage = "44600 km",
@@ -379,7 +379,7 @@ public class WelcomeViewModel : INotifyPropertyChanged
         _dataService.AddServiceRecord(car.Id, new ServiceRecord
         {
             ServiceType = "Tyre Rotation",
-            ServiceDate = DateTime.Today.AddDays(-97),
+            ServiceDate = AppClock.Today.AddDays(-97),
             Workshop = "WheelCare Center",
             Amount = "₹1600",
             Mileage = "44120 km",
@@ -390,7 +390,7 @@ public class WelcomeViewModel : INotifyPropertyChanged
         _dataService.AddServiceRecord(car.Id, new ServiceRecord
         {
             ServiceType = "Battery Health Check",
-            ServiceDate = DateTime.Today.AddDays(-150),
+            ServiceDate = AppClock.Today.AddDays(-150),
             Workshop = "AutoCare Plus",
             Amount = "₹1300",
             Mileage = "43680 km",
@@ -401,7 +401,7 @@ public class WelcomeViewModel : INotifyPropertyChanged
         _dataService.AddServiceRecord(car.Id, new ServiceRecord
         {
             ServiceType = "Cabin Filter Replacement",
-            ServiceDate = DateTime.Today.AddDays(-260),
+            ServiceDate = AppClock.Today.AddDays(-260),
             Workshop = "City Auto Works",
             Amount = "₹950",
             Mileage = "43210 km",
@@ -411,7 +411,7 @@ public class WelcomeViewModel : INotifyPropertyChanged
 
         _dataService.AddFuelEntry(car.Id, new FuelEntry
         {
-            FuelDate = DateTime.Today.AddDays(-7),
+            FuelDate = AppClock.Today.AddDays(-7),
             FuelType = "Petrol",
             Station = "Shell Rajaji Nagar",
             LitresFilled = 30,
@@ -422,7 +422,7 @@ public class WelcomeViewModel : INotifyPropertyChanged
 
         _dataService.AddFuelEntry(car.Id, new FuelEntry
         {
-            FuelDate = DateTime.Today.AddDays(-19),
+            FuelDate = AppClock.Today.AddDays(-19),
             FuelType = "Petrol",
             Station = "HP Fuel Point",
             LitresFilled = 28,
@@ -433,7 +433,7 @@ public class WelcomeViewModel : INotifyPropertyChanged
 
         _dataService.AddFuelEntry(car.Id, new FuelEntry
         {
-            FuelDate = DateTime.Today.AddDays(-41),
+            FuelDate = AppClock.Today.AddDays(-41),
             FuelType = "Petrol",
             Station = "Reliance Fuel",
             LitresFilled = 32,
@@ -444,7 +444,7 @@ public class WelcomeViewModel : INotifyPropertyChanged
 
         _dataService.AddFuelEntry(car.Id, new FuelEntry
         {
-            FuelDate = DateTime.Today.AddDays(-68),
+            FuelDate = AppClock.Today.AddDays(-68),
             FuelType = "Petrol",
             Station = "Indian Oil - Purasawalkam",
             LitresFilled = 29,
@@ -455,7 +455,7 @@ public class WelcomeViewModel : INotifyPropertyChanged
 
         _dataService.AddFuelEntry(car.Id, new FuelEntry
         {
-            FuelDate = DateTime.Today.AddDays(-112),
+            FuelDate = AppClock.Today.AddDays(-112),
             FuelType = "Petrol",
             Station = "Bharat Petroleum - Koyambedu",
             LitresFilled = 31,
@@ -468,7 +468,7 @@ public class WelcomeViewModel : INotifyPropertyChanged
         {
             Title = "Oil Change",
             ReminderType = "Service",
-            DueDate = DateTime.Today.AddDays(15),
+            DueDate = AppClock.Today.AddDays(15),
             Priority = "High"
         });
 
@@ -476,7 +476,7 @@ public class WelcomeViewModel : INotifyPropertyChanged
         {
             Title = "Tyre Pressure Check",
             ReminderType = "Inspection",
-            DueDate = DateTime.Today.AddDays(20),
+            DueDate = AppClock.Today.AddDays(20),
             Priority = "High"
         });
 
@@ -484,7 +484,7 @@ public class WelcomeViewModel : INotifyPropertyChanged
         {
             Title = "Brake Check",
             ReminderType = "Inspection",
-            DueDate = DateTime.Today.AddDays(32),
+            DueDate = AppClock.Today.AddDays(32),
             Priority = "Medium"
         });
 
@@ -492,7 +492,7 @@ public class WelcomeViewModel : INotifyPropertyChanged
         {
             Title = "Wheel Alignment Check",
             ReminderType = "Inspection",
-            DueDate = DateTime.Today.AddDays(18),
+            DueDate = AppClock.Today.AddDays(18),
             Priority = "High"
         });
 
@@ -500,14 +500,14 @@ public class WelcomeViewModel : INotifyPropertyChanged
         {
             Title = "General Service Due",
             ReminderType = "Service",
-            DueDate = DateTime.Today.AddDays(45),
+            DueDate = AppClock.Today.AddDays(45),
             Priority = "Medium"
         });
 
         _dataService.AddServiceRecord(bike.Id, new ServiceRecord
         {
             ServiceType = "General Service",
-            ServiceDate = DateTime.Today.AddDays(-95),
+            ServiceDate = AppClock.Today.AddDays(-95),
             Workshop = "Two Wheeler Care",
             Amount = "₹1800",
             Mileage = "18650 km",
@@ -517,7 +517,7 @@ public class WelcomeViewModel : INotifyPropertyChanged
 
         _dataService.AddFuelEntry(bike.Id, new FuelEntry
         {
-            FuelDate = DateTime.Today.AddDays(-5),
+            FuelDate = AppClock.Today.AddDays(-5),
             FuelType = "Petrol",
             Station = "Bharath Fuel Hub",
             LitresFilled = 6.2,
@@ -530,7 +530,7 @@ public class WelcomeViewModel : INotifyPropertyChanged
         {
             Title = "Service Reminder",
             ReminderType = "Service",
-            DueDate = DateTime.Today.AddDays(24),
+            DueDate = AppClock.Today.AddDays(24),
             Priority = "Medium"
         });
 

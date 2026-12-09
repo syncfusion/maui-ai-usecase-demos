@@ -40,7 +40,6 @@ namespace SmartVehicleCare
             builder.Services.AddSingleton<MainViewModel>();
             builder.Services.AddSingleton<VehicleCenterViewModel>();
             builder.Services.AddSingleton<AIAssistViewModel>();
-            builder.Services.AddSingleton<SettingsViewModel>();
             builder.Services.AddSingleton<SplashPage>();
             builder.Services.AddSingleton<WelcomePage>();
             builder.Services.AddSingleton<MainPage>();

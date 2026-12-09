@@ -229,7 +229,7 @@ public class AIAssistViewModel : INotifyPropertyChanged
         if (services.Any())
         {
             var latest = services.First();
-            var daysSince = (DateTime.Today - latest.ServiceDate).TotalDays;
+            var daysSince = (AppClock.Today - latest.ServiceDate).TotalDays;
             if (daysSince > 180)
             {
                 RecentInsights.Add(new AIRecentInsight
@@ -301,7 +301,7 @@ public class AIAssistViewModel : INotifyPropertyChanged
         // Service score (40% weight)
         if (services.Any())
         {
-            var days = (DateTime.Today - services.First().ServiceDate).TotalDays;
+            var days = (AppClock.Today - services.First().ServiceDate).TotalDays;
             double score = days > 365 ? 20 : days > 180 ? 50 : days > 90 ? 80 : 100;
             categories.Add((score, 40));
         }
@@ -309,7 +309,7 @@ public class AIAssistViewModel : INotifyPropertyChanged
         // Reminder score (15% weight)
         if (reminders.Any())
         {
-            var overdue = reminders.Count(r => r.DueDate.Date < DateTime.Today);
+            var overdue = reminders.Count(r => r.DueDate.Date < AppClock.Today);
             double score = overdue == 0 ? 90 : 60;
             categories.Add((score, 15));
         }
@@ -317,7 +317,7 @@ public class AIAssistViewModel : INotifyPropertyChanged
         // Fuel score (10% weight)
         if (fuels.Any())
         {
-            var recentFuelCount = fuels.Count(f => f.FuelDate >= DateTime.Today.AddDays(-30));
+            var recentFuelCount = fuels.Count(f => f.FuelDate >= AppClock.Today.AddDays(-30));
             double score = recentFuelCount >= 2 ? 90 : recentFuelCount == 1 ? 70 : 50;
             categories.Add((score, 10));
         }
@@ -356,7 +356,7 @@ public class AIAssistViewModel : INotifyPropertyChanged
         // Format reminders
         var reminderStatus = reminders.Any()
             ? string.Join("\n", reminders.Select(r => {
-                var status = r.DueDate.Date < DateTime.Today ? "OVERDUE" : r.DueDate.Date <= DateTime.Today.AddDays(7) ? "DUE SOON" : "UPCOMING";
+                var status = r.DueDate.Date < AppClock.Today ? "OVERDUE" : r.DueDate.Date <= AppClock.Today.AddDays(7) ? "DUE SOON" : "UPCOMING";
                 return $"- {r.Title} ({r.ReminderType}): {status} - {r.DueDate:dd MMM yyyy}";
             }))
             : "- No reminders";
@@ -387,8 +387,6 @@ User Query: {requestText}
         IsGeneratingResponse = true;
         try
         {
-            // Restore persisted AI config (key/endpoint/deployment) before the call.
-            await AzureOpenAIService.EnsureApiKeyLoadedAsync();
             _requestCts?.Cancel();
             _requestCts = new CancellationTokenSource();
             var aiText = await _ai.GetResultsFromAI(vehicleInfo, systemMsg, cancellationToken: _requestCts.Token);
@@ -400,7 +398,7 @@ User Query: {requestText}
             {
                 Text = requestText,
                 IsRequested = true,
-                DateTime = DateTime.Now
+                DateTime = AppClock.Now
             };
 
             AssistItems.Add(new AssistItem
@@ -408,7 +406,7 @@ User Query: {requestText}
                 Text        = aiText,
                 IsRequested = false,
                 RequestItem = requestItem,
-                DateTime    = DateTime.Now,
+                DateTime    = AppClock.Now,
             });
 
             OnPropertyChanged(nameof(HasChatItems));

@@ -864,7 +864,7 @@
                                               <Label Grid.Row="1" Text="AI insights are not configured" FontSize="15" FontAttributes="Bold"
                                                   HorizontalTextAlignment="Center" HorizontalOptions="Center"
                                                   TextColor="{AppThemeBinding Light=#0C4A6E, Dark=#EDF6FF}"/>
-                                              <Label Grid.Row="2" Text="Add an Azure OpenAI key in Settings to unlock personalized spending trends, cost insights, and recommendations."
+                                              <Label Grid.Row="2" Text="Set the API_KEY environment variable and restart the app to unlock personalized spending trends, cost insights, and recommendations."
                                                   FontSize="12" LineBreakMode="WordWrap" HorizontalTextAlignment="Center"
                                                   HorizontalOptions="Center" TextColor="{AppThemeBinding Light=#075985, Dark=#9DB7D2}"/>
                                              </Grid>
@@ -1018,7 +1018,7 @@
                                          <Label Grid.Row="1" Text="AI insights are not configured" FontSize="13" FontAttributes="Bold"
                                              HorizontalTextAlignment="Center" HorizontalOptions="Center"
                                              TextColor="{AppThemeBinding Light=#0C4A6E, Dark=#EDF6FF}"/>
-                                         <Label Grid.Row="2" Text="Add an Azure OpenAI key in Settings to unlock personalized spending trends, cost insights, and recommendations."
+                                         <Label Grid.Row="2" Text="Set the API_KEY environment variable and restart the app to unlock personalized spending trends, cost insights, and recommendations."
                                              FontSize="11" LineBreakMode="WordWrap" HorizontalTextAlignment="Center"
                                              HorizontalOptions="Center" TextColor="{AppThemeBinding Light=#075985, Dark=#9DB7D2}"/>
                                      </Grid>
@@ -1166,7 +1166,7 @@
                                                    TextColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}">
                                                 <Label.Triggers>
                                                     <DataTrigger TargetType="Label" Binding="{Binding IsApiKeyMissing}" Value="True">
-                                                        <Setter Property="Text" Value="Add your Azure OpenAI key in Settings to enable nearby search"/>
+                                                        <Setter Property="Text" Value="Set the API_KEY environment variable to enable nearby search"/>
                                                     </DataTrigger>
                                                     <DataTrigger TargetType="Label" Binding="{Binding IsApiKeyMissing}" Value="False">
                                                         <Setter Property="Text" Value="Pull to refresh or check your location"/>
@@ -1331,7 +1331,7 @@
                                                TextColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}">
                                             <Label.Triggers>
                                                 <DataTrigger TargetType="Label" Binding="{Binding IsApiKeyMissing}" Value="True">
-                                                    <Setter Property="Text" Value="Add your Azure OpenAI key in Settings to enable nearby search"/>
+                                                    <Setter Property="Text" Value="Set the API_KEY environment variable to enable nearby search"/>
                                                 </DataTrigger>
                                                 <DataTrigger TargetType="Label" Binding="{Binding IsApiKeyMissing}" Value="False">
                                                     <Setter Property="Text" Value="Pull to refresh or check your location"/>

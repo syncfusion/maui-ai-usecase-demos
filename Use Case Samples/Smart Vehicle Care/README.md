@@ -34,9 +34,9 @@ The app loads saved data at startup and guides the user through creating a car o
 
 Maintenance and Schedule tabs show service and fuel records, expense charts, and reminders. Users can add or edit service, fuel, and schedule entries. The scheduler supports Month, Week, and Day views; a forecast estimates the next service date and mileage.
 
-### Maps and Settings
+### Maps, Theme, and Sign Out
 
-Nearby fuel stations and service centers appear on an OpenStreetMap map with selectable pins. Location permission is requested; denial uses a fixed default location. Settings supports theme selection and AI endpoint, key, and deployment values. Vehicle records are JSON in `Preferences`; the API key is in `SecureStorage`.
+Nearby fuel stations and service centers appear on an OpenStreetMap map with selectable pins. Location permission is requested; denial uses a fixed default location. The app bar has a theme toggle next to the vehicle selector, and the sidebar (or bottom bar on mobile) has Sign out, which returns to the welcome page. AI credentials come from environment variables, not from the app. Vehicle records are JSON in `Preferences`.
 
 ### Responsive Navigation
 
@@ -62,13 +62,15 @@ Nearby-place requests first query Overpass, then use Azure-generated places when
 
 ### Provider and Storage
 
-`AzureOpenAIService` uses Azure OpenAI chat completions. Settings supply the endpoint, key, and deployment. The API key is stored in `SecureStorage`; endpoint and deployment are in `Preferences`. `VehicleDataService` manages vehicle records, and `ServiceCenterDataHelper` supports nearby place data.
+`AzureOpenAIService` calls an OpenAI-compatible chat completions endpoint (Azure OpenAI, OpenAI, or another compatible API). It reads `API_ENDPOINT`, `API_KEY`, and `API_DEPLOYMENT_NAME` from environment variables. `VehicleDataService` manages vehicle records, and `ServiceCenterDataHelper` supports nearby place data.
+
+All dates come from `AppClock`, which is fixed to 8 December 2026 so the demo data, overdue checks, and AI day counts stay the same on every run.
 
 ### Application Architecture
 
 | Component | Purpose |
 | --- | --- |
-| Views and ViewModels | Dashboard, assistant, vehicle center, settings, and forms. |
+| Views and ViewModels | Dashboard, assistant, vehicle center, and forms. |
 | `AzureOpenAIService` | Live chat and insight requests. |
 | `VehicleDataService` | Vehicle, maintenance, fuel, and schedule data. |
 | `ServiceCenterDataHelper` | Nearby place lookup and fallback data. |
@@ -102,7 +104,21 @@ Nearby-place requests first query Overpass, then use Azure-generated places when
 
 ### Configure AI and Licensing
 
-Enter the API key, endpoint, and deployment in Settings. The endpoint is the Azure AI Foundry `/openai/v1` base endpoint; the default deployment is `gpt-5-mini`. Set `SYNCFUSION_LICENSE_KEY` before launch for license registration. Do not commit keys.
+Set these environment variables. Never put real keys in source code or commit them.
+
+| Variable | Value |
+| --- | --- |
+| `API_ENDPOINT` | Your API base URL. For Azure OpenAI, use the resource host, for example `https://<resource>.openai.azure.com`; the `/openai/v1/` path is added automatically. Other compatible APIs use their base URL as given. |
+| `API_KEY` | Your API key. |
+| `API_DEPLOYMENT_NAME` | Your model or deployment name. |
+
+- **Windows (persistent):** Open Windows Search, choose *Edit environment variables for your account*, add the three variables under User variables, then restart Visual Studio or your editor.
+- **Windows (PowerShell, this session only):** `$env:API_ENDPOINT = "<endpoint>"`, `$env:API_KEY = "<key>"`, `$env:API_DEPLOYMENT_NAME = "<deployment>"`, then build and run from the same window.
+- **Windows (Command Prompt, this session only):** `set API_ENDPOINT=<endpoint>`, `set API_KEY=<key>`, `set API_DEPLOYMENT_NAME=<deployment>`, then build and run from the same window.
+- **macOS (persistent):** add `export API_ENDPOINT="<endpoint>"`, `export API_KEY="<key>"`, and `export API_DEPLOYMENT_NAME="<deployment>"` to `~/.zshrc`, run `source ~/.zshrc`, then start the editor from a new Terminal.
+- **macOS (Terminal, this session only):** run the three `export` commands in the same Terminal window, then build and run from it.
+
+Restart the IDE or editor after you add or change variables. Set `SYNCFUSION_LICENSE_KEY` before launch for license registration.
 
 ### Restore, Build, and Run
 
@@ -121,7 +137,7 @@ Use the Windows target on Windows. iOS and Mac Catalyst require macOS. Explore w
 
 ### Troubleshooting and Documentation
 
-- **AI unavailable:** Enter API key, endpoint, and deployment in Settings.
+- **AI unavailable:** Set `API_ENDPOINT`, `API_KEY`, and `API_DEPLOYMENT_NAME` as described above, then restart the app.
 - **Sample places shown:** Grant location permission and check network; fallback places are labeled.
 - **Records missing:** App data and preferences are local and may be cleared with app data.
 - **License watermark:** Set `SYNCFUSION_LICENSE_KEY`.
