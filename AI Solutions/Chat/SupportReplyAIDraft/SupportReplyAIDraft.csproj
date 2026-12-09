@@ -9,7 +9,7 @@
     <SingleProject>true</SingleProject>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <ApplicationTitle>Support Reply AI Draft</ApplicationTitle>
+    <ApplicationTitle>AI-Powered Reply Drafting in .NET MAUI Chat</ApplicationTitle>
     <ApplicationId>com.syncfusion.supportreplyaidraft</ApplicationId>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
