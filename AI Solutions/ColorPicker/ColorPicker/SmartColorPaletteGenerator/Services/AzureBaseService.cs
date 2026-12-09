@@ -14,9 +14,9 @@ namespace SmartColorPaletteGenerator
     /// </summary>
     public abstract class AzureBaseService
     {
-		protected static readonly string endpoint = "https://ai284466.openai.azure.com/";
-		protected static readonly string deploymentName = "gpt-5.1";
-		protected static readonly string key = "6lKtUfLBBF9uYBfudVmHEcAD8VS9jh96J43cZbj6ki2F1ox2cSILJQQJ99CJACYeBjFXJ3w3AAABACOGeWPi";
+		protected static readonly string endpoint = "AZURE_OPENAI_ENDPOINT";
+		protected static readonly string deploymentName = "AZURE_OPENAI_DEPLOYMENT";
+		protected static readonly string key = "AZURE_OPENAI_KEY";
 		private const string apiVersion = "2024-06-01";
 
         private static readonly HttpClient _httpClient = CreateHttpClient();
