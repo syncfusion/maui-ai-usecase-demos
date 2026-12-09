@@ -15,16 +15,22 @@
                Style="{StaticResource SecondaryLabel}" FontSize="13" />
                 <VerticalStackLayout Spacing="2">
                     <Label Text="Endpoint (https) *" Style="{StaticResource SecondaryLabel}" FontSize="13" />
-            <controls:BorderlessEntry Background="Transparent" Text="{Binding Endpoint}" Keyboard="Url" Placeholder="https://your-resource.openai.azure.com/openai/v1" MinimumHeightRequest="44" SemanticProperties.Description="Endpoint (https)" />
-                </VerticalStackLayout>
+		            <Border Stroke="DarkGray" StrokeThickness="0.75" Padding="8,2" StrokeShape="RoundRectangle 8">
+		                <controls:BorderlessEntry Background="Transparent" Text="{Binding Endpoint}" Keyboard="Url" Placeholder="https://your-resource.openai.azure.com/openai/v1" MinimumHeightRequest="44" SemanticProperties.Description="Endpoint (https)" />
+		            </Border>
+		        </VerticalStackLayout>
                 <VerticalStackLayout Spacing="2">
                     <Label Text="API key" Style="{StaticResource SecondaryLabel}" FontSize="13" />
-            <controls:BorderlessEntry Background="Transparent" Text="{Binding ApiKey}" IsPassword="True" MinimumHeightRequest="44" SemanticProperties.Description="API key" />
-                </VerticalStackLayout>
+		            <Border Stroke="DarkGray" StrokeThickness="0.75" Padding="8,2" StrokeShape="RoundRectangle 8">
+		                <controls:BorderlessEntry Background="Transparent" Text="{Binding ApiKey}" IsPassword="True" MinimumHeightRequest="44" SemanticProperties.Description="API key" />
+		            </Border>
+		        </VerticalStackLayout>
                 <VerticalStackLayout Spacing="2">
                     <Label Text="Deployment (model) *" Style="{StaticResource SecondaryLabel}" FontSize="13" />
-            <controls:BorderlessEntry Background="Transparent" Text="{Binding Deployment}" MinimumHeightRequest="44" SemanticProperties.Description="Deployment (model)" />
-                </VerticalStackLayout>
+		            <Border Stroke="DarkGray" StrokeThickness="0.75" Padding="8,2" StrokeShape="RoundRectangle 8">
+		                <controls:BorderlessEntry Background="Transparent" Text="{Binding Deployment}" MinimumHeightRequest="44" SemanticProperties.Description="Deployment (model)" />
+		            </Border>
+		        </VerticalStackLayout>
         <HorizontalStackLayout Spacing="12">
             <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" />
             <Button Text="Save" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}" />
