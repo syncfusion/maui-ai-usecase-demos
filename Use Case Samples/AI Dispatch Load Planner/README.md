@@ -80,7 +80,7 @@ The app accepts an Azure OpenAI-compatible endpoint. The endpoint should normall
 | `AIDISPATCH_ENDPOINT` | yes | Azure OpenAI-compatible endpoint, for example `https://your-resource.openai.azure.com/openai/v1`. |
 | `AIDISPATCH_API_KEY` | yes | API key for the configured AI endpoint. |
 | `AIDISPATCH_DEPLOYMENT` | yes | Model or deployment name, for example `gpt-4o-mini`. |
-| `SYNCFUSION_LICENSE_KEY` | no | Syncfusion license key used to remove the license banner where required. |
+| `SYNCFUSION_LICENSE_KEY` | no | Syncfusion license key used to remove the license banner. Read on Windows and Mac Catalyst only. |
 
 On Windows and Mac Catalyst, the first launch can import the three `AIDISPATCH_*` values into secure storage. On mobile platforms, configure the values in the app because process environment variables are not available. The AI request timeout is fixed at two minutes in the AI client.
 
@@ -121,8 +121,6 @@ The UI presents a three-stage workflow:
 1. **Package Intake** — Review and edit packages and vehicles.
 2. **Dispatch Plan Review** — Inspect AI suggestions, capacity, timing, alerts, and alternatives; make human-controlled changes.
 3. **Approved Dispatch Plan** — View a read-only manifest grouped by vehicle and export or print it.
-
-Suggested visual summary: a responsive logistics dashboard with package cards, a vehicle-capacity rail, blocking and warning alerts, review dialogs, and a grouped final manifest.
 
 ![AIDispatchLoadPlannerDemo](AIDispatchLoadPlannerDemo.gif)
 
@@ -189,4 +187,4 @@ Suggested visual summary: a responsive logistics dashboard with package cards, a
 
 ## License
 
-This sample is provided under the repository's applicable license and vendor terms. No repository `LICENSE` file was found alongside this sample; verify the repository licensing terms before redistribution. Syncfusion controls and any AI provider are subject to their own licenses and service terms.
+Syncfusion controls and any AI provider are subject to their own licenses and service terms.

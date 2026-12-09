@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<TargetFrameworks>net10.0-android</TargetFrameworks>
@@ -53,14 +53,6 @@
 		<PackageReference Include="Syncfusion.Maui.Gauges" Version="35.2.15" />
 		<PackageReference Include="Syncfusion.Maui.Popup" Version="35.2.15" />
 		<PackageReference Include="Syncfusion.Maui.BottomSheet" Version="35.2.15" />
-		<PackageReference Include="Syncfusion.Maui.Inputs" Version="35.2.15" />
-		<PackageReference Include="Syncfusion.Maui.Picker" Version="35.2.15" />
-	</ItemGroup>
-
-	<ItemGroup>
-	  <MauiXaml Update="AppShell.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
 	</ItemGroup>
 
 </Project>
