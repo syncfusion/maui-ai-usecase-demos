@@ -35,9 +35,11 @@ internal class AzureOpenAIService
             ? BaseEndpoint[..^ChatCompletionsSuffix.Length]
             : BaseEndpoint;
 
+        // A trailing slash is required: otherwise "chat/completions" replaces the last segment
+        // (for example "/openai/v1" becomes "/openai/chat/completions" and returns 404).
         return new OpenAIClient(
                 new ApiKeyCredential(ApiKey),
-                new OpenAIClientOptions { Endpoint = new Uri(endpoint) })
+                new OpenAIClientOptions { Endpoint = new Uri(endpoint.TrimEnd('/') + "/") })
             .GetChatClient(DeploymentName)
             .AsIChatClient();
     });
