@@ -42,7 +42,7 @@ public class AddFuelViewModel : INotifyPropertyChanged
 
     #region Date
     private bool _isFuelDateSet;
-    private DateTime _fuelDate = DateTime.Today;
+    private DateTime _fuelDate = AppClock.Today;
     public DateTime FuelDate
     {
         get => _fuelDate;
@@ -212,7 +212,7 @@ public class AddFuelViewModel : INotifyPropertyChanged
     {
         _selectedFuelType  = string.Empty;
         _isFuelDateSet     = false;
-        _fuelDate          = DateTime.Today;
+        _fuelDate          = AppClock.Today;
         _station           = string.Empty;
         _litresFilled      = string.Empty;
         _costPerLitre      = string.Empty;

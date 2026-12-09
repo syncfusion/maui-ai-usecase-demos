@@ -8,41 +8,27 @@ using System.Windows.Input;
 
 namespace SmartVehicleCare.ViewModels;
 
-public enum NavSection { Dashboard, VehicleCenter, AIAssist, ServiceCenter, Settings }
+public enum NavSection { Dashboard, VehicleCenter, AIAssist, ServiceCenter }
 
 public class MainViewModel : INotifyPropertyChanged
 {
     private NavSection _currentSection = NavSection.Dashboard;
-    private bool _hasSkippedApiKeyThisSession;
 
     public VehicleCenterViewModel VehicleCenterViewModel { get; }
     public AIAssistViewModel AIAssistViewModel { get; }
-    public SettingsViewModel SettingsViewModel { get; }
     public AddVehicleViewModel AddVehicleViewModel { get; }
 
-    // ── API Key Gate ──────────────────────────────────────────────────────────
+    // ── Sign out & theme ──────────────────────────────────────────────────────
 
-    private bool _isApiKeyPromptVisible;
-    public bool IsApiKeyPromptVisible
-    {
-        get => _isApiKeyPromptVisible;
-        set => SetProperty(ref _isApiKeyPromptVisible, value);
-    }
+    /// <summary>Raised when the user signs out; the view navigates back to the welcome page.</summary>
+    public event Action? OnSignOutRequested;
 
-    private string _promptApiKeyEntry = string.Empty;
-    public string PromptApiKeyEntry
-    {
-        get => _promptApiKeyEntry;
-        set => SetProperty(ref _promptApiKeyEntry, value);
-    }
-
-    public ICommand PromptSaveApiKeyCommand { get; }
-    public ICommand PromptSkipApiKeyCommand { get; }
+    public ICommand SignOutCommand { get; }
+    public ICommand ToggleThemeCommand { get; }
     public ICommand ShowDashboardCommand { get; }
     public ICommand ShowVehicleCenterCommand { get; }
     public ICommand ShowAIAssistCommand { get; }
     public ICommand ShowServiceCenterCommand { get; }
-    public ICommand ShowSettingsCommand { get; }
     public ICommand CloseAddVehicleCommand { get; }
 
     public void ResetToDashboard()
@@ -50,47 +36,34 @@ public class MainViewModel : INotifyPropertyChanged
         CurrentSection = NavSection.Dashboard;
     }
 
-    internal async Task CheckApiKeyPromptAsync()
+    private static bool IsDarkThemeActive => Application.Current?.RequestedTheme == AppTheme.Dark;
+
+    // Shows the theme the button switches to: moon in light mode, sun in dark mode.
+    public string ThemeIcon => IsDarkThemeActive ? "\uE518" : "\uE51C";
+
+    private void ToggleTheme()
     {
-        // Load the key from storage first so we don't race against the App startup fire-and-forget
-        await AzureOpenAIService.LoadApiKeyFromStorageAsync();
-        // Removed Task.Delay(800) race hack - now using proper async initialization
-        if (!AzureOpenAIService.HasApiKey && !_hasSkippedApiKeyThisSession)
-            IsApiKeyPromptVisible = true;
+        if (Application.Current is not { } app) return;
+        app.UserAppTheme = IsDarkThemeActive ? AppTheme.Light : AppTheme.Dark;
+        OnPropertyChanged(nameof(ThemeIcon));
     }
 
     public MainViewModel(
         VehicleCenterViewModel vehicleCenterViewModel,
         AIAssistViewModel aiAssistViewModel,
-        SettingsViewModel settingsViewModel,
         AddVehicleViewModel addVehicleViewModel)
     {
         VehicleCenterViewModel = vehicleCenterViewModel;
         AIAssistViewModel = aiAssistViewModel;
-        SettingsViewModel = settingsViewModel;
         AddVehicleViewModel = addVehicleViewModel;
 
         ShowDashboardCommand = new Command(() => CurrentSection = NavSection.Dashboard);
         ShowVehicleCenterCommand = new Command(() => CurrentSection = NavSection.VehicleCenter);
         ShowAIAssistCommand = new Command(() => CurrentSection = NavSection.AIAssist);
         ShowServiceCenterCommand = new Command(() => CurrentSection = NavSection.ServiceCenter);
-        ShowSettingsCommand = new Command(() => CurrentSection = NavSection.Settings);
+        SignOutCommand = new Command(() => OnSignOutRequested?.Invoke());
+        ToggleThemeCommand = new Command(ToggleTheme);
         CloseAddVehicleCommand = new Command(HandleCloseAddVehicle);
-
-        PromptSaveApiKeyCommand = new Command(async () =>
-        {
-            if (!string.IsNullOrWhiteSpace(_promptApiKeyEntry))
-                await AzureOpenAIService.SaveApiKeyToStorageAsync(_promptApiKeyEntry);
-            PromptApiKeyEntry = string.Empty;
-            IsApiKeyPromptVisible = false;
-            _hasSkippedApiKeyThisSession = true;
-        });
-
-        PromptSkipApiKeyCommand = new Command(() =>
-        {
-            IsApiKeyPromptVisible = false;
-            _hasSkippedApiKeyThisSession = true;
-        });
 
         OilChangeCommand = new Command(() => OnShowOilChangeAlert?.Invoke(BuildOilChangeSummary()));
         LastFuelCommand = new Command(() => OnShowLastFuelAlert?.Invoke(BuildLastFuelSummary()));
@@ -113,14 +86,9 @@ public class MainViewModel : INotifyPropertyChanged
         AddVehicleViewModel.OnAddVehicleRequested += HandleAddVehicle;
         AddVehicleViewModel.OnCloseRequested += HandleCloseAddVehicle;
 
-        // Re-run AI features when the API key is saved or cleared in Settings
-        AzureOpenAIService.ApiKeyChanged += () =>
-            MainThread.BeginInvokeOnMainThread(() =>
-            {
-                var vid = _selectedVehicle?.Id ?? 0;
-                _ = RefreshAiInsightsAsync(vid);
-                _ = RefreshAiHealthSummaryAsync(vid);
-            });
+        // Keep the theme icon in step when the system theme changes while UserAppTheme is unspecified.
+        if (Application.Current is { } app)
+            app.RequestedThemeChanged += (_, _) => OnPropertyChanged(nameof(ThemeIcon));
 
         // Keep the dashboard synchronized with the in-memory demo session.
         VehicleDataService.Instance.ModeChanged += OnDataModeChanged;
@@ -200,7 +168,7 @@ public class MainViewModel : INotifyPropertyChanged
             Model = AddVehicleViewModel.Model,
             Variant = AddVehicleViewModel.Variant,
             OdometerReading = AddVehicleViewModel.OdaMeterReading,
-            CreatedDate = DateTime.Now,
+            CreatedDate = AppClock.Now,
             IsActive = true
         };
 
@@ -249,12 +217,10 @@ public class MainViewModel : INotifyPropertyChanged
                 OnPropertyChanged(nameof(IsVehicleCenterVisible));
                 OnPropertyChanged(nameof(IsAIAssistVisible));
                 OnPropertyChanged(nameof(IsServiceCenterVisible));
-                OnPropertyChanged(nameof(IsSettingsVisible));
                 OnPropertyChanged(nameof(IsDashNavActive));
                 OnPropertyChanged(nameof(IsVehicleNavActive));
                 OnPropertyChanged(nameof(IsAINavActive));
                 OnPropertyChanged(nameof(IsServiceNavActive));
-                OnPropertyChanged(nameof(IsSettingsNavActive));
                 OnPropertyChanged(nameof(PageTitle));
                 OnPropertyChanged(nameof(IsAddVehicleButtonVisible));
                 OnPropertyChanged(nameof(IsMobileAddVehicleButtonVisible));
@@ -276,12 +242,10 @@ public class MainViewModel : INotifyPropertyChanged
     public bool IsVehicleCenterVisible => CurrentSection == NavSection.VehicleCenter;
     public bool IsAIAssistVisible => CurrentSection == NavSection.AIAssist;
     public bool IsServiceCenterVisible => CurrentSection == NavSection.ServiceCenter;
-    public bool IsSettingsVisible => CurrentSection == NavSection.Settings;
     public bool IsDashNavActive => CurrentSection == NavSection.Dashboard;
     public bool IsVehicleNavActive => CurrentSection == NavSection.VehicleCenter;
     public bool IsAINavActive => CurrentSection == NavSection.AIAssist;
     public bool IsServiceNavActive => CurrentSection == NavSection.ServiceCenter;
-    public bool IsSettingsNavActive => CurrentSection == NavSection.Settings;
     // Show header for all sections including AI Assist (with vehicle selector)
     public bool IsDesktopHeaderVisible =>
         (DeviceInfo.Platform == DevicePlatform.WinUI || DeviceInfo.Platform == DevicePlatform.MacCatalyst);
@@ -349,7 +313,6 @@ public class MainViewModel : INotifyPropertyChanged
         NavSection.VehicleCenter => "Vehicle center",
         NavSection.AIAssist => "AI Assist",
         NavSection.ServiceCenter => "Service centers",
-        NavSection.Settings => "Settings",
         _ => "Vehicle command center"
     };
     public bool IsAddVehicleButtonVisible => CurrentSection == NavSection.Dashboard;
@@ -374,7 +337,7 @@ public class MainViewModel : INotifyPropertyChanged
             var records = VehicleDataService.Instance.GetServiceRecords(_selectedVehicle.Id);
             if (!records.Any()) return "No service records";
             var latest = records.OrderByDescending(r => r.ServiceDate).First();
-            var diff = DateTime.Today - latest.ServiceDate;
+            var diff = AppClock.Today - latest.ServiceDate;
             if (diff.TotalDays < 1) return "Serviced today";
             var daysSinceService = (int)diff.TotalDays;
             return $"Last service: {daysSinceService} day{(daysSinceService == 1 ? string.Empty : "s")} ago";
@@ -420,7 +383,7 @@ public class MainViewModel : INotifyPropertyChanged
                 _ => 90
             };
             var dueDate = latest.ServiceDate.AddDays(intervalDays);
-            var daysLeft = (dueDate - DateTime.Today).TotalDays;
+            var daysLeft = (dueDate - AppClock.Today).TotalDays;
             if (daysLeft < 0) return "Overdue";
             if (daysLeft == 0) return "Due today";
             if (daysLeft <= 30) return $"In {(int)daysLeft} days";
@@ -432,7 +395,7 @@ public class MainViewModel : INotifyPropertyChanged
     {
         get
         {
-            var month = DateTime.Today;
+            var month = AppClock.Today;
             var vehicleId = _selectedVehicle?.Id ?? 0;
             var fuel = VehicleDataService.Instance.GetFuelEntries(vehicleId)
                 .Where(f => f.FuelDate.Year == month.Year && f.FuelDate.Month == month.Month)
@@ -513,7 +476,7 @@ public class MainViewModel : INotifyPropertyChanged
     private DateTime GetSelectedExpenseDate()
         => DateTime.TryParse(_selectedExpenseMonth, out var selectedMonth)
             ? new DateTime(selectedMonth.Year, selectedMonth.Month, 1)
-            : new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+            : new DateTime(AppClock.Today.Year, AppClock.Today.Month, 1);
 
     private void RebuildSelectedMonthExpense() => RebuildDashboard();
 
@@ -616,7 +579,7 @@ public class MainViewModel : INotifyPropertyChanged
         if (fuel == null)
             return "No fuel entries yet — log your first refuel to see it here.";
 
-        var daysAgo = (int)(DateTime.Today - fuel.FuelDate.Date).TotalDays;
+        var daysAgo = (int)(AppClock.Today - fuel.FuelDate.Date).TotalDays;
         return $"Last refuel: {(daysAgo == 0 ? "today" : $"{daysAgo} day{(daysAgo == 1 ? "" : "s")} ago")}.\n" +
                $"Amount: {fuel.LitresFilled:N0} L · ₹{fuel.TotalCost:N0}.";
     }
@@ -753,7 +716,7 @@ public class MainViewModel : INotifyPropertyChanged
         _allTimeService = allServices.Sum(s => ParseCurrency(s.Amount));
 
         var allDates = allFuels.Select(f => f.FuelDate).Concat(allServices.Select(s => s.ServiceDate)).ToList();
-        var currentMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        var currentMonth = new DateTime(AppClock.Today.Year, AppClock.Today.Month, 1);
         var firstMonth = allDates.Count > 0
             ? new DateTime(allDates.Min().Year, allDates.Min().Month, 1)
             : currentMonth;
@@ -830,9 +793,6 @@ public class MainViewModel : INotifyPropertyChanged
         IsAiInsightsLoading = true;
         OnPropertyChanged(nameof(HasAiInsights));
 
-        // Ensure key is loaded from storage before checking
-        await AzureOpenAIService.EnsureApiKeyLoadedAsync();
-
         var services = VehicleDataService.Instance.GetServiceRecords(vehicleId)
             .OrderByDescending(s => s.ServiceDate)
             .ToList();
@@ -875,9 +835,9 @@ public class MainViewModel : INotifyPropertyChanged
             AiInsights.Add(new AiInsightItem
             {
                 AccentColor = Color.FromArgb("#94A3B8"),
-                Title = "API key not configured",
-                Subtitle = "Add your Azure OpenAI key in Settings to get AI-powered maintenance insights.",
-                ActionLabel = "Settings",
+                Title = "AI not configured",
+                Subtitle = "Set the API_ENDPOINT, API_KEY and API_DEPLOYMENT_NAME environment variables and restart the app to get AI-powered maintenance insights.",
+                ActionLabel = "Setup",
                 ActionBgColor = Color.FromArgb("#1E293B"),
                 ActionTextColor = Color.FromArgb("#94A3B8")
             });
@@ -890,18 +850,18 @@ public class MainViewModel : INotifyPropertyChanged
         var vehicle = _selectedVehicle;
         var lastService = services.FirstOrDefault();
         var lastFuel = fuels.FirstOrDefault();
-        var daysSinceService = lastService != null ? (int)(DateTime.Today - lastService.ServiceDate).TotalDays : -1;
-        var daysSinceFuel = lastFuel != null ? (int)(DateTime.Today - lastFuel.FuelDate).TotalDays : -1;
+        var daysSinceService = lastService != null ? (int)(AppClock.Today - lastService.ServiceDate).TotalDays : -1;
+        var daysSinceFuel = lastFuel != null ? (int)(AppClock.Today - lastFuel.FuelDate).TotalDays : -1;
         var avgFuelSpend = fuels.Any() ? fuels.Average(f => f.TotalCost) : 0;
         var upcomingReminder = reminders
-            .Where(r => r.DueDate >= DateTime.Today && r.DueDate <= DateTime.Today.AddDays(60))
+            .Where(r => r.DueDate >= AppClock.Today && r.DueDate <= AppClock.Today.AddDays(60))
             .OrderBy(r => r.DueDate).FirstOrDefault();
 
         var prompt = $"""
  Vehicle: {vehicle?.Make} {vehicle?.Model} {vehicle?.Year}
  Service records: {services.Count}, last service {daysSinceService} days ago ({lastService?.ServiceType ?? "N/A"})
  Fuel entries: {fuels.Count}, last refuel {daysSinceFuel} days ago, avg ₹{avgFuelSpend:N0}/fill
- Upcoming reminder: {(upcomingReminder != null ? $"{upcomingReminder.Title} due in {(upcomingReminder.DueDate - DateTime.Today).Days} days" : "None")}
+ Upcoming reminder: {(upcomingReminder != null ? $"{upcomingReminder.Title} due in {(upcomingReminder.DueDate - AppClock.Today).Days} days" : "None")}
 
  Generate 3 concise, actionable vehicle maintenance insights from the data above.
  For each insight, respond in exactly this format (no extra text):
@@ -1000,7 +960,7 @@ public class MainViewModel : INotifyPropertyChanged
 
         if (oilChangeServices.Any())
         {
-            var daysSince = (DateTime.Today - oilChangeServices.Max(s => s.ServiceDate)).TotalDays;
+            var daysSince = (AppClock.Today - oilChangeServices.Max(s => s.ServiceDate)).TotalDays;
             if (daysSince > 180)
                 return new AiInsightItem
                 {
@@ -1015,7 +975,7 @@ public class MainViewModel : INotifyPropertyChanged
 
         if (tireServices.Any())
         {
-            var daysSince = (DateTime.Today - tireServices.Max(s => s.ServiceDate)).TotalDays;
+            var daysSince = (AppClock.Today - tireServices.Max(s => s.ServiceDate)).TotalDays;
             if (daysSince > 180)
                 return new AiInsightItem
                 {
@@ -1030,7 +990,7 @@ public class MainViewModel : INotifyPropertyChanged
 
         if (brakeServices.Any())
         {
-            var daysSince = (DateTime.Today - brakeServices.Max(s => s.ServiceDate)).TotalDays;
+            var daysSince = (AppClock.Today - brakeServices.Max(s => s.ServiceDate)).TotalDays;
             if (daysSince > 365)
                 return new AiInsightItem
                 {
@@ -1049,13 +1009,13 @@ public class MainViewModel : INotifyPropertyChanged
     private static AiInsightItem? BuildReminderInsight(List<ScheduleReminder> reminders)
     {
         var upcoming = reminders
-            .Where(r => r.DueDate >= DateTime.Today && r.DueDate <= DateTime.Today.AddDays(30))
+            .Where(r => r.DueDate >= AppClock.Today && r.DueDate <= AppClock.Today.AddDays(30))
             .OrderBy(r => r.DueDate)
             .FirstOrDefault();
 
         if (upcoming == null) return null;
 
-        var daysLeft = (upcoming.DueDate - DateTime.Today).Days;
+        var daysLeft = (upcoming.DueDate - AppClock.Today).Days;
         var (accent, actionBg) = upcoming.Priority switch
         {
             "High"   => (Color.FromArgb("#EF4444"), Color.FromArgb("#3F0E0E")),
@@ -1080,7 +1040,7 @@ public class MainViewModel : INotifyPropertyChanged
     private static AiInsightItem BuildServiceInsight(List<ServiceRecord> services)
     {
         var latest = services.OrderByDescending(s => s.ServiceDate).First();
-        var daysSince = (DateTime.Today - latest.ServiceDate).TotalDays;
+        var daysSince = (AppClock.Today - latest.ServiceDate).TotalDays;
 
         if (daysSince > 180)
         {
@@ -1122,7 +1082,7 @@ public class MainViewModel : INotifyPropertyChanged
     private static AiInsightItem BuildFuelInsight(List<FuelEntry> fuels)
     {
         var latest = fuels.OrderByDescending(f => f.FuelDate).First();
-        var daysSinceFuel = (DateTime.Today - latest.FuelDate).TotalDays;
+        var daysSinceFuel = (AppClock.Today - latest.FuelDate).TotalDays;
         var avgFuelSpend = fuels.Average(f => f.TotalCost);
 
         if (daysSinceFuel > 30)
@@ -1231,7 +1191,7 @@ public class MainViewModel : INotifyPropertyChanged
             }));
         }
 
-        foreach (var row in activityRows.OrderByDescending(r => DateTime.ParseExact(r.Date == "—" ? DateTime.Today.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture) : r.Date, "dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)).ToList())
+        foreach (var row in activityRows.OrderByDescending(r => DateTime.ParseExact(r.Date == "—" ? AppClock.Today.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture) : r.Date, "dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)).ToList())
             AllRecentActivityRows.Add(row);
 
         foreach (var row in AllRecentActivityRows.Take(6))
@@ -1330,7 +1290,7 @@ public class MainViewModel : INotifyPropertyChanged
         if (services.Any())
         {
             var lastService = services.First();
-            var days = Math.Max(0, (DateTime.Today - lastService.ServiceDate).TotalDays);
+            var days = Math.Max(0, (AppClock.Today - lastService.ServiceDate).TotalDays);
             double score = 100;
             if (days > 365) score = 20;
             else if (days > 180) score = 50;
@@ -1341,22 +1301,22 @@ public class MainViewModel : INotifyPropertyChanged
 
         if (reminders.Any())
         {
-            var overdue = reminders.Count(r => r.DueDate.Date < DateTime.Today);
+            var overdue = reminders.Count(r => r.DueDate.Date < AppClock.Today);
             double score = overdue == 0 ? 90 : 60;
             categories.Add((score, 15, "Schedule", "\uE8B5", score >= 80 ? Color.FromArgb("#22C55E") : Color.FromArgb("#F59E0B")));
         }
 
         if (fuels.Any())
         {
-            var recentFuelCount = fuels.Count(f => f.FuelDate >= DateTime.Today.AddDays(-30));
+            var recentFuelCount = fuels.Count(f => f.FuelDate >= AppClock.Today.AddDays(-30));
             double score = recentFuelCount >= 2 ? 90 : recentFuelCount == 1 ? 70 : 50;
             categories.Add((score, 10, "Fuel", "\uE901", score >= 80 ? Color.FromArgb("#22C55E") : Color.FromArgb("#F59E0B")));
         }
 
         if (services.Any() || fuels.Any())
         {
-            var recentWindowStart = DateTime.Today.AddMonths(-2);
-            var previousWindowStart = DateTime.Today.AddMonths(-4);
+            var recentWindowStart = AppClock.Today.AddMonths(-2);
+            var previousWindowStart = AppClock.Today.AddMonths(-4);
             var recentSpend = services.Where(s => s.ServiceDate >= recentWindowStart).Sum(s => ParseCurrency(s.Amount)) +
                              fuels.Where(f => f.FuelDate >= recentWindowStart).Sum(f => f.TotalCost);
             var previousSpend = services.Where(s => s.ServiceDate >= previousWindowStart && s.ServiceDate < recentWindowStart).Sum(s => ParseCurrency(s.Amount)) +
@@ -1402,7 +1362,7 @@ public class MainViewModel : INotifyPropertyChanged
         if (services.Any())
         {
             var lastService = services.First();
-            var days = Math.Max(0, (DateTime.Today - lastService.ServiceDate).TotalDays);
+            var days = Math.Max(0, (AppClock.Today - lastService.ServiceDate).TotalDays);
             var ok = days <= 90;
             issueBuilder.Add(new HealthIssueItem
             {
@@ -1415,7 +1375,7 @@ public class MainViewModel : INotifyPropertyChanged
 
         if (fuels.Any())
         {
-            var recentFuelCount = fuels.Count(f => f.FuelDate >= DateTime.Today.AddDays(-30));
+            var recentFuelCount = fuels.Count(f => f.FuelDate >= AppClock.Today.AddDays(-30));
             var ok = recentFuelCount >= 2;
             issueBuilder.Add(new HealthIssueItem
             {
@@ -1428,7 +1388,7 @@ public class MainViewModel : INotifyPropertyChanged
 
         if (reminders.Any())
         {
-            var overdue = reminders.Count(r => r.DueDate.Date < DateTime.Today);
+            var overdue = reminders.Count(r => r.DueDate.Date < AppClock.Today);
             if (overdue > 0)
             {
                 issueBuilder.Add(new HealthIssueItem
@@ -1461,7 +1421,7 @@ public class MainViewModel : INotifyPropertyChanged
         if (services.Any())
         {
             var lastService = services.First();
-            var days = Math.Max(0, (DateTime.Today - lastService.ServiceDate).TotalDays);
+            var days = Math.Max(0, (AppClock.Today - lastService.ServiceDate).TotalDays);
             if (days > 90)
             {
                 boostPoints = Math.Max(boostPoints, 15);
@@ -1471,7 +1431,7 @@ public class MainViewModel : INotifyPropertyChanged
 
         if (reminders.Any())
         {
-            var overdue = reminders.Count(r => r.DueDate.Date < DateTime.Today);
+            var overdue = reminders.Count(r => r.DueDate.Date < AppClock.Today);
             if (overdue > 0)
             {
                 boostPoints = Math.Max(boostPoints, 10);
@@ -1481,7 +1441,7 @@ public class MainViewModel : INotifyPropertyChanged
 
         if (fuels.Any())
         {
-            var recentFuelCount = fuels.Count(f => f.FuelDate >= DateTime.Today.AddDays(-30));
+            var recentFuelCount = fuels.Count(f => f.FuelDate >= AppClock.Today.AddDays(-30));
             if (recentFuelCount < 2)
             {
                 boostPoints = Math.Max(boostPoints, 8);
@@ -1531,9 +1491,6 @@ public class MainViewModel : INotifyPropertyChanged
             return;
         }
 
-        // Ensure key is loaded before checking
-        await AzureOpenAIService.EnsureApiKeyLoadedAsync();
-
         // Check if this refresh is still current
         if (refreshVersion != _aiHealthSummaryRefreshVersion)
             return;
@@ -1541,7 +1498,7 @@ public class MainViewModel : INotifyPropertyChanged
         if (!AzureOpenAIService.HasApiKey)
         {
             _isAiHealthLoading = false;
-            _aiHealthSummary = "Configure your Azure OpenAI API key in Settings to get AI-powered health analysis.";
+            _aiHealthSummary = "Set the API_ENDPOINT, API_KEY and API_DEPLOYMENT_NAME environment variables and restart the app to get AI-powered health analysis.";
             OnPropertyChanged(nameof(AiHealthSummary));
             OnPropertyChanged(nameof(IsAiHealthLoading));
             return;
@@ -1622,7 +1579,7 @@ Do not use bullet points, headers, bold text, or markdown. Do not start with wor
 
     private static string FormatTimestamp(DateTime date)
     {
-        var diff = (DateTime.Today - date.Date).TotalDays;
+        var diff = (AppClock.Today - date.Date).TotalDays;
         if (diff < 0) return date.ToString("dd MMM", System.Globalization.CultureInfo.InvariantCulture).ToUpper();
         if (diff < 1) return "TODAY";
         if (diff < 2) return "YESTERDAY";
@@ -1632,7 +1589,7 @@ Do not use bullet points, headers, bold text, or markdown. Do not start with wor
 
     private static Color GetTimestampColor(DateTime date)
     {
-        var diff = (DateTime.Today - date.Date).TotalDays;
+        var diff = (AppClock.Today - date.Date).TotalDays;
         if (diff < 1) return Color.FromArgb("#3B82F6");
         if (diff < 2) return Color.FromArgb("#22C55E");
         return Color.FromArgb("#94A3B8");

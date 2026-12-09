@@ -9,7 +9,7 @@ namespace SmartVehicleCare.Models;
 
 public class ServiceRecord : INotifyPropertyChanged
 {
-    private DateTime _serviceDate = DateTime.Today;
+    private DateTime _serviceDate = AppClock.Today;
     public DateTime ServiceDate
     {
         get => _serviceDate;
@@ -48,7 +48,7 @@ public class ServiceRecord : INotifyPropertyChanged
 
 public class FuelEntry : INotifyPropertyChanged
 {
-    private DateTime _fuelDate = DateTime.Today;
+    private DateTime _fuelDate = AppClock.Today;
     public DateTime FuelDate
     {
         get => _fuelDate;
@@ -214,7 +214,7 @@ public class ScheduleReminder
 {
     public string ReminderType { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
-    public DateTime DueDate { get; set; } = DateTime.Today;
+    public DateTime DueDate { get; set; } = AppClock.Today;
     public TimeSpan DueTime { get; set; } = new TimeSpan(10, 0, 0);
     public string Priority { get; set; } = "Medium";
     public int RemindBeforeDays { get; set; } = 7;

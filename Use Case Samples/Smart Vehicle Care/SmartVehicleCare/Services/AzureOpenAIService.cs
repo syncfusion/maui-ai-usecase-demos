@@ -5,99 +5,30 @@ using System.Text.RegularExpressions;
 
 namespace SmartVehicleCare.Services;
 
+/// <summary>
+/// Calls an OpenAI-compatible chat completions endpoint (Azure OpenAI, OpenAI or any compatible API).
+/// Credentials come from environment variables, never from source code or the app UI:
+/// API_ENDPOINT, API_KEY and API_DEPLOYMENT_NAME.
+/// </summary>
 internal class AzureOpenAIService
 {
-    // The Azure AI Foundry /openai/v1 project endpoint — configured at runtime via the
-    // in-app Settings screen (never hardcoded in source). Preferably without a trailing slash.
-    private static string _baseEndpoint = string.Empty;
-    internal static string BaseEndpoint
-    {
-        get => _baseEndpoint;
-        set => _baseEndpoint = value?.Trim().TrimEnd('/') ?? string.Empty;
-    }
+    // Environment.GetEnvironmentVariable takes the variable NAME, never the key value.
+    private static readonly string BaseEndpoint =
+        Environment.GetEnvironmentVariable("API_ENDPOINT")?.Trim().TrimEnd('/') ?? string.Empty;
+    private static readonly string ApiKey =
+        Environment.GetEnvironmentVariable("API_KEY")?.Trim() ?? string.Empty;
+    private static readonly string DeploymentName =
+        Environment.GetEnvironmentVariable("API_DEPLOYMENT_NAME")?.Trim() ?? string.Empty;
 
-    const string DefaultDeploymentName = "gpt-5-mini";
+    internal static bool HasApiKey => ApiKey.Length > 0;
+    internal static bool HasEndpoint => BaseEndpoint.Length > 0;
+    internal static bool IsConfigured => HasApiKey && HasEndpoint && DeploymentName.Length > 0;
 
-    internal const string SecureStorageKey        = "AzureOpenAI_ApiKey";
-    internal const string DeploymentPreferenceKey = "AzureOpenAI_DeploymentName";
-    internal const string EndpointPreferenceKey    = "AzureOpenAI_BaseEndpoint";
-
-    private static string _deploymentName = DefaultDeploymentName;
-    internal static string DeploymentName
-    {
-        get => string.IsNullOrWhiteSpace(_deploymentName) ? DefaultDeploymentName : _deploymentName;
-        set => _deploymentName = value?.Trim() ?? DefaultDeploymentName;
-    }
-
-    internal static void LoadDeploymentName()
-        => _deploymentName = Preferences.Get(DeploymentPreferenceKey, DefaultDeploymentName);
-
-    internal static void SaveDeploymentName(string? name)
-    {
-        _deploymentName = string.IsNullOrWhiteSpace(name) ? DefaultDeploymentName : name.Trim();
-        Preferences.Set(DeploymentPreferenceKey, _deploymentName);
-    }
-
-    /// <summary>Loads the endpoint from device preferences (no UI guard needed).</summary>
-    internal static void LoadEndpoint()
-        => BaseEndpoint = Preferences.Get(EndpointPreferenceKey, string.Empty);
-
-    /// <summary>
-    /// Persists the endpoint to device preferences. The endpoint is not a secret,
-    /// so Preferences (not SecureStorage) is acceptable.
-    /// </summary>
-    internal static void SaveEndpoint(string? endpoint)
-    {
-        BaseEndpoint = endpoint;
-        Preferences.Set(EndpointPreferenceKey, BaseEndpoint);
-    }
-
-    internal static bool HasEndpoint => !string.IsNullOrWhiteSpace(BaseEndpoint);
-
-    // In-memory key — populated via SecureStorage; never stored in source code
-    private static string _apiKey = string.Empty;
-
-    // Fired whenever the key is saved or cleared so subscribers can auto-refresh
-    internal static event Action? ApiKeyChanged;
-
-    internal static bool HasApiKey => !string.IsNullOrWhiteSpace(_apiKey);
-
-    internal static void SetApiKey(string? key) => _apiKey = key?.Trim() ?? string.Empty;
-
-    internal static async Task LoadApiKeyFromStorageAsync()
-    {
-        try   { _apiKey = await SecureStorage.GetAsync(SecureStorageKey) ?? string.Empty; }
-        catch { _apiKey = string.Empty; }
-    }
-
-    /// <summary>
-    /// Ensures the persisted AI configuration (key, endpoint, deployment name) is
-    /// loaded before an AI call. Shared guard used by all ViewModels to avoid the
-    /// App-startup race — preferences are not readable before the app initializes.
-    /// </summary>
-    internal static async Task EnsureApiKeyLoadedAsync()
-    {
-        if (!HasApiKey)
-            await LoadApiKeyFromStorageAsync();
-        if (!HasEndpoint)
-            LoadEndpoint();
-        if (_deploymentName == DefaultDeploymentName)
-            LoadDeploymentName();
-    }
-
-    internal static async Task SaveApiKeyToStorageAsync(string? key)
-    {
-        _apiKey = key?.Trim() ?? string.Empty;
-        try
-        {
-            if (string.IsNullOrEmpty(_apiKey))
-                SecureStorage.Remove(SecureStorageKey);
-            else
-                await SecureStorage.SetAsync(SecureStorageKey, _apiKey);
-        }
-        catch { /* SecureStorage unavailable — key held in memory only */ }
-        ApiKeyChanged?.Invoke();
-    }
+    // The endpoint can be a base URL (…/v1) or the full chat completions URL.
+    private static string ChatCompletionsUrl =>
+        BaseEndpoint.EndsWith("/chat/completions", StringComparison.OrdinalIgnoreCase)
+            ? BaseEndpoint
+            : $"{BaseEndpoint}/chat/completions";
 
     internal string? LastError       { get; private set; }
     internal string  LastRawResponse { get; private set; } = string.Empty;
@@ -110,9 +41,10 @@ internal class AzureOpenAIService
         if (captureDiagnostics) LastRawResponse = string.Empty;
         try
         {
-            if (!HasApiKey)
+            if (!IsConfigured)
             {
-                LastError = "No API key configured. Set your Azure OpenAI key in Settings.";
+                LastError = "AI is not configured. Set the API_ENDPOINT, API_KEY and API_DEPLOYMENT_NAME environment variables, then restart the app.";
+                System.Diagnostics.Debug.WriteLine($"[AzureAI] {LastError}");
                 return string.Empty;
             }
 
@@ -127,16 +59,10 @@ internal class AzureOpenAIService
                 max_completion_tokens = 8000,
             };
 
-            if (!HasEndpoint)
-            {
-                LastError = "Azure OpenAI endpoint not configured. Please set the endpoint URL in settings.";
-                System.Diagnostics.Debug.WriteLine($"[AzureAI] {LastError}");
-                return string.Empty;
-            }
-            
-            var url     = $"{BaseEndpoint}/chat/completions";
-            var request = new HttpRequestMessage(HttpMethod.Post, url);
-            request.Headers.Add("api-key", _apiKey);
+            var request = new HttpRequestMessage(HttpMethod.Post, ChatCompletionsUrl);
+            // Send both auth styles so Azure-style (api-key) and OpenAI-style (Bearer) endpoints accept the request.
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ApiKey);
+            request.Headers.Add("api-key", ApiKey);
             request.Content = new StringContent(
                 JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
 
