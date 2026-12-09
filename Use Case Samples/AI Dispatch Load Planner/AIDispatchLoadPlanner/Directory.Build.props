@@ -1,7 +1,0 @@
-<Project>
-  <PropertyGroup>
-	<!-- Keep generated Android resource paths below Windows/AAPT2 path limits. -->
-	<BaseIntermediateOutputPath>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..\..\obj\AIDispatchLoadPlanner\'))</BaseIntermediateOutputPath>
-	<BaseOutputPath>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..\..\bin\AIDispatchLoadPlanner\'))</BaseOutputPath>
-  </PropertyGroup>
-</Project>
