@@ -20,7 +20,7 @@ public sealed partial class DispatchPlanReviewViewModel : ObservableObject
     private readonly AiConfigurationService _aiConfig;
     private readonly PlanValidationService _validation;
     private readonly ModalService _modal;
-    private readonly LayoutService? _layout;
+    private readonly LayoutService _layout;
     private CancellationTokenSource? _cts;
     private string? _reorderVehicleId;
     private List<string> _pendingOrder = new();
@@ -28,7 +28,7 @@ public sealed partial class DispatchPlanReviewViewModel : ObservableObject
 
     public DispatchPlanReviewViewModel(
         DispatchSessionService session, NavigationService navigation, DispatchPlanningService planning,
-        AiConfigurationService aiConfig, PlanValidationService validation, ModalService modal, LayoutService? layout = null)
+        AiConfigurationService aiConfig, PlanValidationService validation, ModalService modal, LayoutService layout)
     {
         _session = session;
         _navigation = navigation;
@@ -45,11 +45,8 @@ public sealed partial class DispatchPlanReviewViewModel : ObservableObject
             ReviewAttention = ReviewAttentionCommand, SelectVehicle = SelectVehicleCommand
         };
         _session.Changed += (_, _) => Refresh();
-        if (_layout is not null)
-        {
-            _layout.LayoutChanged += (_, _) => { OnPropertyChanged(nameof(IsDesktopLayout)); OnPropertyChanged(nameof(IsMobileLayout)); NotifyPresentation(); };
-            _layout.WidthChanged += (_, _) => OnPropertyChanged(nameof(PanelWidth));
-        }
+        _layout.LayoutChanged += (_, _) => { OnPropertyChanged(nameof(IsDesktopLayout)); OnPropertyChanged(nameof(IsMobileLayout)); NotifyPresentation(); };
+        _layout.WidthChanged += (_, _) => OnPropertyChanged(nameof(PanelWidth));
         Refresh();
     }
 
@@ -57,7 +54,7 @@ public sealed partial class DispatchPlanReviewViewModel : ObservableObject
     public ObservableCollection<AttentionItemViewModel> Attention { get; } = new();
     public ObservableCollection<FutureDispatchItemViewModel> FutureDispatch { get; } = new();
 
-    public bool IsDesktopLayout => _layout?.IsDesktopLayout ?? true;
+    public bool IsDesktopLayout => _layout.IsDesktopLayout;
 
     /// <summary>Equal panel width on the desktop workspace; below 300 dp each the workspace scrolls sideways instead.</summary>
     public double PanelWidth
@@ -66,7 +63,7 @@ public sealed partial class DispatchPlanReviewViewModel : ObservableObject
         {
             const double minimum = 300, gap = 12, padding = 32;
             var count = Math.Max(Panels.Count, 1);
-            var available = (_layout?.Width ?? 1280) - padding - gap * (count - 1);
+            var available = _layout.Width - padding - gap * (count - 1);
             return Math.Max(minimum, Math.Floor(available / count));
         }
     }

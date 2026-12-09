@@ -63,8 +63,7 @@ public sealed class PlanningRequestBuilder
 
     private readonly EligibilityValidationService _eligibility;
 
-    public PlanningRequestBuilder(EligibilityValidationService? eligibility = null) =>
-        _eligibility = eligibility ?? new EligibilityValidationService();
+    public PlanningRequestBuilder(EligibilityValidationService eligibility) => _eligibility = eligibility;
 
     public PlanningRequest Build(
         PlanningTask task,

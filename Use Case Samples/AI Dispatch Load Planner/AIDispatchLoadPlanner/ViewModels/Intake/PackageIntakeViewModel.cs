@@ -23,14 +23,14 @@ public sealed partial class PackageIntakeViewModel : ObservableObject
     private readonly AiConfigurationService _aiConfig;
     private readonly EligibilityValidationService _eligibility;
     private readonly ModalService _modal;
-    private readonly LayoutService? _layout;
+    private readonly LayoutService _layout;
     private CancellationTokenSource? _cts;
     private List<DeliveryRoute> _knownRoutes = new();
 
     public PackageIntakeViewModel(
         DispatchSessionService session, NavigationService navigation, DispatchPlanningService planning,
         AiConfigurationService aiConfig, EligibilityValidationService eligibility, ModalService modal,
-        LayoutService? layout = null)
+        LayoutService layout)
     {
         _layout = layout;
         _session = session;
@@ -43,13 +43,12 @@ public sealed partial class PackageIntakeViewModel : ObservableObject
         _session.Changed += (_, _) => Refresh();
         _session.SessionReset += (_, _) => OnSessionReset();
         _aiConfig.Changed += async (_, _) => IsAiConfigured = await _aiConfig.IsConfiguredAsync();
-        if (_layout is not null)
-            _layout.LayoutChanged += (_, _) => { OnPropertyChanged(nameof(IsDesktopLayout)); OnPropertyChanged(nameof(IsMobileLayout)); };
+        _layout.LayoutChanged += (_, _) => { OnPropertyChanged(nameof(IsDesktopLayout)); OnPropertyChanged(nameof(IsMobileLayout)); };
         Refresh();
     }
 
-    /// <summary>Desktop when no layout service is supplied (tests); otherwise follows the window width.</summary>
-    public bool IsDesktopLayout => _layout?.IsDesktopLayout ?? true;
+    /// <summary>Follows the window width.</summary>
+    public bool IsDesktopLayout => _layout.IsDesktopLayout;
     public bool IsMobileLayout => !IsDesktopLayout;
 
     public ObservableCollection<PackageRowViewModel> Packages { get; } = new();

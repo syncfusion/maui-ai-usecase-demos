@@ -18,12 +18,12 @@ public sealed class DispatchSessionService
 
     public DispatchSessionService(
         PlanValidationService validation, EligibilityValidationService eligibility,
-        TimeProvider? time = null, IDispatchDataService? data = null)
+        TimeProvider time, IDispatchDataService data)
     {
         _validation = validation;
         _eligibility = eligibility;
-        _time = time ?? TimeProvider.System;
-        _data = data ?? new DispatchDataService();
+        _time = time;
+        _data = data;
         _whatIf = new WhatIfService(eligibility, validation);
     }
 

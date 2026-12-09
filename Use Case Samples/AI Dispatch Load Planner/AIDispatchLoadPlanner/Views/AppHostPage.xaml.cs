@@ -35,8 +35,16 @@ public partial class AppHostPage : ContentPage
 
     private async void OnLoaded(object? sender, EventArgs e)
     {
-        await _environmentImporter.ImportAsync();
-        await _viewModel.InitializeAsync();
+        // async void: an unhandled exception here would crash the app, so report it through the page's error state.
+        try
+        {
+            await _environmentImporter.ImportAsync();
+            await _viewModel.InitializeAsync();
+        }
+        catch (Exception ex)
+        {
+            _viewModel.ReportLoadFailure(ex.Message);
+        }
     }
 
     private void OnSizeChanged(object? sender, EventArgs e)

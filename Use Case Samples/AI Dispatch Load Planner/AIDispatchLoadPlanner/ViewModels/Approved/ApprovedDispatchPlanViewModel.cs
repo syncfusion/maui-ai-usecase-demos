@@ -18,12 +18,12 @@ public sealed partial class ApprovedDispatchPlanViewModel : ObservableObject
     private readonly NavigationService _navigation;
     private readonly ModalService _modal;
     private readonly IManifestExporter _exporter;
-    private readonly LayoutService? _layout;
+    private readonly LayoutService _layout;
     private List<ManifestRow> _allRows = new();
 
     public ApprovedDispatchPlanViewModel(
         DispatchSessionService session, NavigationService navigation, ModalService modal,
-        IManifestExporter exporter, LayoutService? layout = null)
+        IManifestExporter exporter, LayoutService layout)
     {
         _session = session;
         _navigation = navigation;
@@ -32,20 +32,19 @@ public sealed partial class ApprovedDispatchPlanViewModel : ObservableObject
         _layout = layout;
 
         _session.Changed += (_, _) => Refresh();
-        if (_layout is not null)
-            _layout.LayoutChanged += (_, _) =>
-            {
-                OnPropertyChanged(nameof(IsDesktopLayout));
-                OnPropertyChanged(nameof(IsMobileLayout));
-                NotifyPresentation();
-            };
+        _layout.LayoutChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(IsDesktopLayout));
+            OnPropertyChanged(nameof(IsMobileLayout));
+            NotifyPresentation();
+        };
         Refresh();
     }
 
     /// <summary>The rows the grid shows: the manifest after the search box is applied.</summary>
     public ObservableCollection<ManifestRow> Rows { get; } = new();
 
-    public bool IsDesktopLayout => _layout?.IsDesktopLayout ?? true;
+    public bool IsDesktopLayout => _layout.IsDesktopLayout;
     public bool IsMobileLayout => !IsDesktopLayout;
     public bool NoManifest => !HasManifest;
     public bool ShowDesktop => HasManifest && IsDesktopLayout;

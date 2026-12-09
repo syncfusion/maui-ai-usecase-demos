@@ -98,6 +98,12 @@ public sealed partial class AppHostViewModel : ObservableObject
 
     /// <summary>Loads the bundled seed data into the session. On failure the error is shown and nothing is invented.</summary>
     [RelayCommand]
+    public void ReportLoadFailure(string message)
+    {
+        LoadError = message;
+        IsLoading = false;
+    }
+
     public async Task InitializeAsync()
     {
         IsLoading = true;
