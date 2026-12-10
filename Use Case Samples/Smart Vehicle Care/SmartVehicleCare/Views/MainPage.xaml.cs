@@ -14,17 +14,25 @@ public partial class MainPage : ContentPage
         viewModel.OnShowOilChangeAlert += message => _ = DisplayAlert("Oil Change", message, "OK");
         viewModel.OnShowLastFuelAlert += message => _ = DisplayAlert("Last Fuel Log", message, "OK");
         viewModel.OnShowAddActionAlert += message => _ = DisplayAlert("Add Action", message, "OK");
+        viewModel.OnSignOutRequested += OnSignOut;
     }
 
     private MainViewModel VM => (MainViewModel)BindingContext;
 
-    // Re-check API key prompt every time the page appears (e.g., after Welcome redirect)
     protected override void OnAppearing()
     {
         base.OnAppearing();
         UpdateCompactDesktopState();
         VM.ResetToDashboard();
-        _ = VM.CheckApiKeyPromptAsync();
+    }
+
+    private async void OnSignOut()
+    {
+        try { await Shell.Current.GoToAsync("///welcome"); }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Navigation failed: {ex.Message}");
+        }
     }
 
     private void OnSizeChanged(object? sender, EventArgs e)
