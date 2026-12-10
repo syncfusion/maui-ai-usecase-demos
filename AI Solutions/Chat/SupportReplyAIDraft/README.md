@@ -82,23 +82,23 @@ The application reads these environment variables. Replace the placeholders with
 Windows (PowerShell):
 
 ```powershell
-$env:API_ENDPOINT = "https://<your-resource>.openai.azure.com/"
-$env:API_KEY = "<your-api-key>"
-$env:API_DEPLOYMENT_NAME = "<your-deployment-name>"
+$env:AZURE_OPENAI_ENDPOINT = "https://<your-resource>.openai.azure.com/"
+$env:AZURE_OPENAI_API_KEY = "<your-api-key>"
+$env:AZURE_OPENAI_DEPLOYMENT_NAME = "<your-deployment-name>"
 $env:SYNCFUSION_LICENSE_KEY = "<your-syncfusion-license-key>"
 ```
 
 Mac (Terminal):
 
 ```bash
-export API_ENDPOINT="https://<your-resource>.openai.azure.com/"
-export API_KEY="<your-api-key>"
-export API_DEPLOYMENT_NAME="<your-deployment-name>"
+export AZURE_OPENAI_ENDPOINT="https://<your-resource>.openai.azure.com/"
+export AZURE_OPENAI_API_KEY="<your-api-key>"
+export AZURE_OPENAI_DEPLOYMENT_NAME="<your-deployment-name>"
 export SYNCFUSION_LICENSE_KEY="<your-syncfusion-license-key>"
 ```
 
-- `API_ENDPOINT` must be an HTTPS address that ends in `.openai.azure.com` or `.cognitiveservices.azure.com`.
-- `API_DEPLOYMENT_NAME` is the name of your Azure OpenAI deployment. It can differ from the model name.
+- `AZURE_OPENAI_ENDPOINT` must be an HTTPS address that ends in `.openai.azure.com` or `.cognitiveservices.azure.com`.
+- `AZURE_OPENAI_DEPLOYMENT_NAME` is the name of your Azure OpenAI deployment. It can differ from the model name.
 - `SYNCFUSION_LICENSE_KEY` is optional. The application registers the key only when this variable is set.
 - If a required value is missing or invalid, the application shows a configuration message and does not create a draft.
 

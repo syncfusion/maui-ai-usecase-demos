@@ -224,9 +224,9 @@ public sealed class SupportReplyService : ISupportReplyService
             {
                 _configurationError =
                     "Azure OpenAI credentials are unavailable. " +
-                    "Configure API_ENDPOINT, " +
-                    "API_KEY, and " +
-                    "API_DEPLOYMENT_NAME.";
+                    "Configure AZURE_OPENAI_ENDPOINT, " +
+                    "AZURE_OPENAI_API_KEY, and " +
+                    "AZURE_OPENAI_DEPLOYMENT_NAME.";
             }
             catch (InvalidOperationException exception)
             {
