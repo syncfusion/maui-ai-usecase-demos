@@ -8,7 +8,7 @@
     x:Class="SupportReplyAIDraft.Views.SupportChatPage"
     x:Name="RootPage"
     x:DataType="viewModels:SupportChatViewModel"
-    Title="Support Reply AI Draft"
+    Title="AI-Powered Reply Drafting in .NET MAUI Chat"
     Padding="0"
     SafeAreaEdges="{OnPlatform iOS=Container, MacCatalyst=Container, Default=None}"
     BackgroundColor="{StaticResource SurfaceColor}">
@@ -81,7 +81,7 @@
                     VerticalOptions="Center">
 
                     <Label
-                        Text="Support Reply AI Draft"
+                        Text="AI-Powered Reply Drafting in .NET MAUI Chat"
                         Style="{StaticResource PageTitleStyle}"
                         FontSize="{OnIdiom Phone=20, Tablet=14, Desktop=14, Default=20}"
                         VerticalTextAlignment="Center" />
