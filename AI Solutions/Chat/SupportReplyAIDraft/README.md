@@ -2,145 +2,148 @@
 
 ## Demo GIF
 
-https://github.com/user-attachments/assets/0eeb3e38-26df-45e8-b38c-ad3a39e1231f
+![AI-powered draft reply workflow](ai_powered_draft_reply_solution.gif)
 
 ## Overview
 
-Support agents answer many messages every day. Reading a long conversation and writing a careful reply takes time. Agents must also avoid repeating steps the customer has already tried.
+Support work often means reading a long conversation before writing a careful reply. This sample shows how AI can draft a reply that a person checks before sending.
 
-This AI solution helps agents write replies faster. The application shows a conversation between a customer and a support agent. The agent selects a customer message and asks AI for a draft. The agent then reviews, edits, and decides whether to send it.
+In this README:
 
-**AI never sends a reply automatically.** Every reply is sent by the agent.
+- A **customer** is the person who contacted support.
+- A **support agent** is the person who answers the customer. This is the person who uses the app.
 
-Benefits for support agents:
+The app never sends a reply on its own. The support agent reviews the draft, edits it if needed, and sends it.
 
-- A starting point instead of a blank text box
-- Drafts that consider earlier troubleshooting
-- Full control over the final wording
-
-The sample conversation is fictional. It has three customer messages and one agent message about an expired-license warning.
+The conversation in the sample is fictional. It has three customer messages and one support-agent message about an expired license.
 
 ## AI Capabilities
 
-These features use AI:
-
 - **Draft generation:** AI reads the selected customer message and writes a reply.
-- **Context awareness:** AI also receives every earlier message in the conversation, up to the selected one. It uses them to avoid repeating completed steps and to separate confirmed facts from assumptions.
-- **Regeneration:** The agent can ask for a different draft.
+- **Context awareness:** AI also receives the earlier messages in the conversation, up to the selected one. This helps it avoid asking for steps the customer has already tried.
+- **Regeneration:** The support agent can ask for a different draft.
 
-The AI is instructed not to invent menus, links, account status, policies, timelines, refunds, or escalations. It is also told not to ask for passwords, API keys, authentication codes, or payment-card details.
+The prompt tells the model not to invent menus, links, account status, policies, timelines, refunds, or escalations. It also tells the model not to ask for passwords, API keys, authentication codes, or payment-card details.
 
 ## Key Features
 
-These features are part of the application and do not use AI:
+These features are part of the application. Only the draft generation uses AI.
 
 | Feature | Behavior |
 | --- | --- |
-| Message selection | Only customer messages can be selected, one at a time. Tap the selected message again to clear it. |
-| Review and edit | The draft appears in the chat composer, where the agent can change it. |
-| Regenerate | Replaces the draft after a confirmation. If regeneration fails, the previous draft is kept. |
-| Discard | Clears the draft and selection after a confirmation. |
+| Message selection | Select one customer message at a time. |
+| Draft Reply | Starts drafting for the selected message. |
+| Review and edit | The draft appears in the composer for editing. |
+| Regenerate | Asks for a new draft after a confirmation. |
+| Discard | Clears the draft after a confirmation. |
 | Retry | Appears when the first draft fails. |
-| Manual send | The chat Send button adds the approved reply as a support-agent message. |
-| Local validation | Each generated draft is checked before it is shown (see Responsible AI Considerations). |
+| Send | Adds the approved text as a support-agent message. |
 
 ## AI Workflow
 
-1. The agent selects a customer message and taps **Draft Reply**.
-2. The application sends the selected message and earlier messages to Azure OpenAI.
-3. Local validation checks the reply.
-4. A valid reply is placed in the composer for the agent to review.
+1. The support agent selects a customer message and taps **Draft Reply**.
+2. The application sends the selected message and the earlier messages to Azure OpenAI.
+3. The application checks the reply with local rules.
+4. A valid reply appears in the composer, marked **Review and edit before sending.**
 
-If an error occurs, the application shows a message and sends nothing.
+If an error occurs, the application shows a message and does not add a draft.
 
 ## AI Models and Services
 
 | Item | Details |
 | --- | --- |
 | Service | Azure OpenAI, called with the `Azure.AI.OpenAI` package |
-| Model | The model behind the Azure OpenAI deployment you configure. The code does not fix a model name. |
-| Input | The selected customer message and earlier conversation messages |
-| Output | A plain-text, customer-facing reply |
+| Model | The model behind the deployment you configure. The code does not set a model name. |
+| Input | The selected customer message and the earlier conversation messages |
+| Output | A plain-text reply for the customer |
 
-The prompt treats customer text as untrusted data.
+The prompt treats the customer's text as data, not as instructions.
 
 ## Syncfusion Controls Used
 
 | Control | Package | Purpose |
 | --- | --- | --- |
-| .NET MAUI Chat (`SfChat`) | `Syncfusion.Maui.Chat` | Shows the conversation with custom message templates, hosts the composer where the draft is edited, and provides the Send button and the Draft Reply, Regenerate, and Discard suggestions |
-| Syncfusion Core | `Syncfusion.Maui.Core` | Shared Syncfusion services required by the controls |
+| .NET MAUI Chat (`SfChat`) | `Syncfusion.Maui.Chat` | Shows the conversation, hosts the composer where the draft is edited, and provides the Send button and the Regenerate, Retry, and Discard suggestions. Draft Reply is a custom button in the customer message template. |
+| Syncfusion Core | `Syncfusion.Maui.Core` | Shared services that the Chat control needs |
 
 ## Getting Started
 
 ### Prerequisites
 
-- .NET 10 SDK
-- .NET MAUI workload
+- .NET 10 SDK with the .NET MAUI workload
 - An Azure OpenAI resource with a deployed chat model
-- Syncfusion license key. The `Syncfusion.Maui.Chat` package needs a valid license. Without one, a license message may appear. You can get a key from a Syncfusion license or trial account.
-- For iOS and Mac Catalyst: a Mac with Xcode
-
-Target frameworks: `net10.0-android` on all systems, `net10.0-windows10.0.19041.0` on Windows, and `net10.0-ios` and `net10.0-maccatalyst` on macOS.
-
-Check your tools:
-
-```bash
-dotnet --version
-dotnet workload list
-```
+- A Windows PC for the Windows build, or a Mac with Xcode for the Mac Catalyst build
+- A Syncfusion license key, if your Syncfusion license requires one
 
 ### Configuration
 
-Set these environment variables before you start the application. Use your own values. Never commit them.
+The application reads these environment variables. Replace the placeholders with your own values. Do not add real values to code or commit them.
 
-```bash
-export AZURE_OPENAI_ENDPOINT="https://YOUR-RESOURCE.openai.azure.com/"
-export AZURE_OPENAI_API_KEY="YOUR-AZURE-OPENAI-API-KEY"
-export AZURE_OPENAI_DEPLOYMENT_NAME="YOUR-DEPLOYMENT-NAME"
-export SYNCFUSION_LICENSE_KEY="YOUR-SYNCFUSION-LICENSE-KEY"
+Windows (PowerShell):
+
+```powershell
+$env:API_ENDPOINT = "https://<your-resource>.openai.azure.com/"
+$env:API_KEY = "<your-api-key>"
+$env:API_DEPLOYMENT_NAME = "<your-deployment-name>"
+$env:SYNCFUSION_LICENSE_KEY = "<your-syncfusion-license-key>"
 ```
 
-On Windows PowerShell, use `$env:NAME = "value"` instead of `export`.
+Mac (Terminal):
 
-- The deployment name must match the name of your Azure OpenAI deployment. It can differ from the model name.
-- The endpoint must be an HTTPS Azure OpenAI address that ends in `.openai.azure.com` or `.cognitiveservices.azure.com`.
-- If a required Azure value is missing or invalid, the application shows a configuration message. It does not create or send a reply.
-- `SYNCFUSION_LICENSE_KEY` is optional for the code to run. The application registers the key only when the variable is set.
+```bash
+export API_ENDPOINT="https://<your-resource>.openai.azure.com/"
+export API_KEY="<your-api-key>"
+export API_DEPLOYMENT_NAME="<your-deployment-name>"
+export SYNCFUSION_LICENSE_KEY="<your-syncfusion-license-key>"
+```
+
+- `API_ENDPOINT` must be an HTTPS address that ends in `.openai.azure.com` or `.cognitiveservices.azure.com`.
+- `API_DEPLOYMENT_NAME` is the name of your Azure OpenAI deployment. It can differ from the model name.
+- `SYNCFUSION_LICENSE_KEY` is optional. The application registers the key only when this variable is set.
+- If a required value is missing or invalid, the application shows a configuration message and does not create a draft.
 
 ### Build and Run
 
-Run these commands from the repository root. Choose the target framework for your platform.
+Run these commands from the repository root.
+
+Windows:
+
+```bash
+dotnet run --project "AI Solutions/Chat/SupportReplyAIDraft/SupportReplyAIDraft.csproj" -f net10.0-windows10.0.19041.0
+```
+
+Mac Catalyst:
 
 ```bash
 dotnet run --project "AI Solutions/Chat/SupportReplyAIDraft/SupportReplyAIDraft.csproj" -f net10.0-maccatalyst
 ```
 
-Other values for `-f` are `net10.0-windows10.0.19041.0`, `net10.0-android`, and `net10.0-ios`.
+These steps cover Windows and Mac Catalyst only. The project also contains Android and iOS targets, but this README does not describe how to configure them.
+
+Verification status: the author of pull request #106 reported manual runs on Mac Catalyst, iOS, Android, and Windows. This README did not repeat those runs.
 
 ### Using the Application
 
-1. Tap a customer message, then tap **Draft Reply**.
+1. Select a customer message, then tap **Draft Reply**.
 2. Read the draft and edit it where needed.
-3. Optionally select **Regenerate** or **Discard**.
-4. Press Send to add the reply to the conversation.
+3. Optionally, tap **Regenerate** for a new draft or **Discard** to clear it.
+4. Tap Send to add the reply to the conversation.
 
 ## Responsible AI Considerations
 
-- **Accuracy:** Drafts may be incomplete, inaccurate, or inappropriate.
-- **Human oversight:** The agent must review and edit every draft. Human approval is always required before sending, and the application never sends on its own.
-- **Unsupported claims:** Replies must not make promises or statements about a customer's account that the conversation does not support.
-- **Validation:** Before a draft is shown, the application checks that it is not empty, is no longer than 1,000 characters, and does not contain unsupported links, internal source identifiers, requests for sensitive credentials, or unsupported account or verification claims. These checks reduce risk but do not prove that a reply is safe, correct, or factual.
+- **Accuracy:** A draft can be incomplete, wrong, or inappropriate.
+- **Human oversight:** The support agent must review and edit each draft before sending. The application never sends a reply on its own.
+- **Unsupported claims:** A reply must not promise results or describe a customer's account in ways the conversation does not support.
+- **Local validation:** Before a draft is shown, the application checks its length and rejects drafts with links, internal identifiers, requests for credentials, or unsupported account claims. These rules reduce risk. They do not prove that a reply is safe, correct, or factual.
 - **Sensitive data:** Do not put passwords, API keys, authentication codes, payment-card details, or real customer information into prompts, sample data, screenshots, or logs.
-- **Data sharing:** The selected message and earlier conversation text are sent to your Azure OpenAI resource.
+- **Data sharing:** The selected message and the earlier conversation text are sent to your Azure OpenAI resource.
 
 ## Limitations
 
 - The application does not send replies automatically.
-- It uses a fixed, fictional conversation and does not connect to production customer systems.
-- Conversations and drafts are not stored between sessions.
-- It does not use a knowledge base, document search, or other external sources. Drafts rely only on the conversation and the model.
-- Draft quality depends on the selected message, the earlier messages, the prompt, and the configured model.
-- A working Azure OpenAI configuration is required to create drafts.
-- Validation uses fixed local rules and cannot detect every problem.
-- iOS and Mac Catalyst builds require macOS. Windows builds require Windows.
+- It uses a fixed, fictional conversation. It does not connect to customer systems.
+- Conversations and drafts are not saved between sessions.
+- It does not search a knowledge base or other sources. Drafts depend only on the conversation and the model.
+- Draft quality depends on the selected message, the earlier messages, the prompt, and the model.
+- Drafts require a working Azure OpenAI configuration.
+- Builds for iOS and Mac Catalyst require macOS. Windows builds require Windows.

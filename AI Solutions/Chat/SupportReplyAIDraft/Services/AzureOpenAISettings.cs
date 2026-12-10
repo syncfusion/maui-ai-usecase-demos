@@ -14,9 +14,9 @@ public sealed class AzureOpenAISettings
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var endpoint = Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT");
-        var apiKey = Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY");
-        var deploymentName = Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT_NAME");
+        var endpoint = Environment.GetEnvironmentVariable("API_ENDPOINT");
+        var apiKey = Environment.GetEnvironmentVariable("API_KEY");
+        var deploymentName = Environment.GetEnvironmentVariable("API_DEPLOYMENT_NAME");
 
         if (string.IsNullOrWhiteSpace(endpoint)
             || string.IsNullOrWhiteSpace(apiKey)
