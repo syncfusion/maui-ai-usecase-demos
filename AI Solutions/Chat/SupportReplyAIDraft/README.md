@@ -141,9 +141,10 @@ Verification status: the author of pull request #106 reported manual runs on Mac
 ## Limitations
 
 - The application does not send replies automatically.
-- It uses a fixed, fictional conversation. It does not connect to customer systems.
-- Conversations and drafts are not saved between sessions.
+- It starts from a fixed, fictional conversation. It does not connect to customer systems.
+- Messages the support agent sends and drafts are kept only for the current session.
 - It does not search a knowledge base or other sources. Drafts depend only on the conversation and the model.
 - Draft quality depends on the selected message, the earlier messages, the prompt, and the model.
 - Drafts require a working Azure OpenAI configuration.
 - Builds for iOS and Mac Catalyst require macOS. Windows builds require Windows.
+- The configuration steps cover Windows and Mac Catalyst only. Android and iOS need a separate setup, which this README does not describe.
