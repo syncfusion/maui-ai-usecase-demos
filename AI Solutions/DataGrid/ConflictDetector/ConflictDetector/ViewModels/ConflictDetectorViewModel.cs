@@ -1,0 +1,306 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ConflictDetector.Models;
+using ConflictDetector.Services;
+
+namespace ConflictDetector.ViewModels;
+
+public partial class ConflictDetectorViewModel : ObservableObject
+{
+    private readonly IRequirementRepository _repository;
+    private readonly IConflictAnalyzer _analyzer;
+    private readonly IConflictReportExporter _exporter;
+    private readonly RequirementImporter _importer = new();
+
+    public ObservableCollection<Requirement> ImportedRequirements { get; } = new();
+    public ObservableCollection<ConflictPairRow> ConflictPairs { get; } = new();
+    public ObservableCollection<ConflictPairRow> VisiblePairs { get; } = new();
+
+    [ObservableProperty]
+    private bool isBusy;
+
+    [ObservableProperty]
+    private bool showConflicts;
+
+    [ObservableProperty]
+    private string statusMessage = "Import requirements or load the sample.";
+
+    [ObservableProperty]
+    private string searchText = string.Empty;
+
+    [ObservableProperty]
+    private int totalRequirements;
+
+    [ObservableProperty]
+    private int conflictsFound;
+
+    [ObservableProperty]
+    private int requirementsReviewed;
+
+    [ObservableProperty]
+    private AnalysisState analysisState = AnalysisState.Idle;
+
+    [ObservableProperty]
+    private string lastError = string.Empty;
+
+    [ObservableProperty]
+    private ConflictPairRow? selectedPair;
+
+    public bool CanDetect => !IsBusy && TotalRequirements >= 2;
+    public bool CanExport => !IsBusy && AnalysisState == AnalysisState.Succeeded;
+
+    public ConflictDetectorViewModel(
+        IRequirementRepository repository,
+        IConflictAnalyzer analyzer,
+        IConflictReportExporter exporter)
+    {
+        _repository = repository;
+        _analyzer = analyzer;
+        _exporter = exporter;
+    }
+
+    partial void OnIsBusyChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanDetect));
+        OnPropertyChanged(nameof(CanExport));
+        DetectConflictsCommand.NotifyCanExecuteChanged();
+        ExportReportCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnAnalysisStateChanged(AnalysisState value)
+    {
+        OnPropertyChanged(nameof(CanExport));
+        ExportReportCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnTotalRequirementsChanged(int value)
+    {
+        OnPropertyChanged(nameof(CanDetect));
+        DetectConflictsCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnSearchTextChanged(string value) => ApplyFilter();
+
+    [RelayCommand]
+    private void LoadSample()
+    {
+        ApplyImport(SampleRequirements.Build(), skipped: 0, source: "sample");
+    }
+
+    [RelayCommand]
+    private async Task ImportFileAsync()
+    {
+        try
+        {
+            var result = await FilePicker.Default.PickAsync(new PickOptions
+            {
+                PickerTitle = "Import requirements",
+                FileTypes = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
+                {
+                    { DevicePlatform.WinUI, new[] { ".xlsx", ".csv" } },
+                    { DevicePlatform.Android, new[] { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "text/csv", "text/comma-separated-values" } },
+                    { DevicePlatform.iOS, new[] { "public.comma-separated-values-text", "org.openxmlformats.spreadsheetml.sheet" } },
+                    { DevicePlatform.MacCatalyst, new[] { "csv", "xlsx" } }
+                })
+            });
+
+            if (result is null)
+                return;
+
+            await using var stream = await result.OpenReadAsync();
+            var imported = _importer.Import(stream, result.FileName);
+            ApplyImport(imported.Requirements, imported.SkippedRows, result.FileName);
+        }
+        catch (InvalidOperationException ex)
+        {
+            StatusMessage = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = "Import failed: " + ex.Message;
+        }
+    }
+
+    private void ApplyImport(IReadOnlyList<Requirement> requirements, int skipped, string source)
+    {
+        _repository.ReplaceAll(requirements);
+        ImportedRequirements.Clear();
+        foreach (var requirement in requirements)
+            ImportedRequirements.Add(requirement);
+
+        ConflictPairs.Clear();
+        VisiblePairs.Clear();
+        ShowConflicts = false;
+        AnalysisState = AnalysisState.Idle;
+        LastError = string.Empty;
+        ConflictsFound = 0;
+        RequirementsReviewed = 0;
+        TotalRequirements = requirements.Count;
+        SelectedPair = null;
+        StatusMessage = $"Loaded {requirements.Count} requirement(s) from {source}. Skipped {skipped}.";
+    }
+
+    [RelayCommand(CanExecute = nameof(CanDetect))]
+    private async Task DetectConflictsAsync()
+    {
+        if (TotalRequirements < 2)
+        {
+            StatusMessage = "Import at least two requirements before detecting conflicts.";
+            return;
+        }
+
+        try
+        {
+            IsBusy = true;
+            AnalysisState = AnalysisState.Running;
+            LastError = string.Empty;
+            StatusMessage = "Detecting conflicts…";
+            var results = await _analyzer.AnalyzeAsync(_repository.GetAll());
+            _repository.ReplaceConflicts(results);
+            AnalysisState = AnalysisState.Succeeded;
+            RequirementsReviewed = TotalRequirements;
+            PublishPairs(results);
+            StatusMessage = results.Count == 0
+                ? "Analysis complete. No conflicts found."
+                : $"Analysis complete. {results.Count} conflict pair(s).";
+        }
+        catch (Exception ex)
+        {
+            AnalysisState = AnalysisState.Failed;
+            LastError = ex.Message;
+            StatusMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private void PublishPairs(IReadOnlyList<ConflictResult> results)
+    {
+        ConflictPairs.Clear();
+        foreach (var result in results)
+        {
+            var a = _repository.GetById(result.RequirementId);
+            var b = _repository.GetById(result.ConflictingRequirementId);
+            ConflictPairs.Add(new ConflictPairRow
+            {
+                ReqA = result.RequirementId,
+                ReqB = result.ConflictingRequirementId,
+                Status = "Conflict",
+                Explanation = result.Explanation,
+                SuggestedResolution = result.SuggestedResolution,
+                ReqAText = a?.RequirementText ?? string.Empty,
+                ReqBText = b?.RequirementText ?? string.Empty
+            });
+        }
+
+        ConflictsFound = ConflictPairs.Count;
+        ShowConflicts = true;
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        VisiblePairs.Clear();
+        var query = SearchText?.Trim() ?? string.Empty;
+        foreach (var pair in ConflictPairs)
+        {
+            if (query.Length == 0 || Matches(pair, query))
+                VisiblePairs.Add(pair);
+        }
+    }
+
+    private static bool Matches(ConflictPairRow pair, string query) =>
+        pair.ReqA.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+        pair.ReqB.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+        pair.ReqAText.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+        pair.ReqBText.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+        pair.Explanation.Contains(query, StringComparison.OrdinalIgnoreCase);
+
+    [RelayCommand]
+    private void SelectPair(ConflictPairRow? pair) => SelectedPair = pair;
+
+    [RelayCommand]
+    private void CloseDetails() => SelectedPair = null;
+
+    [RelayCommand(CanExecute = nameof(CanExport))]
+    private async Task ExportReportAsync()
+    {
+        if (AnalysisState != AnalysisState.Succeeded)
+        {
+            StatusMessage = "Run conflict detection before exporting.";
+            return;
+        }
+
+        var page = Application.Current!.Windows[0].Page!;
+        var choice = await page.DisplayActionSheetAsync(
+            "Choose export format", "Cancel", null, "PDF", "Excel");
+        if (choice is not ("PDF" or "Excel"))
+            return;
+
+        string path;
+        try
+        {
+            var extension = choice == "Excel" ? "xlsx" : "pdf";
+            var downloadsFolder = GetDownloadsFolder();
+            Directory.CreateDirectory(downloadsFolder);
+            var fileName = $"conflict-report-{DateTime.Now:yyyyMMdd-HHmmss}.{extension}";
+            path = Path.Combine(downloadsFolder, fileName);
+            var requirements = _repository.GetAll();
+            var conflicts = _repository.GetConflicts();
+
+            IsBusy = true;
+            StatusMessage = $"Exporting {choice} report…";
+            if (choice == "Excel")
+                await Task.Run(() => _exporter.ExportExcelAsync(requirements, conflicts, path));
+            else
+                await Task.Run(() => _exporter.ExportPdfAsync(requirements, conflicts, path));
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = "Export failed: " + ex.Message;
+            return;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+
+        StatusMessage = $"Saved {choice} report to {path}";
+        var open = await page.DisplayAlertAsync(
+            "Export complete",
+            $"Your {choice} report was saved to Downloads as {Path.GetFileName(path)}. Would you like to open it now?",
+            "Open",
+            "Cancel");
+        if (!open)
+            return;
+
+        try
+        {
+            await Launcher.Default.OpenAsync(new OpenFileRequest("Open report", new ReadOnlyFile(path)));
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = "Could not open the report: " + ex.Message;
+        }
+    }
+
+    private static string GetDownloadsFolder()
+    {
+#if ANDROID
+        var androidDownloads = Android.OS.Environment.GetExternalStoragePublicDirectory(
+            Android.OS.Environment.DirectoryDownloads)?.AbsolutePath;
+        if (!string.IsNullOrWhiteSpace(androidDownloads))
+            return androidDownloads;
+#endif
+        var userDownloads = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            "Downloads");
+        if (!string.IsNullOrWhiteSpace(userDownloads))
+            return userDownloads;
+
+        return FileSystem.AppDataDirectory;
+    }
+}
