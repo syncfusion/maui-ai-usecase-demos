@@ -4,5 +4,5 @@ namespace AIProcessDiagramDrafting.Services;
 
 public interface IWorkflowExtractionService
 {
-    Task<WorkflowResponse> ExtractAsync(string processDescription, CancellationToken cancellationToken = default);
+    Task<WorkflowResponse> GetResultsFromAI(string processDescription, CancellationToken cancellationToken = default);
 }

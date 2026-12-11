@@ -1,4 +1,4 @@
-﻿using System.ClientModel;
+using System.ClientModel;
 using System.Diagnostics;
 using System.Globalization;
 using Azure;
@@ -19,7 +19,7 @@ namespace AIRatingFeedback.Services;
 ///   <item><c>AZURE_OPENAI_API_KEY</c> – API key for the Azure OpenAI resource</item>
 /// </list>
 /// If any value is missing or the endpoint is malformed, <see cref="IsConfigured"/>
-/// is <c>false</c> and <see cref="GetSuggestedRatingAsync"/> throws
+/// is <c>false</c> and <see cref="GetResultsFromAI"/> throws
 /// <see cref="InvalidOperationException"/> so the caller can surface the error.
 /// </remarks>
 public sealed class OpenAIService
@@ -78,7 +78,7 @@ public sealed class OpenAIService
     /// </summary>
     public bool IsConfigured => _client is not null;
 
-    public async Task<double> GetSuggestedRatingAsync(string feedback, CancellationToken cancellationToken = default)
+    public async Task<double> GetResultsFromAI(string feedback, CancellationToken cancellationToken = default)
     {
         if (_client is null)
         {

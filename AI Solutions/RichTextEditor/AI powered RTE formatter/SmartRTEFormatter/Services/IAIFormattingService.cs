@@ -10,5 +10,5 @@ public interface IAIFormattingService
     /// </summary>
     /// <param name="content">The unstructured text to format.</param>
     /// <returns>A result containing the formatted HTML.</returns>
-    Task<FormattingResult> FormatAsync(string content);
+    Task<FormattingResult> GetResultsFromAI(string content);
 }
