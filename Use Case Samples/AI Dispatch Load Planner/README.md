@@ -1,190 +1,339 @@
 # AI Dispatch Load Planner
 
-A .NET MAUI sample that uses AI to suggest vehicle assignments and delivery stop order while keeping validation and final approval under dispatcher control.
+## Demo GIF
+
+![AIDispatchLoadPlannerDemo](AIDispatchLoadPlannerDemo.gif)
+>
+> **Package Intake → Generate Dispatch Plan → Review AI Recommendations → Manual Adjustments → Approve Manifest → Export Results**
+
+---
 
 ## Overview
 
-The sample helps dispatchers plan deliveries from a package manifest and a fleet of available vehicles. It combines deterministic C# rules with Azure OpenAI-compatible chat completions: AI suggests a plan and explains planning considerations, while C# validates every assignment, calculates operational facts, and prevents unsafe plans from being approved.
+AI Dispatch Load Planner is a .NET MAUI application that helps dispatchers create delivery plans by combining deterministic business rules with AI-powered planning recommendations.
 
-- **What the sample does:** Loads package and vehicle data, generates a dispatch plan, supports review and manual changes, and produces an approved read-only manifest.
-- **Who it is for:** Dispatch coordinators, logistics product teams, and developers evaluating human-controlled AI workflows in .NET MAUI.
-- **AI capability:** Structured JSON generation, constrained planning suggestions, and short natural-language explanations.
-- **User outcome:** A dispatcher receives a suggested plan, understands its trade-offs, resolves blocking issues, and approves a reliable manifest.
+The application enables logistics teams to assign packages to vehicles, organize delivery stop sequences, review operational constraints, and approve dispatch plans with full human oversight. While AI provides recommendations and planning insights, application logic validates every assignment, capacity limit, timing requirement, and approval condition before a plan can be finalized.
+
+This approach reduces planning effort while ensuring that critical operational decisions remain under dispatcher control.
+
+### Real-World Use Cases
+
+- Fleet and delivery dispatch planning.
+- Last-mile delivery operations.
+- Shipment scheduling and route coordination.
+- Human-reviewed AI planning workflows.
+- Logistics optimization applications built with .NET MAUI.
+
+### Benefits
+
+- Reduces manual dispatch-planning effort.
+- Improves planning consistency and efficiency.
+- Prevents invalid vehicle assignments through business-rule validation.
+- Maintains human oversight and final approval authority.
+- Demonstrates responsible AI integration in enterprise applications.
+
+---
+
+## AI Capabilities
+
+The application uses AI to generate dispatch-planning recommendations based on package requirements, vehicle availability, and operational constraints.
+
+### AI Functions
+
+- Suggests vehicle assignments for shipments.
+- Recommends delivery stop sequences.
+- Generates planning considerations and explanations.
+- Produces structured JSON responses for deterministic processing.
+- Provides alternative dispatch-plan suggestions while preserving dispatcher edits.
+
+### Human-Controlled Decision Making
+
+AI cannot:
+
+- Approve dispatch plans.
+- Modify assignments directly.
+- Override business rules.
+- Change dispatcher-approved decisions.
+- Bypass validation workflows.
+
+All AI-generated output is validated and reviewed before it can be used.
+
+---
 
 ## Key Features
 
-- AI-generated vehicle assignments and delivery stop order.
-- C# eligibility, capacity, timing, and approval validation.
-- Human review with reassignment, stop reordering, and future-dispatch actions.
-- Alternative-plan generation that preserves dispatcher edits.
-- Capacity gauges, operational alerts, and planning considerations.
-- Search, sort, filter, grouping, Excel export, and PDF print for the final manifest.
-- Responsive desktop and phone layouts using the same ViewModels.
+- AI-generated vehicle assignment recommendations.
+- AI-suggested delivery stop ordering.
+- Package and vehicle management.
+- Capacity and utilization monitoring.
+- Eligibility and timing validation.
+- Human review and manual plan adjustments.
+- Alternative plan generation.
+- Operational alerts and exception handling.
+- Search, filtering, grouping, and sorting.
+- Excel export support.
+- Print and PDF export capabilities.
+- Responsive desktop and mobile layouts.
+- Secure AI configuration management.
 
-## AI Flow
+---
 
-1. The dispatcher enters or edits packages and vehicles, then selects **Generate Dispatch Plan**.
-2. The app builds constrained context containing only eligible vehicles, validated data, and protected dispatcher edits.
-3. The Azure OpenAI-compatible service processes the request and returns JSON.
-4. The app parses and validates the response, including package coverage, allowed vehicles, stop numbering, and pinned edits.
-5. The validated suggestion is rendered in the dispatch-plan review UI; capacity, timing, and alerts are calculated by C#.
-6. On missing credentials, network errors, timeouts, or invalid output, the app keeps the current data unchanged and offers configuration or retry behavior.
+## AI Workflow
 
-## Controls Used
+1. **Data Preparation**
+   - The dispatcher reviews or updates packages and available vehicles.
 
-- `SfListView` — Displays package, vehicle, and shipment lists.
-- `SfDataGrid` — Displays the approved manifest with grouping, sorting, filtering, and export support.
-- `SfSegmentedControl` — Switches between package and vehicle views and applies route filters.
-- `SfLinearGauge` — Visualizes vehicle weight and volume utilization.
-- `SfPopup` — Presents centered dialogs on desktop layouts.
-- `SfBottomSheet` — Presents the same editing and review content on phone layouts.
-- `SfBusyIndicator` and `SfShimmer` — Communicate AI processing and local loading states.
+2. **Dispatch Plan Request**
+   - The user selects **Generate Dispatch Plan**.
 
-## Architecture
+3. **Context Construction**
+   - The application creates a constrained request containing:
+     - Eligible vehicles
+     - Package information
+     - Operational constraints
+     - Protected dispatcher edits
 
-The sample is a single .NET MAUI application with an in-memory dispatch session and local seed data. Data flows from the intake views into ViewModels and domain services, through the AI request/validation pipeline, and back into review and manifest views.
+4. **AI Processing**
+   - The Azure OpenAI-compatible service generates:
+     - Vehicle assignments
+     - Delivery stop sequences
+     - Planning explanations
 
-- **Views / Pages:** Intake, AI configuration, plan review, approval, and manifest pages.
-- **ViewModels:** Coordinates user actions, state transitions, commands, and responsive presentation.
-- **AI services:** Builds constrained prompts, calls the chat-completions endpoint, validates JSON, and formats AI explanations.
-- **Domain services:** Enforces eligibility, capacity, timing, plan, and approval rules.
-- **Models:** Packages, vehicles, assignments, dispatch plans, alerts, and session state.
-- **Supporting UI components:** Capacity gauges, state chips, alerts, modal surfaces, export services, and secure-storage adapters.
-- **Data source:** `AIDispatchLoadPlanner\Resources\Raw\dispatch-seed.json`; there is no backend.
+5. **Response Validation**
+   - The application validates:
+     - Package coverage
+     - Vehicle eligibility
+     - Capacity limits
+     - Stop numbering
+     - Dispatcher-protected assignments
 
-## Prerequisites
+6. **Plan Review**
+   - The validated plan is presented along with:
+     - Capacity utilization
+     - Timing calculations
+     - Operational alerts
+     - AI recommendations
 
-- .NET 10 SDK.
-- .NET MAUI workload: `dotnet workload install maui`.
-- Visual Studio 2026 with the .NET MAUI workload, or the equivalent .NET SDK tooling.
-- Android SDK and JDK for Android builds. Visual Studio can install these dependencies.
-- Apple tooling and a macOS build machine for iOS or Mac Catalyst.
-- Syncfusion MAUI packages. A Syncfusion Community, trial, or commercial license may be required; without a license, controls can display a license banner.
-- An Azure OpenAI or compatible chat-completions endpoint, API key, and model deployment for live AI planning.
+7. **Manual Adjustments**
+   - Dispatchers can:
+     - Reassign shipments
+     - Reorder delivery stops
+     - Review alternatives
+     - Resolve validation issues
 
-## AI Configuration
+8. **Approval**
+   - After all validation checks pass, the dispatcher approves the plan and generates the final read-only manifest.
 
-The app accepts an Azure OpenAI-compatible endpoint. The endpoint should normally end in `/openai/v1`; the app appends `/chat/completions` and sends the deployment name as the model. Credentials are entered from **Configure AI** and stored through .NET MAUI `SecureStorage`.
+---
 
-### Default Behavior
+## AI Models and Services
 
-- **AI planning:** Real cloud AI service when credentials are configured.
-- **Local/offline logic:** Package data, eligibility, capacity, timing, alerts, response validation, and approval rules are deterministic C# logic.
-- **Mock AI:** No mock AI provider is included.
-- If AI is unavailable, the app does not fabricate a plan; it preserves the current session and shows an actionable error.
+### AI Service
 
-### Environment Variables / Secrets
+The application integrates with an Azure OpenAI-compatible Chat Completions endpoint.
 
-| Variable | Required | Description |
-|---|---:|---|
-| `AIDISPATCH_ENDPOINT` | yes | Azure OpenAI-compatible endpoint, for example `https://your-resource.openai.azure.com/openai/v1`. |
-| `AIDISPATCH_API_KEY` | yes | API key for the configured AI endpoint. |
-| `AIDISPATCH_DEPLOYMENT` | yes | Model or deployment name, for example `gpt-4o-mini`. |
-| `SYNCFUSION_LICENSE_KEY` | no | Syncfusion license key used to remove the license banner. Read on Windows and Mac Catalyst only. |
+### Purpose
 
-On Windows and Mac Catalyst, the first launch can import the three `AIDISPATCH_*` values into secure storage. On mobile platforms, configure the values in the app because process environment variables are not available. The AI request timeout is fixed at two minutes in the AI client.
+- Generate dispatch-plan recommendations.
+- Produce structured JSON responses.
+- Explain planning decisions and trade-offs.
+- Suggest alternative delivery plans.
 
-## Notes
+### Required AI Configuration
 
-- Do not commit keys to source control.
-- Use environment variables, user secrets, or platform secure storage.
-- The API key is not logged or shown again after it is saved.
-- If AI configuration is missing, package and vehicle editing remain available, but plan generation is disabled until configuration is completed.
-- Invalid AI responses are rejected as a whole; they never partially update the dispatch session.
+| Setting | Description |
+|----------|-------------|
+| Endpoint | Azure OpenAI-compatible API endpoint |
+| API Key | Authentication credential |
+| Deployment/Model | Chat-completions model deployment |
 
-## Run
+### Example Configuration
 
-Run these commands from `Use Case Samples\AI Dispatch Load Planner`.
+| Setting | Example |
+|----------|-----------|
+| Endpoint | `https://your-resource.openai.azure.com/openai/v1` |
+| Deployment | `gpt-4o-mini` |
+
+### AI Response Handling
+
+The application:
+
+- Parses AI responses as structured JSON.
+- Rejects invalid or incomplete results.
+- Preserves existing data during failures.
+- Does not fabricate plans when AI is unavailable.
+- Requires successful validation before displaying recommendations.
+
+---
+
+## Syncfusion Controls Used
+
+| Control | Purpose |
+|----------|---------|
+| **SfListView** | Displays package, vehicle, and shipment collections |
+| **SfDataGrid** | Displays approved manifests with grouping, sorting, filtering, and export support |
+| **SfSegmentedControl** | Switches views and applies route filters |
+| **SfLinearGauge** | Visualizes vehicle weight and volume utilization |
+| **SfPopup** | Provides desktop editing and review dialogs |
+| **SfBottomSheet** | Provides mobile editing and review experiences |
+| **SfBusyIndicator** | Displays AI processing states |
+| **SfShimmer** | Displays loading placeholders during processing |
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- .NET 10 SDK
+- .NET MAUI workload
+- Visual Studio 2026 with .NET MAUI support
+- Android SDK and JDK for Android builds
+- Apple tooling for iOS and Mac Catalyst
+- Syncfusion MAUI packages
+- Azure OpenAI-compatible endpoint and credentials
+
+### Install .NET MAUI Workload
 
 ```powershell
-# Configure live AI and Syncfusion licensing for the current PowerShell session.
-$env:AIDISPATCH_ENDPOINT = "https://your-resource.openai.azure.com/openai/v1"
-$env:AIDISPATCH_API_KEY = "<your-key>"
-$env:AIDISPATCH_DEPLOYMENT = "gpt-4o-mini"
-$env:SYNCFUSION_LICENSE_KEY = "<your-syncfusion-key>"
-
-# Build and run on Windows.
-dotnet build AIDispatchLoadPlanner\AIDispatchLoadPlanner.csproj -t:Run -f net10.0-windows10.0.19041.0
-
-# Build and run on Android.
-dotnet build AIDispatchLoadPlanner\AIDispatchLoadPlanner.csproj -f net10.0-android -t:Run
-
-# Build for iOS or Mac Catalyst on macOS.
-dotnet build AIDispatchLoadPlanner\AIDispatchLoadPlanner.csproj -f net10.0-ios
-dotnet build AIDispatchLoadPlanner\AIDispatchLoadPlanner.csproj -f net10.0-maccatalyst
+dotnet workload install maui
 ```
 
-## Output
+### Configure AI
 
-The UI presents a three-stage workflow:
+The application supports the following environment variables:
 
-1. **Package Intake** — Review and edit packages and vehicles.
-2. **Dispatch Plan Review** — Inspect AI suggestions, capacity, timing, alerts, and alternatives; make human-controlled changes.
-3. **Approved Dispatch Plan** — View a read-only manifest grouped by vehicle and export or print it.
+| Variable | Required | Description |
+|-----------|-----------|-------------|
+| `AIDISPATCH_ENDPOINT` | Yes | Azure OpenAI-compatible endpoint |
+| `AIDISPATCH_API_KEY` | Yes | API key |
+| `AIDISPATCH_DEPLOYMENT` | Yes | Deployment or model name |
+| `SYNCFUSION_LICENSE_KEY` | No | Syncfusion license key |
 
-![AIDispatchLoadPlannerDemo](AIDispatchLoadPlannerDemo.gif)
+### Configure Environment Variables
 
-## Project Structure
+```powershell
+$env:AIDISPATCH_ENDPOINT = "https://your-resource.openai.azure.com/openai/v1"
 
-- `Views\` — Intake, review, approval, configuration, dialogs, and reusable UI components.
-- `ViewModels\` — Presentation logic, commands, workflow state, and responsive layout state.
-- `Models\` — Package, vehicle, route, assignment, plan, alert, and session data structures.
-- `Services\` — Dispatch rules, capacity and timing calculations, session management, navigation, and export services.
-- `Services\Ai\` — AI configuration, request construction, chat client, response validation, and planning orchestration.
-- `Helpers\` — Secure storage, environment import, Syncfusion licensing, export, and platform helpers.
-- `Resources\` — Seed JSON, fonts, icons, splash assets, and styles.
-- `AIDispatchLoadPlanner.csproj` — .NET MAUI project and Syncfusion package references.
+$env:AIDISPATCH_API_KEY = "<your-key>"
 
-## Troubleshooting
+$env:AIDISPATCH_DEPLOYMENT = "gpt-4o-mini"
 
-**Issue 1: Missing AI configuration**
+$env:SYNCFUSION_LICENSE_KEY = "<your-syncfusion-key>"
+```
 
-**Cause:** Required endpoint, key, or deployment values are not set.
+### Build and Run
 
-**Fix:** Select **Configure AI**, enter the values, save them, and retry plan generation.
+#### Windows
 
-**Issue 2: Build or workload errors**
+```powershell
+dotnet build AIDispatchLoadPlanner\AIDispatchLoadPlanner.csproj `
+-t:Run `
+-f net10.0-windows10.0.19041.0
+```
 
-**Cause:** The .NET SDK, MAUI workload, Android SDK/JDK, Apple tooling, or package version is missing or incompatible.
+#### Android
 
-**Fix:** Verify .NET 10, install `dotnet workload install maui`, and confirm platform-specific tooling.
+```powershell
+dotnet build AIDispatchLoadPlanner\AIDispatchLoadPlanner.csproj `
+-f net10.0-android `
+-t:Run
+```
 
-**Issue 3: AI response is unexpected or rejected**
+#### iOS
 
-**Cause:** The endpoint, deployment, prompt response, or JSON contract is incompatible.
+```powershell
+dotnet build AIDispatchLoadPlanner\AIDispatchLoadPlanner.csproj `
+-f net10.0-ios
+```
 
-**Fix:** Confirm the endpoint uses the expected `/openai/v1` format, the deployment supports chat completions and JSON output, then retry.
+#### Mac Catalyst
 
-**Issue 4: Approval is disabled**
+```powershell
+dotnet build AIDispatchLoadPlanner\AIDispatchLoadPlanner.csproj `
+-f net10.0-maccatalyst
+```
 
-**Cause:** The plan contains blocking issues such as an over-capacity vehicle or a late Express shipment.
+### Usage
 
-**Fix:** Follow the blocking alert, reassign or reorder the shipment, and recalculate before approving.
+1. Configure AI credentials.
+2. Review package and vehicle information.
+3. Select **Generate Dispatch Plan**.
+4. Review AI recommendations and operational alerts.
+5. Make manual adjustments if necessary.
+6. Approve the dispatch plan.
+7. Export or print the final manifest.
 
-**Issue 5: Syncfusion license banner appears**
+---
 
-**Cause:** A valid Syncfusion license key has not been registered.
+## Responsible AI Considerations
 
-**Fix:** Set `SYNCFUSION_LICENSE_KEY` before starting the app, or use an applicable Community or trial license.
+### Human Oversight
 
-## Security and Privacy Notes
+- AI acts as a recommendation system only.
+- Dispatchers retain complete decision-making authority.
+- Human approval is required before a plan becomes official.
+- AI cannot directly modify approved plans.
 
-- Never hard-code or commit AI credentials.
-- Store secrets with .NET MAUI `SecureStorage` or an equivalent secure mechanism.
-- Send only the package, vehicle, and planning context needed for the request.
-- Treat package notes as untrusted text; the app cleans and limits them before sending them to AI.
-- Do not send personal or unnecessary sensitive data to the AI provider.
-- AI output is displayed as a suggestion and cannot directly change data or approve a plan.
-- C# recalculates all numeric facts and validates all assignments before the result is used.
-- Review the provider, endpoint, retention, and external API policies before using real operational data.
+### Privacy and Data Protection
 
-## Supported Platforms
+- Credentials are stored using .NET MAUI `SecureStorage`.
+- Sensitive information should not be committed to source control.
+- Only necessary planning data is sent to the AI provider.
+
+### Accuracy and Validation
+
+- All AI-generated assignments are validated using deterministic C# business rules.
+- Capacity, timing, and eligibility are recalculated independently.
+- Invalid AI responses are rejected entirely.
+- AI suggestions never bypass operational validations.
+
+### Security
+
+- API keys are not logged.
+- Saved credentials remain hidden after storage.
+- Environment variables and secure storage are supported.
+- Approval is possible only after successful validation.
+
+### Transparency
+
+- AI-generated recommendations are clearly identified.
+- Planning considerations are displayed for review.
+- Operational alerts highlight issues before approval.
+
+---
+
+## Limitations
+
+### Application Limitations
+
+- Uses local seed data and does not connect to a backend system.
+- Real-time traffic and mapping services are not integrated.
+- Multi-user collaboration is not supported.
+- Plans are session-based and intended for sample demonstration purposes.
+
+### AI Limitations
+
+- Recommendations depend on the quality of input data.
+- Responses may vary between requests.
+- AI cannot guarantee globally optimal routing decisions.
+- Network connectivity is required for plan generation.
+- Unsupported or malformed responses are rejected.
+- Planning is limited to the data provided in the request context.
+- AI cannot approve plans or override business rules.
+
+### Operational Limitations
+
+- Capacity calculations depend on accurate package and vehicle data.
+- External logistics platforms are not integrated.
+- AI request timeout is fixed at two minutes.
+- Offline AI planning is not supported.
+
+---
+```**Supported Platforms**
 
 - Android
 - iOS
 - Windows
 - macOS (Mac Catalyst)
-
-## License
-
-Syncfusion controls and any AI provider are subject to their own licenses and service terms.
+```
