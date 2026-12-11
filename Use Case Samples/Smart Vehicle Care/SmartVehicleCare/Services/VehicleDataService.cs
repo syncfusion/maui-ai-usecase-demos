@@ -12,7 +12,7 @@ namespace SmartVehicleCare.Services;
 /// </summary>
 public class VehicleDataService
 {
-    private const string StorageKey = "SmartVehicleCare_Store_FixedDemo";
+    private const string StorageKey = "SmartVehicleCare_Store_FixedDemoV2";
 
     // Data saved before the fixed demo clock holds real-date values; it is removed once so the sample starts clean.
     private const string LegacyStorageKey = "SmartVehicleCare_Store";
