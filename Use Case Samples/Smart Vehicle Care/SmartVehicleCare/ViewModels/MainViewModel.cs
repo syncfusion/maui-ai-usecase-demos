@@ -1,4 +1,5 @@
 using Microsoft.Maui.Graphics;
+using SmartVehicleCare.Helpers;
 using SmartVehicleCare.Models;
 using SmartVehicleCare.Services;
 using System.Collections.ObjectModel;
@@ -371,23 +372,30 @@ public class MainViewModel : INotifyPropertyChanged
         get
         {
             if (_selectedVehicle == null) return "—";
-            var records = VehicleDataService.Instance.GetServiceRecords(_selectedVehicle.Id);
-            if (!records.Any()) return "Not scheduled";
-            var latest = records.OrderByDescending(r => r.ServiceDate).First();
-            // Use vehicle's service interval (default 90 days / ~5000 km)
-            var intervalDays = _selectedVehicle.ServiceInterval switch
+            var reminders = VehicleDataService.Instance.GetReminders(_selectedVehicle.Id);
+            var dueDate = reminders
+                .Where(r => r.ReminderType.Equals("Service", StringComparison.OrdinalIgnoreCase)
+                            && r.DueDate.Date >= AppClock.Today)
+                .OrderBy(r => r.DueDate)
+                .Select(r => r.DueDate.Date)
+                .FirstOrDefault();
+
+            if (dueDate == default)
             {
-                "3 months / 3,000 km" => 90,
-                "6 months / 5,000 km" => 180,
-                "1 year / 10,000 km" => 365,
-                _ => 90
-            };
-            var dueDate = latest.ServiceDate.AddDays(intervalDays);
+                var records = VehicleDataService.Instance.GetServiceRecords(_selectedVehicle.Id);
+                if (!records.Any()) return "Not scheduled";
+
+                var latest = records.OrderByDescending(r => r.ServiceDate).First();
+                var intervalDays = VehicleCenterCalculations.GetServiceInterval(_selectedVehicle).Days;
+                dueDate = latest.ServiceDate.Date.AddDays(intervalDays);
+            }
+
             var daysLeft = (dueDate - AppClock.Today).TotalDays;
             if (daysLeft < 0) return "Overdue";
             if (daysLeft == 0) return "Due today";
             if (daysLeft <= 30) return $"In {(int)daysLeft} days";
-            return $"In ~{(int)(daysLeft / 30)} months";
+            var months = (int)(daysLeft / 30);
+            return $"In ~{months} month{(months == 1 ? string.Empty : "s")}";
         }
     }
 
@@ -853,15 +861,23 @@ public class MainViewModel : INotifyPropertyChanged
         var daysSinceService = lastService != null ? (int)(AppClock.Today - lastService.ServiceDate).TotalDays : -1;
         var daysSinceFuel = lastFuel != null ? (int)(AppClock.Today - lastFuel.FuelDate).TotalDays : -1;
         var avgFuelSpend = fuels.Any() ? fuels.Average(f => f.TotalCost) : 0;
-        var upcomingReminder = reminders
-            .Where(r => r.DueDate >= AppClock.Today && r.DueDate <= AppClock.Today.AddDays(60))
-            .OrderBy(r => r.DueDate).FirstOrDefault();
+        var upcomingReminders = reminders
+            .Where(r => r.DueDate >= AppClock.Today)
+            .OrderBy(r => r.DueDate)
+            .ToList();
+        var fuelIntervals = fuels
+            .OrderBy(f => f.FuelDate)
+            .Zip(fuels.OrderBy(f => f.FuelDate).Skip(1), (previous, current) => (current.FuelDate - previous.FuelDate).Days)
+            .ToList();
+        var averageFuelInterval = fuelIntervals.Count > 0 ? fuelIntervals.Average() : 0;
 
         var prompt = $"""
  Vehicle: {vehicle?.Make} {vehicle?.Model} {vehicle?.Year}
  Service records: {services.Count}, last service {daysSinceService} days ago ({lastService?.ServiceType ?? "N/A"})
- Fuel entries: {fuels.Count}, last refuel {daysSinceFuel} days ago, avg ₹{avgFuelSpend:N0}/fill
- Upcoming reminder: {(upcomingReminder != null ? $"{upcomingReminder.Title} due in {(upcomingReminder.DueDate - AppClock.Today).Days} days" : "None")}
+  Fuel entries: {fuels.Count}, last refuel {daysSinceFuel} days ago, avg ₹{avgFuelSpend:N0}/fill
+  Refuel dates and gaps: {(fuels.Any() ? string.Join(", ", fuels.OrderBy(f => f.FuelDate).Select(f => f.FuelDate.ToString("dd MMM yyyy"))) : "none")}
+  Average gap between refuels: {(averageFuelInterval > 0 ? $"{averageFuelInterval:0} days" : "not enough entries")}
+  Upcoming reminders (include every reminder, do not omit any): {(upcomingReminders.Any() ? string.Join("; ", upcomingReminders.Select(r => $"{r.Title} on {r.DueDate:dd MMM yyyy}")) : "None")}
 
  Generate 3 concise, actionable vehicle maintenance insights from the data above.
  For each insight, respond in exactly this format (no extra text):
@@ -1309,28 +1325,8 @@ public class MainViewModel : INotifyPropertyChanged
         if (fuels.Any())
         {
             var recentFuelCount = fuels.Count(f => f.FuelDate >= AppClock.Today.AddDays(-30));
-            double score = recentFuelCount >= 2 ? 90 : recentFuelCount == 1 ? 70 : 50;
+            double score = recentFuelCount > 0 ? 90 : 50;
             categories.Add((score, 10, "Fuel", "\uE901", score >= 80 ? Color.FromArgb("#22C55E") : Color.FromArgb("#F59E0B")));
-        }
-
-        if (services.Any() || fuels.Any())
-        {
-            var recentWindowStart = AppClock.Today.AddMonths(-2);
-            var previousWindowStart = AppClock.Today.AddMonths(-4);
-            var recentSpend = services.Where(s => s.ServiceDate >= recentWindowStart).Sum(s => ParseCurrency(s.Amount)) +
-                             fuels.Where(f => f.FuelDate >= recentWindowStart).Sum(f => f.TotalCost);
-            var previousSpend = services.Where(s => s.ServiceDate >= previousWindowStart && s.ServiceDate < recentWindowStart).Sum(s => ParseCurrency(s.Amount)) +
-                               fuels.Where(f => f.FuelDate >= previousWindowStart && f.FuelDate < recentWindowStart).Sum(f => f.TotalCost);
-
-            double score = 90;
-            if (previousSpend > 0)
-            {
-                var ratio = recentSpend / previousSpend;
-                if (ratio > 1.5) score = 40;
-                else if (ratio > 1.2) score = 65;
-            }
-
-            categories.Add((score, 10, "Expense", "\uE8C8", score >= 80 ? Color.FromArgb("#22C55E") : Color.FromArgb("#F59E0B")));
         }
 
         var totalWeight = categories.Sum(c => c.weight);
@@ -1376,7 +1372,7 @@ public class MainViewModel : INotifyPropertyChanged
         if (fuels.Any())
         {
             var recentFuelCount = fuels.Count(f => f.FuelDate >= AppClock.Today.AddDays(-30));
-            var ok = recentFuelCount >= 2;
+            var ok = recentFuelCount > 0;
             issueBuilder.Add(new HealthIssueItem
             {
                 Prefix = ok ? "✅" : "⚠",
@@ -1442,7 +1438,7 @@ public class MainViewModel : INotifyPropertyChanged
         if (fuels.Any())
         {
             var recentFuelCount = fuels.Count(f => f.FuelDate >= AppClock.Today.AddDays(-30));
-            if (recentFuelCount < 2)
+            if (recentFuelCount == 0)
             {
                 boostPoints = Math.Max(boostPoints, 8);
                 boostAction = "Log a recent fuel entry";

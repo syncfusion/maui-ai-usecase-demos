@@ -438,17 +438,23 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
 
     // ── Maintenance tab — Health Analysis ─────────────────────────────────────
 
-    public int OverallHealthValue => 88;
-    public string OverallHealthText => "88%";
-    public string HealthConditionLabel => "Vehicle is in good condition";
-    public string HealthConditionDetail =>
-        "Regular maintenance is keeping your vehicle running smoothly. Address the AI insights to maintain this score.";
+    private int _overallHealthValue;
+    public int OverallHealthValue => _overallHealthValue;
+    public string OverallHealthText => $"{OverallHealthValue}%";
+    public string HealthConditionLabel => OverallHealthValue >= 85
+        ? "Vehicle is in excellent condition"
+        : OverallHealthValue >= 70
+            ? "Vehicle is in good condition"
+            : OverallHealthValue >= 50
+                ? "Vehicle needs some attention"
+                : "Vehicle needs immediate attention";
+    public string HealthConditionDetail => OverallHealthValue >= 85
+        ? "Your recent service, fuel, and reminder records indicate healthy vehicle maintenance."
+        : OverallHealthValue >= 70
+            ? "Your vehicle is generally healthy; follow the listed reminders to keep it on track."
+            : "Review the overdue or stale records shown in the maintenance and schedule sections.";
 
-    public List<HealthGaugeSegment> HealthGaugeData { get; } = new()
-    {
-        new HealthGaugeSegment { Category = "Health",    Value = 88 },
-        new HealthGaugeSegment { Category = "Remaining", Value = 12 }
-    };
+    public List<HealthGaugeSegment> HealthGaugeData { get; } = new();
 
     public ObservableCollection<HealthMetric> HealthMetrics { get; } = new();
 
@@ -1184,9 +1190,7 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
             SelectedVehicle = null;
         }
 
-        InitHealthMetrics();
         InitExpenseHistory();
-        InitHealthRadar();
         InitNearbyNetwork();
         InitSchedule();
         RefreshVehicleData();
@@ -1231,13 +1235,28 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
             return;
 
         var serviceSpend = services.Sum(s => VehicleCenterCalculations.ParseCurrency(s.Amount));
-        var fuelSpend = fuels.Sum(f => f.TotalCost);
         var currentWindowStart = AppClock.Today.AddDays(-90);
         var previousWindowStart = AppClock.Today.AddDays(-180);
         var recentServiceSpend = services.Where(s => s.ServiceDate >= currentWindowStart).Sum(s => VehicleCenterCalculations.ParseCurrency(s.Amount));
         var previousServiceSpend = services.Where(s => s.ServiceDate >= previousWindowStart && s.ServiceDate < currentWindowStart).Sum(s => VehicleCenterCalculations.ParseCurrency(s.Amount));
         var recentFuelSpend = fuels.Where(f => f.FuelDate >= currentWindowStart).Sum(f => f.TotalCost);
         var previousFuelSpend = fuels.Where(f => f.FuelDate >= previousWindowStart && f.FuelDate < currentWindowStart).Sum(f => f.TotalCost);
+
+        var monthlyFuelSpend = fuels
+            .GroupBy(f => new { f.FuelDate.Year, f.FuelDate.Month })
+            .OrderBy(group => group.Key.Year)
+            .ThenBy(group => group.Key.Month)
+            .Select(group => new
+            {
+                Date = new DateTime(group.Key.Year, group.Key.Month, 1),
+                Amount = group.Sum(f => f.TotalCost)
+            })
+            .ToList();
+        var firstFuelMonth = monthlyFuelSpend.FirstOrDefault();
+        var lastFuelMonth = monthlyFuelSpend.LastOrDefault();
+        var monthlyFuelChange = firstFuelMonth != null && firstFuelMonth.Amount > 0
+            ? (lastFuelMonth!.Amount - firstFuelMonth.Amount) / firstFuelMonth.Amount * 100
+            : 0;
 
         var recentTotal = recentServiceSpend + recentFuelSpend;
         var previousTotal = previousServiceSpend + previousFuelSpend;
@@ -1249,32 +1268,33 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
             ? $"Your {vehicle.Make} {vehicle.Model} spent ₹{recentTotal:N0} in the last 90 days ({deltaText} from ₹{previousTotal:N0} the prior period) — fuel ₹{recentFuelSpend:N0}, maintenance ₹{recentServiceSpend:N0}."
             : $"Your {vehicle.Make} {vehicle.Model} spent ₹{recentTotal:N0} in the last 90 days — fuel ₹{recentFuelSpend:N0}, maintenance ₹{recentServiceSpend:N0}.";
 
-        var fuelTrendDirection = recentFuelSpend > previousFuelSpend ? "higher" : recentFuelSpend < previousFuelSpend ? "lower" : "stable";
+        var fuelTrendDirection = monthlyFuelChange > 10 ? "higher" : monthlyFuelChange < -10 ? "lower" : "stable";
         var avgFuelCostPerFill = fuels.Count > 0 ? recentFuelSpend / fuels.Count : 0;
         var recommendation = recentFuelSpend >= recentServiceSpend
             ? $"To improve fuel consumption, keep tyre pressure correct, avoid unnecessary short trips during peak traffic, and service the air filter/engine on schedule to save roughly ₹{fuelSaving:N0} over the next 90 days."
             : $"Keep tyre pressure in check and avoid stop-start driving patterns to maintain fuel efficiency and protect your maintenance budget over the next 90 days.";
 
-        var trendText = recentFuelSpend > previousFuelSpend
+        var trendText = fuelTrendDirection == "higher"
             ? "Fuel spending is rising"
-            : recentFuelSpend < previousFuelSpend
+            : fuelTrendDirection == "lower"
                 ? "Fuel spending is falling"
                 : "Fuel spending is stable";
-        var trendDetail = previousTotal > 0
-            ? $"Fuel: ₹{recentFuelSpend:N0} in the last 90 days vs ₹{previousFuelSpend:N0} previously. Total spend changed {spendChange:+0.0;-0.0;0}% ({deltaText})."
-            : $"Fuel spend in the last 90 days: ₹{recentFuelSpend:N0}. There is not enough previous data for a comparison.";
+        var trendDetail = firstFuelMonth != null && lastFuelMonth != null
+            ? $"Fuel: ₹{lastFuelMonth.Amount:N0} in {lastFuelMonth.Date:MMM yyyy} vs ₹{firstFuelMonth.Amount:N0} in {firstFuelMonth.Date:MMM yyyy} ({monthlyFuelChange:+0.0;-0.0;0}%)."
+            : "Fuel spending needs at least one dated fuel record for a monthly comparison.";
         var odometer = vehicle.OdometerReading;
         var lastServiceDate = services.FirstOrDefault()?.ServiceDate.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture) ?? "unknown";
         var lastFuelDate = fuels.FirstOrDefault()?.FuelDate.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture) ?? "unknown";
         var avgFuelCost = fuels.Any() ? fuels.Average(f => f.CostPerLitre) : 0;
         var prompt = $"""
 Vehicle: {vehicle.Make} {vehicle.Model} {vehicle.Year}, odometer {odometer} km
-Last 90-day fuel spend: ₹{recentFuelSpend:N0}; previous 90-day fuel spend: ₹{previousFuelSpend:N0}; fuel trend: {fuelTrendDirection}
+  Last 90-day fuel spend: ₹{recentFuelSpend:N0}; previous 90-day fuel spend: ₹{previousFuelSpend:N0}; fuel trend: {fuelTrendDirection}
+  Monthly fuel spend (compare one month with one month only): {(monthlyFuelSpend.Any() ? string.Join(", ", monthlyFuelSpend.Select(m => $"{m.Date:MMM yyyy}=₹{m.Amount:N0}")) : "none")}
 Last 90-day maintenance spend: ₹{recentServiceSpend:N0}; previous 90-day maintenance spend: ₹{previousServiceSpend:N0}
 Total spends: ₹{recentTotal:N0} in last 90 days vs ₹{previousTotal:N0} in previous 90 days
 Average fuel cost per litre: ₹{avgFuelCost:N2}; average fuel spend per fill-up: ₹{avgFuelCostPerFill:N0}; last service: {lastServiceDate}; last refuel: {lastFuelDate}
 
-Return exactly these three lines and nothing else:
+Return exactly these three lines and nothing else. Use the monthly fuel values for TREND and DETAIL; never compare one month with a multi-month total:
 TREND: one short headline, such as "Fuel spending is rising"
 DETAIL: one sentence using the actual rupee amounts and percentage above
 ACTION: one specific, practical fuel-saving action for this vehicle
@@ -1293,7 +1313,7 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
         if (refreshVersion != _spendingOptimizationRefreshVersion)
             return;
 
-        if (!TryApplyStructuredInsight(aiResponse))
+        if (!TryApplyStructuredInsight(aiResponse, trendText, trendDetail))
             SetSpendingInsight(trendText, trendDetail, recommendation);
     }
 
@@ -1309,7 +1329,7 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
         OnPropertyChanged(nameof(SpendingOptimizationSummary));
     }
 
-    private bool TryApplyStructuredInsight(string? response)
+    private bool TryApplyStructuredInsight(string? response, string deterministicTrend, string deterministicDetail)
     {
         if (string.IsNullOrWhiteSpace(response)) return false;
 
@@ -1332,7 +1352,7 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
             || string.IsNullOrWhiteSpace(action))
             return false;
 
-        SetSpendingInsight(trend, detail, action);
+        SetSpendingInsight(deterministicTrend, deterministicDetail, action);
         return true;
     }
 
@@ -1349,15 +1369,6 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
 
         if (lines.Count == 0) return text.Trim();
         return string.Join(Environment.NewLine, lines.Take(3));
-    }
-
-    private void InitHealthMetrics()
-    {
-        HealthMetrics.Add(new HealthMetric { Label = "Engine", Value = 95, BarColor = Color.FromArgb("#3B5BDB") });
-        HealthMetrics.Add(new HealthMetric { Label = "Battery", Value = 88, BarColor = Color.FromArgb("#3B5BDB") });
-        HealthMetrics.Add(new HealthMetric { Label = "Brake System", Value = 76, BarColor = Color.FromArgb("#EF4444"), HasWarning = true });
-        HealthMetrics.Add(new HealthMetric { Label = "Cooling", Value = 90, BarColor = Color.FromArgb("#3B5BDB") });
-        HealthMetrics.Add(new HealthMetric { Label = "Transmission", Value = 92, BarColor = Color.FromArgb("#3B5BDB") });
     }
 
     private void InitExpenseHistory()
@@ -1454,15 +1465,6 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
         }
 
         OnPropertyChanged(nameof(ExpenseAxisInterval));
-    }
-
-    private void InitHealthRadar()
-    {
-        HealthRadarData.Add(new RadarDataPoint { Category = "Engine", Value = 92 });
-        HealthRadarData.Add(new RadarDataPoint { Category = "Brakes", Value = 76 });
-        HealthRadarData.Add(new RadarDataPoint { Category = "Fluids", Value = 88 });
-        HealthRadarData.Add(new RadarDataPoint { Category = "Electrical", Value = 84 });
-        HealthRadarData.Add(new RadarDataPoint { Category = "Tyres", Value = 90 });
     }
 
     private void InitNearbyNetwork()
@@ -1772,13 +1774,7 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
         var startTime = reminder.DueDate.Add(reminder.DueTime);
         var endTime = startTime.AddHours(1);
 
-        var color = reminder.Priority switch
-        {
-            "Critical" => Color.FromArgb("#DC2626"),
-            "High" => Color.FromArgb("#D97706"),
-            "Medium" => Color.FromArgb("#3B5BDB"),
-            _ => Color.FromArgb("#22C55E"),
-        };
+        var color = GetReminderColor(reminder, AppClock.Now);
 
         ServiceAppointments.Add(new SchedulerAppointment
         {
@@ -1798,6 +1794,16 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
         OnPropertyChanged(nameof(IsForecastAlreadyScheduled));
         OnPropertyChanged(nameof(HasForecast));
         OnPropertyChanged(nameof(ShowForecast));
+    }
+
+    private static Color GetReminderColor(ScheduleReminder reminder, DateTime now)
+    {
+        if (reminder.DueDate.Add(reminder.DueTime) < now)
+            return Color.FromArgb("#DC2626");
+
+        return reminder.ReminderType.Equals("Service", StringComparison.OrdinalIgnoreCase)
+            ? Color.FromArgb("#D97706")
+            : Color.FromArgb("#3B82F6");
     }
 
     private void RebuildScheduleAlerts()
@@ -1821,9 +1827,10 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
             var isOverdue = startTime < now;
             var isDueSoon = !isOverdue && startTime <= soon;
             var badge = isOverdue ? "OVERDUE" : isDueSoon ? "DUE SOON" : "UPCOMING";
-            var badgeColor = isOverdue ? Color.FromArgb("#DC2626") : isDueSoon ? Color.FromArgb("#D97706") : Color.FromArgb("#3B5BDB");
+            var reminderColor = GetReminderColor(reminder, now);
+            var badgeColor = reminderColor;
             var badgeBg = isOverdue ? Color.FromArgb("#FEE2E2") : isDueSoon ? Color.FromArgb("#FEF3C7") : Color.FromArgb("#DBEAFE");
-            var leftAccent = isOverdue ? Color.FromArgb("#DC2626") : isDueSoon ? Color.FromArgb("#D97706") : Color.FromArgb("#3B5BDB");
+            var leftAccent = reminderColor;
             var actionText = isOverdue ? "Take Action →" : "View Details →";
             var description = isOverdue
                 ? $"Missed by {Math.Abs((int)(now - startTime).TotalDays)} day(s)."
@@ -1908,7 +1915,6 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
             .OrderByDescending(r => r.ServiceDate).ToList();
         ServiceHistory.Clear();
         foreach (var r in _serviceByVehicle[vid]) ServiceHistory.Add(r);
-        RebuildExpenseHistory();
         RefreshVisibleCollections();
 
         // Fuel entries
@@ -1917,6 +1923,8 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
         FuelEntries.Clear();
         foreach (var f in _fuelByVehicle[vid]) FuelEntries.Add(f);
         RefreshVisibleCollections();
+        RebuildExpenseHistory();
+        RebuildHealthPresentation(vid);
 
         // Schedule from reminders
         ServiceAppointments.Clear();
@@ -1924,13 +1932,7 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
         {
             var startTime = reminder.DueDate.Add(reminder.DueTime);
             var endTime = startTime.AddHours(1);
-            var color = reminder.Priority switch
-            {
-                "Critical" => Color.FromArgb("#DC2626"),
-                "High" => Color.FromArgb("#D97706"),
-                "Medium" => Color.FromArgb("#3B5BDB"),
-                _ => Color.FromArgb("#22C55E")
-            };
+            var color = GetReminderColor(reminder, AppClock.Now);
 
             ServiceAppointments.Add(new SchedulerAppointment
             {
@@ -1961,6 +1963,86 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
         OnPropertyChanged(nameof(ShowForecast));
 
         _ = RefreshSpendingOptimizationAsync();
+    }
+
+    private void RebuildHealthPresentation(int vehicleId)
+    {
+        var services = VehicleDataService.Instance.GetServiceRecords(vehicleId)
+            .OrderByDescending(s => s.ServiceDate)
+            .ToList();
+        var fuels = VehicleDataService.Instance.GetFuelEntries(vehicleId)
+            .OrderByDescending(f => f.FuelDate)
+            .ToList();
+        var reminders = VehicleDataService.Instance.GetReminders(vehicleId).ToList();
+
+        var categories = new List<(double Score, double Weight)>();
+        var maintenanceScore = 0d;
+        if (services.Count > 0)
+        {
+            var daysSinceService = Math.Max(0, (AppClock.Today - services[0].ServiceDate).TotalDays);
+            maintenanceScore = daysSinceService > 365 ? 20 : daysSinceService > 180 ? 50 : daysSinceService > 90 ? 80 : 100;
+            categories.Add((maintenanceScore, 40));
+        }
+
+        var overdueCount = reminders.Count(r => r.DueDate.Date < AppClock.Today);
+        var scheduleScore = reminders.Count > 0 ? overdueCount == 0 ? 90 : 60 : 0;
+        if (reminders.Count > 0)
+            categories.Add((scheduleScore, 15));
+
+        var recentFuelCount = fuels.Count(f => f.FuelDate >= AppClock.Today.AddDays(-30));
+        var fuelScore = fuels.Count > 0 ? recentFuelCount > 0 ? 90 : 50 : 0;
+        if (fuels.Count > 0)
+            categories.Add((fuelScore, 10));
+
+        var totalWeight = categories.Sum(c => c.Weight);
+        _overallHealthValue = totalWeight > 0
+            ? (int)Math.Round(categories.Sum(c => c.Score * c.Weight) / totalWeight)
+            : 0;
+
+        HealthGaugeData.Clear();
+        HealthGaugeData.Add(new HealthGaugeSegment { Category = "Health", Value = OverallHealthValue });
+        HealthGaugeData.Add(new HealthGaugeSegment { Category = "Remaining", Value = 100 - OverallHealthValue });
+
+        var brakeScore = reminders.Any(r => r.Title.Contains("brake", StringComparison.OrdinalIgnoreCase))
+            ? reminders.Any(r => r.Title.Contains("brake", StringComparison.OrdinalIgnoreCase) && r.DueDate.Date < AppClock.Today) ? 60 : 85
+            : maintenanceScore > 0 ? maintenanceScore : 0;
+        var batteryScore = fuels.Count > 0 ? 90 : services.Count > 0 ? 80 : 0;
+        var coolingScore = maintenanceScore > 0 ? maintenanceScore : 0;
+        var transmissionScore = maintenanceScore > 0 ? maintenanceScore : 0;
+
+        HealthMetrics.Clear();
+        AddHealthMetric("Engine", maintenanceScore);
+        AddHealthMetric("Battery", batteryScore);
+        AddHealthMetric("Brake System", brakeScore, brakeScore > 0 && brakeScore < 80);
+        AddHealthMetric("Cooling", coolingScore);
+        AddHealthMetric("Transmission", transmissionScore);
+
+        HealthRadarData.Clear();
+        HealthRadarData.Add(new RadarDataPoint { Category = "Engine", Value = maintenanceScore });
+        HealthRadarData.Add(new RadarDataPoint { Category = "Brakes", Value = brakeScore });
+        HealthRadarData.Add(new RadarDataPoint { Category = "Fluids", Value = maintenanceScore });
+        HealthRadarData.Add(new RadarDataPoint { Category = "Electrical", Value = batteryScore });
+        HealthRadarData.Add(new RadarDataPoint { Category = "Tyres", Value = scheduleScore > 0 ? scheduleScore : maintenanceScore });
+
+        OnPropertyChanged(nameof(OverallHealthValue));
+        OnPropertyChanged(nameof(OverallHealthText));
+        OnPropertyChanged(nameof(HealthConditionLabel));
+        OnPropertyChanged(nameof(HealthConditionDetail));
+        OnPropertyChanged(nameof(HealthGaugeData));
+        OnPropertyChanged(nameof(HealthMetrics));
+        OnPropertyChanged(nameof(HealthRadarData));
+    }
+
+    private void AddHealthMetric(string label, double value, bool hasWarning = false)
+    {
+        var color = value >= 80 ? Color.FromArgb("#3B5BDB") : Color.FromArgb("#F59E0B");
+        HealthMetrics.Add(new HealthMetric
+        {
+            Label = label,
+            Value = (int)Math.Round(value),
+            BarColor = color,
+            HasWarning = hasWarning
+        });
     }
 
     // ── INotifyPropertyChanged ────────────────────────────────────────────────
