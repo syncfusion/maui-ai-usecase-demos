@@ -2,10 +2,9 @@ namespace SmartCircularChart;
 
 public abstract class AzureBaseService
 {
-	protected const string Endpoint = "AZURE_OPENAI_ENDPOINT";
-    protected const string DeploymentName = "AZURE_OPENAI_DEPLOYMENT";
-    protected const string ApiKey = "AZURE_OPENAI_KEY";
-
+	protected virtual string Endpoint => Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT") ?? string.Empty;
+    protected virtual string ApiKey => Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY") ?? string.Empty;
+    protected virtual string DeploymentName => Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT_NAME") ?? string.Empty;
 
     protected static bool IsConfigured =>
         !string.IsNullOrWhiteSpace(Endpoint) &&
