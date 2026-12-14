@@ -1450,14 +1450,20 @@
                                                 <HorizontalStackLayout Spacing="14" VerticalOptions="Center">
                                                     <HorizontalStackLayout Spacing="5">
                                                         <Ellipse WidthRequest="8" HeightRequest="8"
-                                                                 Fill="#B45309" VerticalOptions="Center"/>
+                                                                 Fill="{StaticResource CalendarServiceColor}" VerticalOptions="Center"/>
                                                         <Label Text="Service" FontSize="11"
                                                                TextColor="{AppThemeBinding Light=#475569, Dark=#9DB7D2}" VerticalOptions="Center"/>
                                                     </HorizontalStackLayout>
                                                     <HorizontalStackLayout Spacing="5">
                                                         <Ellipse WidthRequest="8" HeightRequest="8"
-                                                                 Fill="#DC2626" VerticalOptions="Center"/>
+                                                                 Fill="{StaticResource CalendarOverdueColor}" VerticalOptions="Center"/>
                                                         <Label Text="Overdue" FontSize="11"
+                                                               TextColor="{AppThemeBinding Light=#475569, Dark=#9DB7D2}" VerticalOptions="Center"/>
+                                                    </HorizontalStackLayout>
+                                                    <HorizontalStackLayout Spacing="5">
+                                                        <Ellipse WidthRequest="8" HeightRequest="8"
+                                                                 Fill="{StaticResource CalendarOtherColor}" VerticalOptions="Center"/>
+                                                        <Label Text="Other" FontSize="11"
                                                                TextColor="{AppThemeBinding Light=#475569, Dark=#9DB7D2}" VerticalOptions="Center"/>
                                                     </HorizontalStackLayout>
                                                 </HorizontalStackLayout>

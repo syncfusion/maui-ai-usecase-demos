@@ -94,8 +94,19 @@ public class MainViewModel : INotifyPropertyChanged
         // Keep the dashboard synchronized with the in-memory demo session.
         VehicleDataService.Instance.ModeChanged += OnDataModeChanged;
         VehicleDataService.Instance.DataReloaded += SynchronizeAfterDataReload;
+        VehicleDataService.Instance.DataChanged += OnVehicleDataChanged;
 
         InitializeData();
+    }
+
+    private void OnVehicleDataChanged(int vehicleId)
+    {
+        if (_selectedVehicle?.Id != vehicleId) return;
+
+        if (MainThread.IsMainThread)
+            RebuildDashboard();
+        else
+            MainThread.BeginInvokeOnMainThread(RebuildDashboard);
     }
 
     /// <summary>
@@ -373,29 +384,9 @@ public class MainViewModel : INotifyPropertyChanged
         {
             if (_selectedVehicle == null) return "—";
             var reminders = VehicleDataService.Instance.GetReminders(_selectedVehicle.Id);
-            var dueDate = reminders
-                .Where(r => r.ReminderType.Equals("Service", StringComparison.OrdinalIgnoreCase)
-                            && r.DueDate.Date >= AppClock.Today)
-                .OrderBy(r => r.DueDate)
-                .Select(r => r.DueDate.Date)
-                .FirstOrDefault();
-
-            if (dueDate == default)
-            {
-                var records = VehicleDataService.Instance.GetServiceRecords(_selectedVehicle.Id);
-                if (!records.Any()) return "Not scheduled";
-
-                var latest = records.OrderByDescending(r => r.ServiceDate).First();
-                var intervalDays = VehicleCenterCalculations.GetServiceInterval(_selectedVehicle).Days;
-                dueDate = latest.ServiceDate.Date.AddDays(intervalDays);
-            }
-
-            var daysLeft = (dueDate - AppClock.Today).TotalDays;
-            if (daysLeft < 0) return "Overdue";
-            if (daysLeft == 0) return "Due today";
-            if (daysLeft <= 30) return $"In {(int)daysLeft} days";
-            var months = (int)(daysLeft / 30);
-            return $"In ~{months} month{(months == 1 ? string.Empty : "s")}";
+            var records = VehicleDataService.Instance.GetServiceRecords(_selectedVehicle.Id);
+            var dueDate = VehicleCenterCalculations.GetNextServiceDate(_selectedVehicle, reminders, records, out _);
+            return VehicleCenterCalculations.FormatNextServiceText(dueDate);
         }
     }
 
@@ -1046,7 +1037,7 @@ public class MainViewModel : INotifyPropertyChanged
         {
             AccentColor     = accent,
             Title           = $"{upcoming.ReminderType} expiring soon",
-            Subtitle        = $"{upcoming.Title} is due in {daysLeft} days. Renew or schedule before expiry.",
+            Subtitle        = $"{upcoming.Title} is due in {VehicleCenterCalculations.FormatDayCount(daysLeft)}. Renew or schedule before expiry.",
             ActionLabel     = daysLeft <= 7 ? "Renew Now" : "Review",
             ActionBgColor   = actionBg,
             ActionTextColor = actionText

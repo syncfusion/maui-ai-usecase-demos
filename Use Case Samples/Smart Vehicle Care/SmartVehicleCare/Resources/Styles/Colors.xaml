@@ -105,6 +105,11 @@
     <Color x:Key="StatusDanger">#DC2626</Color>
     <Color x:Key="StatusInfo">#0369A1</Color>
 
+    <!-- Calendar reminder colors -->
+    <Color x:Key="CalendarServiceColor">#D97706</Color>
+    <Color x:Key="CalendarOverdueColor">#DC2626</Color>
+    <Color x:Key="CalendarOtherColor">#3B82F6</Color>
+
     <!-- Vehicle Health Score Colors -->
     <Color x:Key="HealthExcellent">#15803D</Color>
     <Color x:Key="HealthGood">#0369A1</Color>

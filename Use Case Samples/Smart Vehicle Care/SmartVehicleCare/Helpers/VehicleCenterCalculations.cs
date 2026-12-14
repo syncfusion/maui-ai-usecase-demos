@@ -4,6 +4,10 @@ namespace SmartVehicleCare.Helpers;
 
 internal static class VehicleCenterCalculations
 {
+    internal const string CalendarServiceColor = "#D97706";
+    internal const string CalendarOverdueColor = "#DC2626";
+    internal const string CalendarOtherColor = "#3B82F6";
+
     internal enum ExpenseBucket
     {
         Day,
@@ -22,6 +26,80 @@ internal static class VehicleCenterCalculations
             _ when vehicle.VehicleType == 1 => (180, 5000),
             _ => (180, 10000),
         };
+
+    internal static DateTime GetNextServiceDate(
+        Vehicle vehicle,
+        IEnumerable<ScheduleReminder> reminders,
+        IEnumerable<ServiceRecord> serviceRecords,
+        out string source)
+    {
+        var nextReminder = reminders
+            .Where(r => r.ReminderType.Equals("Service", StringComparison.OrdinalIgnoreCase)
+                        && r.DueDate.Date >= AppClock.Today)
+            .OrderBy(r => r.DueDate.Date)
+            .ThenBy(r => r.DueTime)
+            .FirstOrDefault();
+        if (nextReminder != null)
+        {
+            source = $"Scheduled: {nextReminder.Title}";
+            return nextReminder.DueDate.Date;
+        }
+
+        if (vehicle.NextServiceDueDate > DateTime.MinValue)
+        {
+            source = "Vehicle profile:";
+            return vehicle.NextServiceDueDate.Date;
+        }
+
+        var lastService = serviceRecords.OrderByDescending(r => r.ServiceDate).FirstOrDefault();
+        if (lastService != null)
+        {
+            source = $"Est. from {lastService.ServiceType}";
+            return lastService.ServiceDate.Date.AddDays(GetServiceInterval(vehicle).Days);
+        }
+
+        source = "Vehicle setup:";
+        return vehicle.CreatedDate == default
+            ? AppClock.Today.AddDays(GetServiceInterval(vehicle).Days)
+            : vehicle.CreatedDate.Date.AddDays(GetServiceInterval(vehicle).Days);
+    }
+
+    internal static string FormatNextServiceText(DateTime dueDate)
+    {
+        if (dueDate == DateTime.MinValue)
+            return "Not scheduled";
+
+        var days = (dueDate.Date - AppClock.Today).Days;
+        if (days < 0) return "Overdue";
+        if (days == 0) return "Due today";
+        if (days <= 30) return $"In {days} day{(days == 1 ? string.Empty : "s")}";
+
+        var months = Math.Max(1, days / 30);
+        return $"In ~{months} month{(months == 1 ? string.Empty : "s")}";
+    }
+
+    internal static string FormatDayCount(int days)
+        => $"{days} day{(days == 1 ? string.Empty : "s")}";
+
+    internal static Color GetReminderColor(ScheduleReminder reminder, DateTime now)
+    {
+        if (reminder.DueDate.Add(reminder.DueTime) < now)
+            return Color.FromArgb(CalendarOverdueColor);
+
+        return reminder.ReminderType.Equals("Service", StringComparison.OrdinalIgnoreCase)
+            ? Color.FromArgb(CalendarServiceColor)
+            : Color.FromArgb(CalendarOtherColor);
+    }
+
+    internal static Color GetReminderBackground(ScheduleReminder reminder, DateTime now)
+    {
+        if (reminder.DueDate.Add(reminder.DueTime) < now)
+            return Color.FromArgb("#FEE2E2");
+
+        return reminder.ReminderType.Equals("Service", StringComparison.OrdinalIgnoreCase)
+            ? Color.FromArgb("#FEF3C7")
+            : Color.FromArgb("#DBEAFE");
+    }
 
     internal static bool TryParseMileage(string? mileage, out int value)
     {

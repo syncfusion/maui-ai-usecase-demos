@@ -6,7 +6,7 @@ namespace SmartVehicleCare;
 /// </summary>
 public static class AppClock
 {
-    public static readonly DateTime DemoDate = new(2026, 12, 10);
+    public static readonly DateTime DemoDate = DateTime.Today;
 
     public static DateTime Today => DemoDate;
 

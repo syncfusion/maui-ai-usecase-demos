@@ -414,9 +414,7 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
     private string ComputeNextServiceDaysText()
     {
         var next = ComputeNextServiceDate(out _);
-        if (next == DateTime.MinValue) return "Not scheduled";
-        var days = (int)(next - AppClock.Today).TotalDays;
-        return days <= 0 ? "Today" : $"~{days} days";
+        return VehicleCenterCalculations.FormatNextServiceText(next);
     }
 
     private string ComputeNextServiceDetail()
@@ -952,52 +950,16 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
         }
     }
 
-    // Uses the earliest known service trigger: scheduled date, explicit due date,
-    // service history interval, or a new vehicle's setup profile.
     private DateTime ComputeNextServiceDate(out string source)
     {
-        // 1. Any future scheduled appointment
-        var nextAppt = ServiceAppointments
-            .Where(a => a.StartTime > AppClock.Now)
-            .OrderBy(a => a.StartTime)
-            .FirstOrDefault();
-        if (nextAppt != null)
-        {
-            source = $"Scheduled: {nextAppt.Subject}";
-            return nextAppt.StartTime;
-        }
-
         var vehicle = SelectedVehicle;
         if (vehicle == null)
         {
             source = string.Empty;
             return DateTime.MinValue;
         }
-
-        var interval = VehicleCenterCalculations.GetServiceInterval(vehicle);
-
-        // An explicitly stored due date takes precedence for vehicles without history.
-        if (vehicle.NextServiceDueDate > DateTime.MinValue)
-        {
-            source = "Vehicle profile:";
-            return vehicle.NextServiceDueDate;
-        }
-
-        // Estimate from the latest service record using the vehicle's interval.
-        var lastService = ServiceHistory
-            .OrderByDescending(r => r.ServiceDate)
-            .FirstOrDefault();
-        if (lastService != null)
-        {
-            source = $"Est. from {lastService.ServiceType}";
-            return lastService.ServiceDate.AddDays(interval.Days);
-        }
-
-        // New vehicles still receive a first-service forecast from setup date.
-        source = "Vehicle setup:";
-        return vehicle.CreatedDate == default
-            ? AppClock.Today.AddDays(interval.Days)
-            : vehicle.CreatedDate.Date.AddDays(interval.Days);
+        var reminders = VehicleDataService.Instance.GetReminders(vehicle.Id);
+        return VehicleCenterCalculations.GetNextServiceDate(vehicle, reminders, ServiceHistory, out source);
     }
 
     private int ComputeNextServiceMileage(out string source)
@@ -1774,7 +1736,7 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
         var startTime = reminder.DueDate.Add(reminder.DueTime);
         var endTime = startTime.AddHours(1);
 
-        var color = GetReminderColor(reminder, AppClock.Now);
+        var color = VehicleCenterCalculations.GetReminderColor(reminder, AppClock.Now);
 
         ServiceAppointments.Add(new SchedulerAppointment
         {
@@ -1786,7 +1748,11 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
             TextColor = Colors.White,
         });
 
-        // Refresh predictive fields after a new appointment is added
+        RebuildScheduleAlerts();
+
+        // Refresh calculated fields after a new appointment is added.
+        OnPropertyChanged(nameof(NextServiceDays));
+        OnPropertyChanged(nameof(NextServiceDetail));
         OnPropertyChanged(nameof(PredictiveServiceDate));
         OnPropertyChanged(nameof(PredictiveServiceDescription));
         OnPropertyChanged(nameof(PredictiveServiceMileage));
@@ -1794,16 +1760,6 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
         OnPropertyChanged(nameof(IsForecastAlreadyScheduled));
         OnPropertyChanged(nameof(HasForecast));
         OnPropertyChanged(nameof(ShowForecast));
-    }
-
-    private static Color GetReminderColor(ScheduleReminder reminder, DateTime now)
-    {
-        if (reminder.DueDate.Add(reminder.DueTime) < now)
-            return Color.FromArgb("#DC2626");
-
-        return reminder.ReminderType.Equals("Service", StringComparison.OrdinalIgnoreCase)
-            ? Color.FromArgb("#D97706")
-            : Color.FromArgb("#3B82F6");
     }
 
     private void RebuildScheduleAlerts()
@@ -1827,15 +1783,15 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
             var isOverdue = startTime < now;
             var isDueSoon = !isOverdue && startTime <= soon;
             var badge = isOverdue ? "OVERDUE" : isDueSoon ? "DUE SOON" : "UPCOMING";
-            var reminderColor = GetReminderColor(reminder, now);
+            var reminderColor = VehicleCenterCalculations.GetReminderColor(reminder, now);
             var badgeColor = reminderColor;
-            var badgeBg = isOverdue ? Color.FromArgb("#FEE2E2") : isDueSoon ? Color.FromArgb("#FEF3C7") : Color.FromArgb("#DBEAFE");
+            var badgeBg = VehicleCenterCalculations.GetReminderBackground(reminder, now);
             var leftAccent = reminderColor;
             var actionText = isOverdue ? "Take Action →" : "View Details →";
             var description = isOverdue
-                ? $"Missed by {Math.Abs((int)(now - startTime).TotalDays)} day(s)."
+                ? $"Missed by {VehicleCenterCalculations.FormatDayCount(Math.Abs((int)(now - startTime).TotalDays))}."
                 : isDueSoon
-                    ? $"Due in {(int)(startTime - now).TotalDays + 1} day(s)."
+                    ? $"Due in {VehicleCenterCalculations.FormatDayCount((int)(startTime - now).TotalDays + 1)}."
                     : $"Scheduled for {startTime:dd MMM yyyy} at {startTime:hh:mm tt}.";
 
             ScheduleAlerts.Add(new ScheduleAlert
@@ -1857,7 +1813,7 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
                 var daysLeft = (int)(startTime - now).TotalDays + 1;
                 UpcomingTasks.Add(new UpcomingTask
                 {
-                    Title = $"{reminder.Title} ({daysLeft} Days)",
+                    Title = $"{reminder.Title} ({VehicleCenterCalculations.FormatDayCount(daysLeft)})",
                     Badge = isDueSoon ? "DUE" : "PLAN",
                     BadgeColor = badgeColor,
                     BadgeBgColor = badgeBg,
@@ -1932,7 +1888,7 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
         {
             var startTime = reminder.DueDate.Add(reminder.DueTime);
             var endTime = startTime.AddHours(1);
-            var color = GetReminderColor(reminder, AppClock.Now);
+            var color = VehicleCenterCalculations.GetReminderColor(reminder, AppClock.Now);
 
             ServiceAppointments.Add(new SchedulerAppointment
             {
