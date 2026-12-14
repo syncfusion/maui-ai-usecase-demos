@@ -1,0 +1,483 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:inputs="clr-namespace:Syncfusion.Maui.Inputs;assembly=Syncfusion.Maui.Inputs"
+    x:Class="SmartColorPaletteGenerator.MainPage"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="#F5F6FA">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+
+            <Color x:Key="PrimaryColor">#2855D9</Color>
+            <Color x:Key="PrimaryTextColor">#111827</Color>
+            <Color x:Key="SecondaryTextColor">#475569</Color>
+
+            <Style x:Key="PaletteCardStyle" TargetType="Border">
+                <Setter Property="Padding" Value="12" />
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="Stroke" Value="#E5E7EB" />
+                <Setter Property="StrokeThickness" Value="2" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+            </Style>
+
+            <Style x:Key="PaletteTitleStyle" TargetType="Label">
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="#111827" />
+                <Setter Property="VerticalOptions" Value="Center" />
+                <Setter Property="LineBreakMode" Value="WordWrap" />
+            </Style>
+
+            <Style x:Key="PromptChipStyle" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="#E5E7EB" />
+                <Setter Property="TextColor" Value="#374151" />
+                <Setter Property="CornerRadius" Value="22" />
+                <Setter Property="HeightRequest" Value="40" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Padding" Value="12,4" />
+                <Setter Property="BorderWidth" Value="0" />
+            </Style>
+
+            <Style x:Key="SelectButtonStyle" TargetType="Button">
+                <Setter Property="Text" Value="Select" />
+                <Setter Property="HeightRequest" Value="40" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="BackgroundColor" Value="#DBEAFE" />
+                <Setter Property="TextColor" Value="#2855D9" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="Padding" Value="8,4" />
+                <Setter Property="BorderWidth" Value="0" />
+            </Style>
+
+            <Style x:Key="MatchBadgeStyle" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="#F3F4F6" />
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 5" />
+                <Setter Property="Padding" Value="6,4" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <Style x:Key="MatchLabelStyle" TargetType="Label">
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="TextColor" Value="#475569" />
+                <Setter Property="VerticalTextAlignment" Value="Center" />
+            </Style>
+
+            <Style x:Key="ColorPickerContainerStyle" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="#F3F4F6" />
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+                <Setter Property="Padding" Value="4" />
+            </Style>
+
+            <Style x:Key="PalettePickerStyle"
+                   TargetType="inputs:SfColorPicker">
+                <Setter Property="ColorMode" Value="Palette" />
+                <Setter Property="IsInline" Value="True" />
+                <Setter Property="IsOpen" Value="True" />
+                <Setter Property="PaletteColumnCount" Value="5" />
+                <Setter Property="PaletteRowCount" Value="1" />
+                <Setter Property="PaletteCellSize" Value="40" />
+                <Setter Property="HeightRequest" Value="56" />
+                <Setter Property="ShowRecentColors" Value="False" />
+                <Setter Property="IsActionButtonsVisible" Value="False" />
+                <Setter Property="IsColorModeSwitcherVisible" Value="False" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+            </Style>
+
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid>
+
+        <ScrollView
+            x:Name="MainScrollView"
+            VerticalScrollBarVisibility="Default"
+            HorizontalScrollBarVisibility="Never">
+
+            <Border
+                x:Name="MainContainer"
+                Margin="16"
+                Padding="20"
+                BackgroundColor="White"
+                Stroke="#D1D5DB"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 16"
+                MaximumWidthRequest="1200"
+                HorizontalOptions="Center"
+                VerticalOptions="Start">
+
+                <VerticalStackLayout
+                    x:Name="MainLayout"
+                    Spacing="16">
+
+                    <!-- Application title -->
+                    <Label
+                        x:Name="PageTitle"
+                        Text="AI Color Palette Generator"
+                        FontSize="28"
+                        FontAttributes="Bold"
+                        TextColor="#111827"
+                        HorizontalTextAlignment="Center"
+                        Margin="0,0,0,4" />
+
+                    <!-- Prompt input -->
+                    <Border
+                        x:Name="PromptContainer"
+                        Padding="8"
+                        BackgroundColor="White"
+                        Stroke="#D1D5DB"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 12">
+
+                        <Grid
+                            x:Name="PromptGrid"
+                            ColumnDefinitions="*,160"
+                            ColumnSpacing="8"
+                            RowSpacing="8">
+
+                            <Entry
+                                x:Name="PromptEntry"
+                                Text="{Binding StyleInput, Mode=TwoWay}"
+                                Placeholder="Describe your application..."
+                                PlaceholderColor="#6B7280"
+                                TextColor="#111827"
+                                FontSize="14"
+                                BackgroundColor="Transparent"
+                                MinimumHeightRequest="40"
+                                VerticalOptions="Center"
+                                ReturnType="Go"
+                                Completed="PromptEntry_Completed"
+                                HandlerChanged="PromptEntry_HandlerChanged" />
+
+                            <Button
+                                x:Name="GenerateButton"
+                                Grid.Column="1"
+                                Text="Generate Palettes"
+                                FontSize="14"
+                                HeightRequest="40"
+                                CornerRadius="8"
+                                Padding="12,4"
+                                BackgroundColor="#2855D9"
+                                TextColor="White"
+                                Clicked="Button_Clicked" />
+
+                        </Grid>
+
+                    </Border>
+
+                    <!-- Suggested prompts -->
+                    <Grid
+                        x:Name="SuggestionGrid"
+                        ColumnDefinitions="*,*,*,*"
+                        ColumnSpacing="8"
+                        RowSpacing="8">
+
+                        <Button
+                            x:Name="HealthcareChip"
+                            Grid.Column="0"
+                            Text="Healthcare"
+                            Style="{StaticResource PromptChipStyle}"
+                            CommandParameter="A calm healthcare application with soothing and accessible colors."
+                            Clicked="PromptChip_Clicked" />
+
+                        <Button
+                            x:Name="FinanceChip"
+                            Grid.Column="1"
+                            Text="Finance"
+                            Style="{StaticResource PromptChipStyle}"
+                            CommandParameter="A professional finance application with trustworthy and elegant colors."
+                            Clicked="PromptChip_Clicked" />
+
+                        <Button
+                            x:Name="TravelChip"
+                            Grid.Column="2"
+                            Text="Travel"
+                            Style="{StaticResource PromptChipStyle}"
+                            CommandParameter="A vibrant travel application with adventurous and refreshing colors."
+                            Clicked="PromptChip_Clicked" />
+
+                        <Button
+                            x:Name="EcommerceChip"
+                            Grid.Column="3"
+                            Text="E-commerce"
+                            Style="{StaticResource PromptChipStyle}"
+                            CommandParameter="A modern e-commerce application with attractive and minimal colors."
+                            Clicked="PromptChip_Clicked" />
+
+                    </Grid>
+
+                    <!-- Palette section -->
+                    <Label
+                        x:Name="PaletteSectionTitle"
+                        Text="Recommended Palettes"
+                        FontSize="22"
+                        FontAttributes="Bold"
+                        TextColor="#111827"
+                        Margin="0,4,0,0" />
+
+                    <Grid
+                        x:Name="PaletteGrid"
+                        ColumnDefinitions="*,*,*"
+                        ColumnSpacing="12"
+                        RowSpacing="12">
+
+                        <!-- First palette -->
+                        <Border
+                            x:Name="FirstPaletteCard"
+                            Grid.Column="0"
+                            Style="{StaticResource PaletteCardStyle}">
+
+                            <VerticalStackLayout Spacing="10">
+
+                                <Grid
+                                    ColumnDefinitions="*,Auto"
+                                    ColumnSpacing="6"
+                                    MinimumHeightRequest="32">
+
+                                    <Label
+                                        Text="{Binding FirstPalette.ThemeName}"
+                                        Style="{StaticResource PaletteTitleStyle}" />
+
+                                    <Border
+                                        Grid.Column="1"
+                                        Style="{StaticResource MatchBadgeStyle}">
+
+                                        <HorizontalStackLayout Spacing="3">
+
+                                            <Image
+                                                Source="star.png"
+                                                WidthRequest="12"
+                                                HeightRequest="12"
+                                                VerticalOptions="Center" />
+
+                                            <Label
+                                                Style="{StaticResource MatchLabelStyle}">
+
+                                                <Label.FormattedText>
+                                                    <FormattedString>
+                                                        <Span
+                                                            Text="{Binding FirstPalette.MatchPercentage}"
+                                                            FontAttributes="Bold" />
+                                                        <Span Text="% Match" />
+                                                    </FormattedString>
+                                                </Label.FormattedText>
+
+                                            </Label>
+
+                                        </HorizontalStackLayout>
+
+                                    </Border>
+
+                                </Grid>
+
+                                <Border
+                                    x:Name="FirstPickerContainer"
+                                    Style="{StaticResource ColorPickerContainerStyle}">
+
+                                    <inputs:SfColorPicker
+                                        x:Name="FirstColorPicker"
+                                        Style="{StaticResource PalettePickerStyle}" />
+
+                                </Border>
+
+                                <Button
+                                    x:Name="FirstApplyButton"
+                                    Style="{StaticResource SelectButtonStyle}"
+                                    CommandParameter="0"
+                                    Clicked="ApplyPalette_Clicked" />
+
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                        <!-- Second palette -->
+                        <Border
+                            x:Name="SecondPaletteCard"
+                            Grid.Column="1"
+                            Style="{StaticResource PaletteCardStyle}">
+
+                            <VerticalStackLayout Spacing="10">
+
+                                <Grid
+                                    ColumnDefinitions="*,Auto"
+                                    ColumnSpacing="6"
+                                    MinimumHeightRequest="32">
+
+                                    <Label
+                                        Text="{Binding SecondPalette.ThemeName}"
+                                        Style="{StaticResource PaletteTitleStyle}" />
+
+                                    <Border
+                                        Grid.Column="1"
+                                        Style="{StaticResource MatchBadgeStyle}">
+
+                                        <HorizontalStackLayout Spacing="3">
+
+                                            <Image
+                                                Source="star.png"
+                                                WidthRequest="12"
+                                                HeightRequest="12"
+                                                VerticalOptions="Center" />
+
+                                            <Label
+                                                Style="{StaticResource MatchLabelStyle}">
+
+                                                <Label.FormattedText>
+                                                    <FormattedString>
+                                                        <Span
+                                                            Text="{Binding SecondPalette.MatchPercentage}"
+                                                            FontAttributes="Bold" />
+                                                        <Span Text="% Match" />
+                                                    </FormattedString>
+                                                </Label.FormattedText>
+
+                                            </Label>
+
+                                        </HorizontalStackLayout>
+
+                                    </Border>
+
+                                </Grid>
+
+                                <Border
+                                    x:Name="SecondPickerContainer"
+                                    Style="{StaticResource ColorPickerContainerStyle}">
+
+                                    <inputs:SfColorPicker
+                                        x:Name="SecondColorPicker"
+                                        Style="{StaticResource PalettePickerStyle}" />
+
+                                </Border>
+
+                                <Button
+                                    x:Name="SecondApplyButton"
+                                    Style="{StaticResource SelectButtonStyle}"
+                                    CommandParameter="1"
+                                    Clicked="ApplyPalette_Clicked" />
+
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                        <!-- Third palette -->
+                        <Border
+                            x:Name="ThirdPaletteCard"
+                            Grid.Column="2"
+                            Style="{StaticResource PaletteCardStyle}">
+
+                            <VerticalStackLayout Spacing="10">
+
+                                <Grid
+                                    ColumnDefinitions="*,Auto"
+                                    ColumnSpacing="6"
+                                    MinimumHeightRequest="32">
+
+                                    <Label
+                                        Text="{Binding ThirdPalette.ThemeName}"
+                                        Style="{StaticResource PaletteTitleStyle}" />
+
+                                    <Border
+                                        Grid.Column="1"
+                                        Style="{StaticResource MatchBadgeStyle}">
+
+                                        <HorizontalStackLayout Spacing="3">
+
+                                            <Image
+                                                Source="star.png"
+                                                WidthRequest="12"
+                                                HeightRequest="12"
+                                                VerticalOptions="Center" />
+
+                                            <Label
+                                                Style="{StaticResource MatchLabelStyle}">
+
+                                                <Label.FormattedText>
+                                                    <FormattedString>
+                                                        <Span
+                                                            Text="{Binding ThirdPalette.MatchPercentage}"
+                                                            FontAttributes="Bold" />
+                                                        <Span Text="% Match" />
+                                                    </FormattedString>
+                                                </Label.FormattedText>
+
+                                            </Label>
+
+                                        </HorizontalStackLayout>
+
+                                    </Border>
+
+                                </Grid>
+
+                                <Border
+                                    x:Name="ThirdPickerContainer"
+                                    Style="{StaticResource ColorPickerContainerStyle}">
+
+                                    <inputs:SfColorPicker
+                                        x:Name="ThirdColorPicker"
+                                        Style="{StaticResource PalettePickerStyle}" />
+
+                                </Border>
+
+                                <Button
+                                    x:Name="ThirdApplyButton"
+                                    Style="{StaticResource SelectButtonStyle}"
+                                    CommandParameter="2"
+                                    Clicked="ApplyPalette_Clicked" />
+
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                    </Grid>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+        </ScrollView>
+
+        <!-- Loading overlay -->
+        <Grid
+            x:Name="LoadingOverlay"
+            BackgroundColor="#66000000"
+            IsVisible="False"
+            InputTransparent="False"
+            ZIndex="10">
+
+            <Border
+                BackgroundColor="White"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 12"
+                Padding="24"
+                Margin="20"
+                HorizontalOptions="Center"
+                VerticalOptions="Center">
+
+                <VerticalStackLayout Spacing="12">
+
+                    <ActivityIndicator
+                        x:Name="LoadingIndicator"
+                        IsRunning="False"
+                        Color="#2855D9"
+                        WidthRequest="32"
+                        HeightRequest="32"
+                        HorizontalOptions="Center" />
+
+                    <Label
+                        Text="Generating color palettes..."
+                        FontSize="14"
+                        TextColor="#475569"
+                        HorizontalTextAlignment="Center" />
+
+                </VerticalStackLayout>
+
+            </Border>
+
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

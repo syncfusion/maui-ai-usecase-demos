@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:rev="clr-namespace:AIDispatchLoadPlanner.ViewModels.Review"
+             xmlns:shared="clr-namespace:AIDispatchLoadPlanner.Views.Shared"
+             x:Class="AIDispatchLoadPlanner.Views.Review.AssignVehicleView"
+             x:DataType="rev:AssignVehicleViewModel">
+    <VerticalStackLayout Spacing="12">
+        <Label Text="{Binding Heading}" Style="{StaticResource TitleLabel}" />
+        <Label Text="Only vehicles that can take this shipment are listed."
+               Style="{StaticResource SecondaryLabel}" FontSize="13" />
+
+        <shared:StateMessageView IsVisible="{Binding HasNoOptions}" Icon="&#xE88E;" ColorKey="StateBlue"
+                                 Title="No other eligible vehicle"
+                                 Message="This shipment's route, capability or size only fits its current vehicle." />
+
+        <VerticalStackLayout Spacing="8" IsVisible="{Binding HasOptions}" BindableLayout.ItemsSource="{Binding Options}">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="rev:AssignOptionViewModel">
+                    <Border Style="{StaticResource Card}" Padding="12" SemanticProperties.Description="{Binding AutomationName}">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                <Setter Property="StrokeThickness" Value="3" />
+                                <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Grid>
+                            <Button BackgroundColor="Transparent" BorderWidth="0" Padding="0"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type rev:AssignVehicleViewModel}}, x:DataType=rev:AssignVehicleViewModel, Path=SelectCommand}"
+                                    CommandParameter="{Binding .}" SemanticProperties.Description="{Binding AutomationName}" />
+                        <VerticalStackLayout Spacing="4" InputTransparent="True">
+                            <shared:VehicleChip VehicleName="{Binding TitleText}" ColorToken="{Binding ColorToken}" />
+                            <HorizontalStackLayout Spacing="8">
+                                <shared:CapacityStateChip State="{Binding CapacityAfter}" />
+                                <Label Text="{Binding CapacityAfterText}" VerticalOptions="Center" FontSize="13" />
+                            </HorizontalStackLayout>
+                            <Label Text="{Binding RouteText}" FontSize="12" Style="{StaticResource SecondaryLabel}" />
+                            <Label Text="{Binding CapabilityText}" FontSize="12" Style="{StaticResource SecondaryLabel}" />
+                            <Label Text="{Binding TimingText}" FontSize="12" />
+                            <shared:AlertRow Severity="Warning" Message="{Binding WarningText}" IsVisible="{Binding HasWarning}" />
+                        </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </VerticalStackLayout>
+
+        <shared:AlertRow Severity="Blocking" Message="{Binding ErrorMessage}" IsVisible="{Binding HasError}" />
+        <HorizontalStackLayout Spacing="8">
+            <Button Text="Confirm" Style="{StaticResource PrimaryButton}" Command="{Binding ConfirmCommand}" IsEnabled="{Binding CanConfirm}" />
+            <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" />
+        </HorizontalStackLayout>
+    </VerticalStackLayout>
+</ContentView>

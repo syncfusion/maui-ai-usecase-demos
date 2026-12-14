@@ -47,14 +47,14 @@ public class Vehicle : INotifyPropertyChanged
     // Legacy properties for backward compatibility
     public int LegacyYear
     {
-        get => int.TryParse(Year, out var y) ? y : DateTime.Now.Year;
+        get => int.TryParse(Year, out var y) ? y : AppClock.Now.Year;
         set => Year = value.ToString();
     }
 
     // Other properties
     public DateTime InsuranceRenewalDate { get; set; }
     public DateTime NextServiceDueDate   { get; set; }
-    public DateTime CreatedDate          { get; set; } = DateTime.Now;
+    public DateTime CreatedDate          { get; set; } = AppClock.Now;
     public bool     IsActive             { get; set; } = true;
 
     public override string ToString() => MakeModel;

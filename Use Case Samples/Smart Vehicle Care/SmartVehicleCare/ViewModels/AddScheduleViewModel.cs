@@ -53,7 +53,7 @@ public class AddScheduleViewModel : INotifyPropertyChanged
     // ── Due Date ──────────────────────────────────────────────────────────────
 
     private bool _isDueDateSet;
-    private DateTime _dueDate = DateTime.Today.AddDays(7);
+    private DateTime _dueDate = AppClock.Today.AddDays(7);
     public DateTime DueDate
     {
         get => _dueDate;
@@ -86,7 +86,7 @@ public class AddScheduleViewModel : INotifyPropertyChanged
         }
     }
     public string DueTimeDisplay => _isDueTimeSet
-        ? DateTime.Today.Add(_dueTime).ToString("hh:mm tt")
+        ? AppClock.Today.Add(_dueTime).ToString("hh:mm tt")
         : string.Empty;
 
     // ── Priority ──────────────────────────────────────────────────────────────
@@ -207,7 +207,7 @@ public class AddScheduleViewModel : INotifyPropertyChanged
         _selectedType     = string.Empty;
         _title            = string.Empty;
         _isDueDateSet     = false;
-        _dueDate          = DateTime.Today.AddDays(7);
+        _dueDate          = AppClock.Today.AddDays(7);
         _isDueTimeSet     = false;
         _dueTime          = new TimeSpan(10, 0, 0);
         _selectedPriority = "High";

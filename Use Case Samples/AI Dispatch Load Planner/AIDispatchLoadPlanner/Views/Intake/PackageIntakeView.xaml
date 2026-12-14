@@ -1,0 +1,435 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AIDispatchLoadPlanner.ViewModels.Intake"
+             xmlns:shared="clr-namespace:AIDispatchLoadPlanner.Views.Shared"
+             xmlns:sfList="clr-namespace:Syncfusion.Maui.ListView;assembly=Syncfusion.Maui.ListView"
+             xmlns:buttons="clr-namespace:Syncfusion.Maui.Buttons;assembly=Syncfusion.Maui.Buttons"
+             xmlns:controls="clr-namespace:AIDispatchLoadPlanner.Helpers"
+             xmlns:core="clr-namespace:Syncfusion.Maui.Core;assembly=Syncfusion.Maui.Core"
+             x:Class="AIDispatchLoadPlanner.Views.Intake.PackageIntakeView"
+             x:DataType="vm:PackageIntakeViewModel">
+
+    <ContentView.Resources>
+        <!-- Mobile package row. Inputs only: never an assignment or a planning result. -->
+        <DataTemplate x:Key="PackageRow" x:DataType="vm:PackageRowViewModel">
+            <core:SfEffectsView TouchDownEffects="Highlight" MinimumHeightRequest="56"
+                                SemanticProperties.Description="{Binding AutomationName}">
+                <Grid Padding="12,8" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="2">
+                    <HorizontalStackLayout Spacing="8">
+                        <Label Text="{Binding Id}" FontFamily="OpenSansSemibold" />
+                        <Label Text="{Binding Destination}" />
+                    </HorizontalStackLayout>
+                    <shared:TypeBadge Grid.Column="1" PackageType="{Binding Type}" VerticalOptions="Start" />
+                    <HorizontalStackLayout Grid.Row="1" Grid.ColumnSpan="2" Spacing="8">
+                        <Label Text="{Binding RouteLabel}" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                        <Label Text="{Binding MetricsText}" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                        <Label Text="{Binding DeadlineText}" IsVisible="{Binding HasDeadline}"
+                               Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                    </HorizontalStackLayout>
+                    <shared:AlertRow Grid.Row="2" Grid.ColumnSpan="2" Severity="Blocking" Message="{Binding NoEligibleText}"
+                                     IsVisible="{Binding HasNoEligibleVehicle}" />
+                </Grid>
+            </core:SfEffectsView>
+        </DataTemplate>
+
+        <DataTemplate x:Key="VehicleRow" x:DataType="vm:VehicleRowViewModel">
+            <core:SfEffectsView TouchDownEffects="Highlight" MinimumHeightRequest="56"
+                                SemanticProperties.Description="{Binding AutomationName}">
+                <Grid Padding="12,8" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="2">
+                    <HorizontalStackLayout Spacing="8">
+                        <shared:VehicleChip VehicleName="{Binding Name}" ColorToken="{Binding ColorToken}" />
+                        <Label Text="{Binding Id}" Style="{StaticResource SecondaryLabel}" FontSize="13" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    <Label Grid.Row="1" Text="{Binding Summary}" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                    <Label Grid.Row="2" Text="{Binding CapacityText}" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                    <Label Grid.Row="3" Text="{Binding CapabilitiesText}" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                </Grid>
+            </core:SfEffectsView>
+        </DataTemplate>
+
+        <!-- Desktop package card (design: 12 px radius, 10 px type edge, type tint, ID + destination, weight pill, type badge, route, View Details). -->
+        <DataTemplate x:Key="DesktopPackageCard" x:DataType="vm:PackageRowViewModel">
+            <Border Margin="0" StrokeShape="RoundRectangle 12" StrokeThickness="1" Padding="0"
+                    Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
+                    SemanticProperties.Description="{Binding AutomationName}">
+                <Border.Shadow>
+                    <Shadow Brush="#162A43" Opacity="0.12" Radius="6" Offset="0,2" />
+                </Border.Shadow>
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding Type}" Value="Express">
+                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource TypeExpressContainerLight}, Dark={StaticResource TypeExpressContainerDark}}" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Border" Binding="{Binding Type}" Value="Fragile">
+                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource TypeFragileContainerLight}, Dark={StaticResource TypeFragileContainerDark}}" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Border" Binding="{Binding Type}" Value="Heavy">
+                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource TypeHeavyContainerLight}, Dark={StaticResource TypeHeavyContainerDark}}" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Border" Binding="{Binding Type}" Value="Refrigerated">
+                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource TypeRefrigeratedContainerLight}, Dark={StaticResource TypeRefrigeratedContainerDark}}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Grid ColumnDefinitions="10,*">
+                    <BoxView Color="{AppThemeBinding Light={StaticResource TypeStandardLight}, Dark={StaticResource TypeStandardDark}}">
+                        <BoxView.Triggers>
+                            <DataTrigger TargetType="BoxView" Binding="{Binding Type}" Value="Express">
+                                <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource TypeExpressLight}, Dark={StaticResource TypeExpressDark}}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="BoxView" Binding="{Binding Type}" Value="Fragile">
+                                <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource TypeFragileLight}, Dark={StaticResource TypeFragileDark}}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="BoxView" Binding="{Binding Type}" Value="Heavy">
+                                <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource TypeHeavyLight}, Dark={StaticResource TypeHeavyDark}}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="BoxView" Binding="{Binding Type}" Value="Refrigerated">
+                                <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource TypeRefrigeratedLight}, Dark={StaticResource TypeRefrigeratedDark}}" />
+                            </DataTrigger>
+                        </BoxView.Triggers>
+                    </BoxView>
+                    <Grid Grid.Column="1" Padding="16,12" RowDefinitions="Auto,Auto,Auto" RowSpacing="10" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{Binding Id}" FontFamily="OpenSansSemibold" FontSize="18" />
+                            <Label Text="{Binding Destination}" FontSize="14" LineBreakMode="TailTruncation" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" VerticalOptions="Start" StrokeShape="RoundRectangle 8" StrokeThickness="1" Padding="8,2" HorizontalOptions="End"
+                                Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+                            <Label Text="{Binding WeightText}" FontFamily="OpenSansSemibold" FontSize="18"/>
+                        </Border>
+                        <shared:TypeBadge Grid.Row="1" PackageType="{Binding Type}" HorizontalOptions="Start" VerticalOptions="Center" />
+                        <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="0" HorizontalOptions="End">
+                            <Label Text="Target Route" Style="{StaticResource SecondaryLabel}" HorizontalTextAlignment="End" />
+                            <Label Text="{Binding RouteLabel}" FontFamily="OpenSansSemibold" FontSize="13" HorizontalTextAlignment="End" LineBreakMode="TailTruncation" />
+                        </VerticalStackLayout>
+                        <Border Grid.Row="2" HorizontalOptions="Start" StrokeShape="RoundRectangle 8" StrokeThickness="1" Padding="12,4" InputTransparent="True"
+                                Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+                            <HorizontalStackLayout Spacing="6">
+                                <Label Text="View Details" Style="{StaticResource SecondaryLabel}" FontFamily="OpenSansSemibold"
+                                       TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                                <Label Text="&#xE5C8;" Style="{StaticResource IconLabel}" FontSize="16"
+                                       TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                            </HorizontalStackLayout>
+                        </Border>
+                        <shared:AlertRow Grid.Row="2" Grid.Column="1" Severity="Blocking" Message="{Binding NoEligibleText}"
+                                         IsVisible="{Binding HasNoEligibleVehicle}" HorizontalOptions="End" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Desktop vehicle card on the dark departure rail. -->
+        <DataTemplate x:Key="DesktopVehicleCard" x:DataType="vm:VehicleRowViewModel">
+            <Border Margin="0,0,16,0" StrokeShape="RoundRectangle 12" StrokeThickness="1" Padding="16,12" BackgroundColor="#202E40" Stroke="#314157"
+                    SemanticProperties.Description="{Binding AutomationName}">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="10" ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Spacing="4">
+                        <shared:VehicleChip VehicleName="{Binding Name}" ColorToken="{Binding ColorToken}" />
+                        <Label Text="{Binding Id}" FontSize="12" TextColor="#BEC9D6" />
+                    </VerticalStackLayout>
+                    <Label Grid.Column="1" Text="{Binding DepartureText}" FontFamily="OpenSansSemibold" FontSize="14" TextColor="#F4F7FA" />
+                    <VerticalStackLayout Grid.Row="1" Grid.ColumnSpan="2" Spacing="2">
+                        <Label Text="{Binding RoutesText}" FontFamily="OpenSansSemibold" FontSize="15" TextColor="#F4F7FA" LineBreakMode="TailTruncation" />
+                        <Label Text="{Binding StatusText}" FontSize="12" TextColor="#43C8B3" />
+                    </VerticalStackLayout>
+                    <Border Grid.Row="2" Grid.ColumnSpan="2" StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="#314157" BackgroundColor="#172231" Padding="10,6">
+                        <Label Text="{Binding CapacityText}" FontFamily="OpenSansSemibold" FontSize="14" TextColor="#F4F7FA" />
+                    </Border>
+                    <Label Grid.Row="3" Grid.ColumnSpan="2" Text="{Binding CapabilitiesText}" FontSize="12" TextColor="#BEC9D6" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </ContentView.Resources>
+
+    <Grid>
+        <ScrollView VerticalScrollBarVisibility="Never">
+            <Grid RowDefinitions="Auto,*,Auto">
+            <!-- Lock, AI configuration and generate-error states -->
+            <VerticalStackLayout Grid.Row="0" Spacing="8" Padding="24,12,24,0">
+                <shared:AlertRow Severity="Info" Message="{Binding LockedMessage}" IsVisible="{Binding IsInputsLocked}" />
+
+                <Border Style="{StaticResource Card}" IsVisible="{Binding ShowAiBanner}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="AI credentials are not configured" FontFamily="OpenSansSemibold" />
+                            <Label Text="Packages and vehicles can be edited, but a suggested plan needs AI." Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="Configure AI" Style="{StaticResource SecondaryButton}" Command="{Binding ConfigureAiCommand}" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource Card}" IsVisible="{Binding HasError}" SemanticProperties.Description="Plan generation problem">
+                    <VerticalStackLayout Spacing="8">
+                        <shared:AlertRow Severity="Blocking" Message="{Binding ErrorTitle}" />
+                        <Label Text="{Binding ErrorMessage}" />
+                        <Label Text="{Binding ErrorDetail}" Style="{StaticResource SecondaryLabel}" FontSize="12"
+                               IsVisible="{Binding ErrorDetail, Converter={StaticResource NotEmpty}}" />
+                        <HorizontalStackLayout Spacing="12">
+                            <Button Text="Retry" Style="{StaticResource PrimaryButton}" Command="{Binding RetryCommand}" IsVisible="{Binding ShowRetry}" />
+                            <Button Text="Configure AI" Style="{StaticResource PrimaryButton}" Command="{Binding ConfigureAiCommand}" IsVisible="{Binding ShowConfigure}" />
+                            <Button Text="Dismiss" Style="{StaticResource SecondaryButton}" Command="{Binding DismissErrorCommand}" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+        <!-- ===== Desktop: inputs + AI action strip, package card grid, dark vehicle rail ===== -->
+        <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" Padding="24,16,24,16" RowSpacing="16" IsVisible="{Binding IsDesktopLayout}">
+                <Border Style="{StaticResource Card}" StrokeShape="RoundRectangle 16" Padding="24,16">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <VerticalStackLayout Spacing="8" VerticalOptions="Center">
+                            <HorizontalStackLayout Spacing="12">
+                                <Border StrokeShape="RoundRectangle 8" StrokeThickness="1" Padding="16,8"
+                                        Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+                                    <VerticalStackLayout>
+                                        <Label Text="{Binding VehiclesHeader}" FontFamily="OpenSansSemibold" FontSize="15" />
+                                        <Label Text="Available vehicles" Style="{StaticResource SecondaryLabel}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Label Text="+" FontSize="20"  FontAttributes="Bold" VerticalOptions="Center" Style="{StaticResource SecondaryLabel}" />
+                                <Border StrokeShape="RoundRectangle 8" StrokeThickness="1" Padding="16,8"
+                                        Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+                                    <VerticalStackLayout>
+                                        <Label Text="{Binding PackagesHeader}" FontFamily="OpenSansSemibold" FontSize="15" />
+                                        <Label Text="{Binding TotalsText}" Style="{StaticResource SecondaryLabel}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Label Text="+" FontSize="20"  FontAttributes="Bold" VerticalOptions="Center" Style="{StaticResource SecondaryLabel}" />
+                                <Border StrokeShape="RoundRectangle 8" StrokeThickness="1" Padding="16,8"
+                                        Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+                                    <VerticalStackLayout>
+                                        <Label Text="4 Available Routes" FontFamily="OpenSansSemibold" FontSize="15" />
+                                        <Label Text="West, North, South East, North West" Style="{StaticResource SecondaryLabel}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </HorizontalStackLayout>
+                            <shared:AlertRow Severity="Blocking" Message="{Binding GenerateBlockMessage}" IsVisible="{Binding HasBlockMessage}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="&#x2726;  Generate Dispatch Plan" Style="{StaticResource PrimaryButton}" FontSize="18"
+                                HeightRequest="56" Padding="32,0" VerticalOptions="Center" Command="{Binding GenerateCommand}" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1" Style="{StaticResource Card}" StrokeShape="RoundRectangle 16" Padding="0">
+                    <Grid RowDefinitions="Auto,*">
+                        <Grid ColumnDefinitions="Auto,*,160,Auto" ColumnSpacing="8" Padding="24,12,24,8">
+                            <Label Text="{Binding PackagesHeader}" Style="{StaticResource TitleLabel}" FontSize="20" VerticalOptions="Center" Margin="0,0,16,0" />
+                            <Border Grid.Row="0" Grid.Column="1"
+                                    BackgroundColor="#F1F4FA"
+                                    StrokeThickness="0.5"
+                                    Stroke="Gray"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="10,0"
+                                    WidthRequest="240"
+                                    HeightRequest="32"
+                                    VerticalOptions="Center"
+                                    HorizontalOptions="Start">
+                                <Grid ColumnDefinitions="Auto,*,Auto"
+                                      ColumnSpacing="8"
+                                      VerticalOptions="Center"
+                                      HorizontalOptions="Fill">
+                                    <Label Grid.Column="0"
+                                       Text="&#xe715;"
+                                       FontFamily="MaterialAssets"
+                                       FontSize="14"
+                                       TextColor="#3A4658"
+                                       VerticalOptions="Center"
+                                       HorizontalOptions="Start" />
+                                    <controls:BorderlessEntry Background="Transparent" x:Name="DashboardSearchEntry"
+                                            Grid.Column="1"
+                                            Text="{Binding PackageSearchText}"
+                                            Placeholder="Search ID or destination"
+                                            PlaceholderColor="#9AA3B7"
+                                            FontFamily="OpenSansRegular"
+                                            FontSize="11"
+                                            TextColor="#1B2435"
+                                            BackgroundColor="Transparent"
+                                            IsTextPredictionEnabled="False"
+                                            IsSpellCheckEnabled="False"
+                                            VerticalOptions="Start"
+                                            HorizontalOptions="Fill"
+                                            Margin="0"
+                                            SemanticProperties.Description="Search packages" />
+                                </Grid>
+                            </Border>
+                            <Picker Grid.Column="2" ItemsSource="{Binding TypeLabels}" SelectedIndex="{Binding SelectedTypeIndex}"
+                                    MinimumHeightRequest="44" SemanticProperties.Description="Package type filter" />
+                            <buttons:SfButton Grid.Column="3" FontSize="16" Background="Transparent" Command="{Binding AddPackageCommand}" TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
+                                            Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" StrokeThickness="1"
+                                            FontFamily="OpenSansSemibold"
+                                            CornerRadius="8"
+                                            MinimumHeightRequest="44"
+                                            Padding="16"
+                                            WidthRequest="120">
+                                <buttons:SfButton.Content>
+                                    <DataTemplate>
+                                        <HorizontalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="6">
+                                            <Label Text="&#xE70d;" FontFamily="MaterialAssets" FontSize="14" VerticalTextAlignment="Center"/>
+                                            <Label Text="Add Package" TextColor="{StaticResource PrimaryLight}"/>
+                                        </HorizontalStackLayout>
+                                    </DataTemplate>
+                                </buttons:SfButton.Content>
+                            </buttons:SfButton>
+                        </Grid>
+                        <sfList:SfListView x:Name="DesktopPackages" Grid.Row="1" Margin="24,0,8,0" ItemsSource="{Binding Packages}"
+                                           ItemTemplate="{StaticResource DesktopPackageCard}" AutoFitMode="DynamicHeight" ItemSize="190"
+                                           SelectionMode="None" ItemTapped="OnPackageTapped" IsScrollingEnabled="False" ScrollBarVisibility="Never" ItemSpacing="0,0,16,16">
+                            <sfList:SfListView.ItemsLayout>
+                                <sfList:GridLayout SpanCount="3" />
+                            </sfList:SfListView.ItemsLayout>
+                        </sfList:SfListView>
+                        <shared:StateMessageView Grid.Row="1" IsVisible="{Binding HasNoPackages}" Icon="&#xE1A1;" ColorKey="StateBlue"
+                                                 Title="No packages yet" Message="Add a package to start planning."
+                                                 ActionText="Add package" ActionCommand="{Binding AddPackageCommand}" />
+                        <shared:StateMessageView Grid.Row="1" IsVisible="{Binding HasNoPackageResults}" Icon="&#xEA76;" ColorKey="StateBlue"
+                                                 Title="No packages match" Message="Try a different search, type or route."
+                                                 ActionText="Clear filters" ActionCommand="{Binding ClearFiltersCommand}" />
+                    </Grid>
+                </Border>
+
+                <!-- Available vehicles and routes: dark navy rail with a 4 px accent top edge -->
+                <Border Grid.Row="2" StrokeShape="RoundRectangle 16" StrokeThickness="0" Padding="0" BackgroundColor="#162A43">
+                    <Grid RowDefinitions="4,Auto,*">
+                        <BoxView Color="#8FB8FF" HeightRequest="4" />
+                        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,200,Auto" ColumnSpacing="12" Padding="24,12,24,8">
+                            <BoxView Color="#43C8B3" WidthRequest="12" HeightRequest="12" CornerRadius="6" VerticalOptions="Center" />
+                            <HorizontalStackLayout Grid.Column="1" Spacing="12" VerticalOptions="Center">
+                                <Label Text="{Binding VehiclesHeader}" FontFamily="OpenSansSemibold" FontSize="20" TextColor="#F4F7FA" />
+                                <Label Text="Scheduled outbound departures and route corridors ready as AI planning inputs" FontSize="12" TextColor="#BEC9D6" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <Border Grid.Row="0" Grid.Column="2"
+                                    BackgroundColor="#F1F4FA"
+                                    StrokeThickness="0.5"
+                                    Stroke="Gray"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="10,0"
+                                    WidthRequest="200"
+                                    HeightRequest="32"
+                                    VerticalOptions="Center"
+                                    HorizontalOptions="Start">
+                                <Grid ColumnDefinitions="Auto,*,Auto"
+                                      ColumnSpacing="8"
+                                      VerticalOptions="Center"
+                                      HorizontalOptions="Fill">
+                                    <Label Grid.Column="0"
+                                       Text="&#xe715;"
+                                       FontFamily="MaterialAssets"
+                                       FontSize="14"
+                                       TextColor="#3A4658"
+                                       VerticalOptions="Center"
+                                       HorizontalOptions="Start" />
+                                    <controls:BorderlessEntry Background="Transparent" x:Name="VehicleSearchEntry"
+                                            Grid.Column="1"
+                                            Text="{Binding VehicleSearchText}"
+                                            Placeholder="Search Vehicles"
+                                            PlaceholderColor="#9AA3B7"
+                                            FontFamily="OpenSansRegular"
+                                            FontSize="11"
+                                            TextColor="#1B2435"
+                                            BackgroundColor="Transparent"
+                                            IsTextPredictionEnabled="False"
+                                            IsSpellCheckEnabled="False"
+                                            VerticalOptions="Start"
+                                            HorizontalOptions="Fill"
+                                            Margin="0"
+                                            SemanticProperties.Description="Search vehicles" />
+                                </Grid>
+                            </Border>
+                            <buttons:SfButton Grid.Column="3" FontSize="16" Background="#172231"
+                                            Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" StrokeThickness="1"
+                                            FontFamily="OpenSansSemibold"
+                                            CornerRadius="8"
+                                            MinimumHeightRequest="44"
+                                            Padding="16"
+                                            Command="{Binding AddVehicleCommand}"
+                                            WidthRequest="120">
+                                <buttons:SfButton.Content>
+                                    <DataTemplate>
+                                        <HorizontalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="6">
+                                            <Label Text="&#xE70d;" FontFamily="MaterialAssets" FontSize="14" VerticalTextAlignment="Center"  TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"/>
+                                            <Label Text="Add Vehicle"  TextColor="White"/>
+                                        </HorizontalStackLayout>
+                                    </DataTemplate>
+                                </buttons:SfButton.Content>
+                            </buttons:SfButton>
+                        </Grid>
+                        <sfList:SfListView x:Name="DesktopVehicles" Grid.Row="2" Margin="24,0,8,12" ItemsSource="{Binding Vehicles}"
+                                       ItemTemplate="{StaticResource DesktopVehicleCard}" AutoFitMode="None" ItemSize="210"
+                                       SelectionMode="None" ItemTapped="OnVehicleTapped">
+                            <sfList:SfListView.ItemsLayout>
+                                <sfList:GridLayout SpanCount="4" />
+                            </sfList:SfListView.ItemsLayout>
+                        </sfList:SfListView>
+                        <shared:StateMessageView Grid.Row="2" IsVisible="{Binding HasNoVehicles}" Icon="&#xE558;" ColorKey="StateBlue"
+                                             Title="No vehicles yet" Message="Add a vehicle to start planning."
+                                             ActionText="Add vehicle" ActionCommand="{Binding AddVehicleCommand}" />
+                        <shared:StateMessageView Grid.Row="2" IsVisible="{Binding HasNoVehicleResults}" Icon="&#xEA76;" ColorKey="StateBlue"
+                                             Title="No vehicles match" Message="Try a different search or route."
+                                             ActionText="Clear filters" ActionCommand="{Binding ClearFiltersCommand}" />
+                    </Grid>
+                </Border>
+            </Grid>
+
+        <!-- ===== Mobile: Packages and Vehicles are two states of this page ===== -->
+        <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*" Padding="12,12,12,0" RowSpacing="8" IsVisible="{Binding IsMobileLayout}">
+            <buttons:SfSegmentedControl ItemsSource="{Binding TabLabels}" SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}"
+                                        SegmentHeight="44" SemanticProperties.Description="Packages or vehicles" />
+            <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8">
+                <controls:BorderlessEntry Background="Transparent" Text="{Binding PackageSearchText}" Placeholder="Search packages" MinimumHeightRequest="44"
+                       IsVisible="{Binding IsPackagesTab}" Grid.ColumnSpan="1" SemanticProperties.Description="Search packages" />
+                <controls:BorderlessEntry Background="Transparent" Text="{Binding VehicleSearchText}" Placeholder="Search vehicles" MinimumHeightRequest="44"
+                       IsVisible="{Binding IsVehiclesTab}" SemanticProperties.Description="Search vehicles" />
+                <Picker Grid.Column="1" ItemsSource="{Binding RouteLabels}" SelectedIndex="{Binding SelectedRouteIndex}"
+                        MinimumHeightRequest="44" SemanticProperties.Description="Route filter" />
+            </Grid>
+
+            <Grid Grid.Row="2">
+                <sfList:SfListView x:Name="MobilePackages" ItemsSource="{Binding Packages}" ItemTemplate="{StaticResource PackageRow}"
+                                   AutoFitMode="DynamicHeight" SelectionMode="None" ItemTapped="OnPackageTapped" IsVisible="{Binding IsPackagesTab}" />
+                <sfList:SfListView x:Name="MobileVehicles" ItemsSource="{Binding Vehicles}" ItemTemplate="{StaticResource VehicleRow}"
+                                   AutoFitMode="DynamicHeight" SelectionMode="None" ItemTapped="OnVehicleTapped" IsVisible="{Binding IsVehiclesTab}" />
+                <shared:StateMessageView IsVisible="{Binding HasNoPackages}" Icon="&#xE1A1;" ColorKey="StateBlue"
+                                         Title="No packages yet" Message="Add a package to start planning." />
+                <shared:StateMessageView IsVisible="{Binding HasNoPackageResults}" Icon="&#xEA76;" ColorKey="StateBlue"
+                                         Title="No packages match" Message="Try a different search, type or route."
+                                         ActionText="Clear filters" ActionCommand="{Binding ClearFiltersCommand}" />
+                <!-- Floating add action for the active tab -->
+                <Button Text="+" FontSize="36" FontAttributes="Bold" Padding="0" WidthRequest="56" HeightRequest="56" CornerRadius="28"
+                        HorizontalOptions="End" VerticalOptions="End" Margin="0,0,4,12" Style="{StaticResource PrimaryButton}"
+                        Command="{Binding AddPackageCommand}" IsVisible="{Binding IsPackagesTab}"
+                        SemanticProperties.Description="Add package" />
+                <Button Text="Add" FontSize="16"  FontAttributes="Bold" Padding="0" WidthRequest="56" HeightRequest="56" CornerRadius="28"
+                    HorizontalOptions="End" VerticalOptions="End" Margin="0,0,4,12" Style="{StaticResource PrimaryButton}"
+                    Command="{Binding AddVehicleCommand}" IsVisible="{Binding IsVehiclesTab}"
+                    SemanticProperties.Description="Add vehicle" />
+            </Grid>
+        </Grid>
+
+        <!-- Footer (mobile only; on desktop the totals and Generate action live in the top strip) -->
+        <Border Grid.Row="2" StrokeThickness="0" Padding="16,10" IsVisible="{Binding IsMobileLayout}"
+                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+            <VerticalStackLayout Spacing="8">
+                <shared:AlertRow Severity="Blocking" Message="{Binding GenerateBlockMessage}" IsVisible="{Binding HasBlockMessage}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                    <Label Text="{Binding TotalsText}" VerticalOptions="Center" Style="{StaticResource SecondaryLabel}" FontSize="13"
+                           SemanticProperties.Description="Input totals" />
+                    <Button Grid.Column="1" Text="Generate Dispatch Plan" Style="{StaticResource PrimaryButton}"
+                            Command="{Binding GenerateCommand}" MinimumWidthRequest="220" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+                    </Grid>
+                </ScrollView>
+
+                <!-- Busy overlay while the plan is generated and validated -->
+                <shared:LoadingOverlay IsBusy="{Binding IsGenerating}" Message="Generating suggested plan" />
+                <Button Text="Cancel" Style="{StaticResource SecondaryButton}" HorizontalOptions="Center" VerticalOptions="End"
+                        Margin="0,0,0,48" IsVisible="{Binding IsGenerating}" Command="{Binding CancelGenerateCommand}" />
+            </Grid>
+        </ContentView>

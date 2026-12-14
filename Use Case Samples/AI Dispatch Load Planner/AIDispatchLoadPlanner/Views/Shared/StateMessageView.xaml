@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AIDispatchLoadPlanner.Views.Shared.StateMessageView">
+    <VerticalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center" Padding="24" MaximumWidthRequest="420">
+        <Label x:Name="IconLabel" Style="{StaticResource IconLabel}" FontSize="40" />
+        <Label x:Name="TitleLabel" Style="{StaticResource TitleLabel}" HorizontalTextAlignment="Center" />
+        <Label x:Name="MessageLabel" Style="{StaticResource SecondaryLabel}" FontSize="14" HorizontalTextAlignment="Center" />
+        <Button x:Name="ActionButton" Style="{StaticResource PrimaryButton}" HorizontalOptions="Center" IsVisible="False" />
+    </VerticalStackLayout>
+</ContentView>

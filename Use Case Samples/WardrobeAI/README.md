@@ -1,166 +1,156 @@
 # WardrobeAI
 
-An AI-assisted .NET MAUI wardrobe app that plans outfits and recommends missing wardrobe essentials using Azure OpenAI when configured.
+![WardrobeAI demo](WardrobeDemo.gif)
 
 ## Overview
 
-WardrobeAI helps users organize clothing and choose outfits for an occasion and date, taking weather and style preferences into account. It also compares the wardrobe with an essentials catalog to suggest items to shop for. Azure OpenAI can generate outfit and shopping recommendations; deterministic local logic provides fallback recommendations when Azure is not configured or a request cannot be completed.
+WardrobeAI is a .NET MAUI wardrobe and outfit-planning sample. It manages clothing, outfit plans, weather-aware suggestions, and missing essentials using a local EF Core SQLite database.
 
-- **What it does:** Catalogs clothing, plans outfits, shows weather-aware outfit recommendations, and identifies wardrobe essentials to shop for.
-- **Who it is for:** People organizing a wardrobe and planning outfits, and developers exploring an AI-assisted wardrobe app built with .NET MAUI.
-- **AI capability:** Azure OpenAI structured-output outfit recommendations and smart shopping recommendations.
-- **Outcome:** A planned outfit with match details and alternatives, plus a list of missing essentials and related budget information.
+Azure OpenAI can recommend outfits and shopping picks. Local deterministic logic keeps planning available when live AI is not configured or returns unusable data.
+
+## AI Capabilities
+
+### Daily Outfit Suggestions
+
+The dashboard sends occasion, weather, gender, age group, style, budget, and closet item metadata. The model must select only closet IDs and may leave an outfit slot empty rather than inventing clothing. Photos, user name, email, and location are not sent.
+
+The match score is calculated locally: 25% color harmony, 25% style, 30% occasion, and 20% weather. It is not a model score.
+
+### Outfit Planner
+
+The planner requests a main look and up to two alternatives for Work, Meeting, Casual, and Party. It caches the initial four-occasion response; selecting an occasion later requests a new plan. The app calculates Match, Style, Comfort, and Trend gauges.
+
+If AI is unavailable or the response is invalid, local logic scores combinations of up to 20 tops, bottoms, dresses, and footwear items, then keeps the best three. If required closet items are missing, the app asks the user to add them.
+
+### Smart Shopping
+
+The Shop tab sends closet, preferences, budget, and a 21-item essentials catalog. It asks for up to 12 catalog items, then validates names, removes duplicates and owned items, and displays up to six.
+
+If the response is unusable, local ranking considers owned-piece pairings and missing categories. Picks are refreshed when the closet or monthly budget changes.
 
 ## Key Features
 
-- Dashboard, Closet, Plan, Shop, and Profile areas.
-- Clothing catalog with category filters, clothing attributes, and camera/gallery image selection.
-- Occasion- and date-based outfit planning with weather context, match scores, alternatives, and explanations.
-- Essentials shopping recommendations, completion score, budget information, and retailer deep links.
+### Dashboard and Closet
 
-## AI Flow
+The dashboard shows weather, today's outfit, upcoming plans, and quick actions. Closet cards display clothing details and photos; search and category chips filter them. Users can add a garment from the gallery or camera and enter category, occasion, style, color, material, season, and pattern.
 
-1. The user requests an outfit recommendation or opens the shopping recommendations.
-2. The app prepares context from the user's clothing, occasion/date, preferences, and related local wardrobe data.
-3. The Azure OpenAI recommendation service processes the request when valid Azure configuration is available.
-4. The app interprets structured recommendation data; outfit scoring and shopping logic also use local wardrobe data.
-5. ViewModels expose recommendation and scoring data to the relevant pages for display.
-6. When Azure is not configured or cannot provide a usable result, the services use deterministic local fallback recommendations.
+### Planner and Shopping
 
-## Controls Used
+Users plan an occasion for a date, review the generated look and alternatives, and save plans for the dashboard. Shopping shows closet coverage, budget guidance, missing essentials, estimated prices, and stored Amazon search links. Prices are estimates, not live store prices.
 
-- `SfTabView` - provides the main mobile tab navigation.
-- `SfChipGroup` - selects clothing filters, clothing attributes, occasions, and style preferences.
-- `SfComboBox` - selects clothing attributes in the Add Clothing popup.
-- `SfDatePicker` - selects the date for outfit planning.
-- `SfRadialGauge` - visualizes outfit match and planner scores.
-- `SfRotator` - presents outfit and shopping product cards.
-- `SfPopup` - presents Add Clothing, Plan an Outfit, and Add Style dialogs.
-- `SfAccordion` - expands the shopping recommendation methodology.
-- `SfAvatarView` - displays user/avatar visuals on the dashboard, side rail, and profile.
+### Profile and Layout
 
-## Architecture
+Profile settings include style preferences, monthly budget, and avatar. Phones and tablets use tabs; desktop uses a side rail and split views. Closet photos are stored locally as base64 data.
 
-- **Views:** Dashboard, Closet, Outfit Planner, Shopping, Profile, and host pages in `WardrobeAI/Views/`.
-- **ViewModels:** MVVM presentation and command logic in `WardrobeAI/ViewModels/`.
-- **AI services:** Azure OpenAI outfit and smart shopping implementations, options, and prompt builders in `WardrobeAI/AI/`.
-- **Models and contracts:** User, clothing, outfit, shopping, and weather data structures in `WardrobeAI/Models/` and `WardrobeAI/Contracts/`.
-- **Persistence:** EF Core SQLite context in `Data/` and data access in `Repositories/`.
-- **Supporting services:** Weather, user context, wardrobe analysis, budget, deep-link, and navigation services in `Services/`.
-- **Startup:** `MauiProgram.cs` configures DI, SQLite, Syncfusion, and services; the application stores its database at `FileSystem.AppDataDirectory/wardrobe.db`.
+### Local Data
 
-## Prerequisites
+EF Core SQLite stores the seeded user, clothing, plans, and related data at `FileSystem.AppDataDirectory/wardrobe.db`. Preferences store the monthly budget and style settings.
 
-- .NET 10 SDK.
-- .NET MAUI workload for the target platform. The project README specifies `dotnet workload install maui` and `dotnet workload restore`.
-- Visual Studio version is not specified in the project.
-- Syncfusion MAUI packages are referenced in `WardrobeAI.csproj` (version 34.2.5). `SYNCFUSION_LICENSE_KEY` is optional for trial use; without a key, Syncfusion controls may show a trial watermark.
-- An Azure OpenAI resource is optional. Live recommendations require a valid endpoint, API key, deployment, and API version.
+## AI Workflow
 
-## AI Configuration
+```text
+Closet, Weather, Occasion, and Preferences
+                    ↓
+         Outfit or Shopping Service
+                    ↓
+       Azure OpenAI Structured Response
+                    ↓
+         Validate IDs and Catalog Items
+                    ↓
+       Display or Use Local Fallback
+```
 
-`AzureOpenAiOptions` obtains `Endpoint` and `ApiKey` from `AZURE_API_BASE` and `AZURE_API_KEY`. Deployment defaults to `gpt-4.1-mini`; the API version default in source is the placeholder `API_VERSION`. `MauiProgram.cs` registers the options defaults and does not bind them to a configuration file. To use live Azure recommendations, configure the options for local testing or add a secure configuration source in startup. The AI services use local fallback behavior when configuration is incomplete.
+## AI Models and Services
 
-Weather and geolocation are provided through Open-Meteo and do not require an API key.
+### Provider and Validation
 
-## Default Behavior
+`Azure.AI.OpenAI` provides outfit and shopping completions. Prompt builders assemble closet and preference context, and response contracts define the structured data. Outfit IDs must match closet items; shopping picks must match the essentials catalog.
 
-- **Real cloud AI:** Azure OpenAI outfit and shopping recommendations are used when configured.
-- **Local logic:** Outfit scoring, local wardrobe data, SQLite persistence, weather display, and curated wardrobe-essentials comparison are part of the app.
-- **Fallback:** Deterministic outfit recommendations and deterministic randomized smart-shopping picks are used when Azure OpenAI is not configured or the cloud request cannot supply recommendations.
-- **Mock AI:** No separate mock AI service is configured; the fallback is local recommendation logic.
+`OutfitScorer` calculates outfit scores locally. Local outfit combinations and catalog ranking are fallback behavior, not AI-generated recommendations.
 
-## Environment Variables / Secrets
+### Application Architecture
+
+| Component | Purpose |
+| --- | --- |
+| `AI/` | Azure services, contracts, prompt builders, and scoring. |
+| `Data/` and `Repositories/` | EF Core SQLite and wardrobe data access. |
+| `Services/` | Weather, location, budget, navigation, and analysis. |
+| `ViewModels/` and `Views/` | Dashboard, closet, planner, shop, and profile UI. |
+| `MauiProgram.cs` | App and service registration. |
+
+## Syncfusion Controls Used
+
+- `SfTabView` — phone and tablet navigation.
+- `SfChipGroup` and `SfChip` — filters and preferences.
+- `SfRotator` — outfit cards.
+- `SfRadialGauge` — outfit scores.
+- `SfComboBox` and `SfDatePicker` — closet and plan forms.
+- `SfPopup`, `SfAccordion`, `SfAvatarView`, and `SfButton` — profile, details, and actions.
+
+## Getting Started
+
+### Prerequisites
+
+- .NET 10 SDK and MAUI workload for the target platform.
+- Syncfusion packages referenced by `WardrobeAI.csproj`.
+- EF Core SQLite and CommunityToolkit.Mvvm packages.
+- Azure OpenAI configuration for live recommendations.
+- Location permission and network access for weather.
+
+### Supported Platforms
+
+- Android: `net10.0-android`.
+- iOS and Mac Catalyst: require macOS and Apple toolchain.
+- Windows: `net10.0-windows10.0.19041.0`, on Windows.
+
+### Configure AI and Licensing
+
+Set environment variables before launch:
 
 | Variable | Purpose |
 | --- | --- |
-| `AZURE_API_BASE` | Azure OpenAI endpoint (read by `AzureOpenAiOptions`). |
-| `AZURE_API_KEY` | Azure OpenAI API key (read by `AzureOpenAiOptions`). |
-| `SYNCFUSION_LICENSE_KEY` | Optional Syncfusion license registration. |
+| `AZURE_API_BASE` | Azure endpoint (absolute HTTP or HTTPS URL). |
+| `AZURE_API_KEY` | Azure OpenAI API key. |
+| `SYNCFUSION_LICENSE_KEY` | Optional license registration. |
 
-The project does not currently read the deployment or API version from environment variables; those values are defined by `AzureOpenAiOptions` defaults.
+The deployment defaults to `gpt-4.1-mini`. Live AI requires both endpoint and key. The API version placeholder in source is not read by the services; the SDK uses its defaults. Weather uses Open-Meteo and device location without a weather API key. Do not commit credentials.
 
-### Notes
+### Restore, Build, and Run
 
-- Do not commit API keys or Syncfusion license keys to source control.
-- Use an appropriate secure configuration source for credentials. The current project reads the endpoint and key environment variables at startup; user secrets or secure storage are not wired up by default.
-- If endpoint, key, or deployment configuration is not usable, the AI services fall back to local recommendation behavior.
+From `Use Case Samples/WardrobeAI`:
 
-## Run
-
-Run from the `Use Case Samples/WardrobeAI` directory. Restore workloads and packages first:
-
-```sh
-dotnet workload restore
+```text
 dotnet restore WardrobeAI/WardrobeAI.csproj
+dotnet build WardrobeAI/WardrobeAI.csproj -t:Run -f net10.0-android
 ```
 
-Use a platform supported by the host and installed workloads. iOS and Mac Catalyst require macOS.
+Use the Windows target on Windows. iOS and Mac Catalyst require macOS. Add closet items, then open the Planner or Shop tab to explore recommendations.
 
-```sh
-# Android
-dotnet build WardrobeAI/WardrobeAI.csproj -f net10.0-android
-dotnet run --project WardrobeAI/WardrobeAI.csproj -f net10.0-android
+### Project Structure
 
-# iOS (macOS host)
-dotnet build WardrobeAI/WardrobeAI.csproj -f net10.0-ios
-dotnet run --project WardrobeAI/WardrobeAI.csproj -f net10.0-ios
+`WardrobeAI/` contains `AI/`, `Data/`, `Repositories/`, `Models/`, `Services/`, `ViewModels/`, `Views/`, `Resources/`, and platform files.
 
-# Mac Catalyst (macOS host)
-dotnet build WardrobeAI/WardrobeAI.csproj -f net10.0-maccatalyst
-dotnet run --project WardrobeAI/WardrobeAI.csproj -f net10.0-maccatalyst
+### Troubleshooting and Documentation
 
-# Windows
-dotnet build WardrobeAI/WardrobeAI.csproj -f net10.0-windows10.0.19041.0
-dotnet run --project WardrobeAI/WardrobeAI.csproj -f net10.0-windows10.0.19041.0
-```
+- **Fallback recommendations:** Check endpoint, key, and deployment configuration.
+- **Weather unavailable:** Check network access and location permission.
+- **Database issue:** Confirm app access to `FileSystem.AppDataDirectory`.
+- **License watermark:** Set `SYNCFUSION_LICENSE_KEY`.
 
-## Output
+Documentation: [Syncfusion MAUI Controls](https://help.syncfusion.com/maui/introduction/overview), [Azure OpenAI](https://learn.microsoft.com/azure/ai-services/openai/), and [.NET MAUI](https://learn.microsoft.com/dotnet/maui/).
 
-The UI includes a dashboard with a daily outfit and weather, a closet gallery, an outfit planner with recommendation scores and alternatives, and a shopping view with wardrobe essentials.
+## Responsible AI Considerations
 
-![WardrobeAI UI](WardrobeAI/Resources/Images/Wardrobe-AI.gif)
+Outfit prompts contain closet metadata and style preferences. Do not include unnecessary personal information. Recommendations are suggestions, not guarantees of fit, comfort, or suitability.
 
-## Project Structure
+Shopping picks, pairing reasons, links, and prices may be inaccurate. Review items and retailer details before spending. The app does not provide live inventory.
 
-- `WardrobeAI/Views/` - Dashboard, Closet, Outfit Planner, Shopping, Profile, and host UI pages.
-- `WardrobeAI/ViewModels/` - presentation logic for pages and hosts.
-- `WardrobeAI/Models/` and `WardrobeAI/Contracts/` - data structures.
-- `WardrobeAI/AI/` - Azure OpenAI services, options, prompts, and recommendation logic.
-- `WardrobeAI/Services/` - weather, user, wardrobe, budget, navigation, and related services.
-- `WardrobeAI/Data/` and `WardrobeAI/Repositories/` - SQLite/EF Core persistence.
-- `WardrobeAI/Resources/` - images, fonts, styles, and bundled assets.
-- `WardrobeAI/Platforms/` - platform-specific implementation.
+## Limitations
 
-## Troubleshooting
-
-**Issue: Azure OpenAI recommendations use local fallback results**
-**Cause:** Endpoint, key, or deployment configuration is missing or invalid, or the cloud request could not provide recommendations.
-**Fix:** Verify `AZURE_API_BASE` and `AZURE_API_KEY`, confirm the deployment and API version configured in `AzureOpenAiOptions`, and restart the app.
-
-**Issue: Build or workload errors**
-**Cause:** .NET 10 SDK or the required MAUI target workload is missing, or the target is unavailable on the current host.
-**Fix:** Verify the .NET 10 SDK and install/restore the required MAUI workload for the platform; build iOS and Mac Catalyst on macOS.
-
-**Issue: Syncfusion controls show a trial watermark**
-**Cause:** A valid Syncfusion license key has not been registered.
-**Fix:** Set `SYNCFUSION_LICENSE_KEY` before launching and verify that the key matches the installed Syncfusion packages.
-
-**Issue: Weather or location is unavailable**
-**Cause:** Network access, platform permission, or device location availability may be missing.
-**Fix:** Check connectivity, grant location permission, and verify the device or emulator provides location data.
-
-## Security and Privacy Notes
-
-- Do not hard-code API keys or commit secrets.
-- Outfit recommendation requests use wardrobe and planning context; avoid adding unnecessary sensitive information.
-- Keep prompts limited to the information required for recommendations.
-- Use a secure configuration source for credentials; the current sample reads Azure credentials from environment variables.
-- The app calls Azure OpenAI and Open-Meteo; review the data sent to those external services for your deployment and use case.
-
-## Supported Platforms
-
-- Android
-- iOS
-- Windows (when building on Windows)
-- Mac Catalyst (when building on macOS)
+- Live AI requires an Azure endpoint and key.
+- Weather depends on location permission and network access.
+- Fallback recommendations are local logic, not AI.
+- Shopping prices are estimates and links are search links.
+- Clothing images and wardrobe data are stored on-device.
+- The SQLite database is not cloud-synchronized.
+- Store availability is not checked.

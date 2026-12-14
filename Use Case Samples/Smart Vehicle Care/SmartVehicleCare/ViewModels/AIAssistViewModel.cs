@@ -229,7 +229,7 @@ public class AIAssistViewModel : INotifyPropertyChanged
         if (services.Any())
         {
             var latest = services.First();
-            var daysSince = (DateTime.Today - latest.ServiceDate).TotalDays;
+            var daysSince = (AppClock.Today - latest.ServiceDate).TotalDays;
             if (daysSince > 180)
             {
                 RecentInsights.Add(new AIRecentInsight
@@ -301,7 +301,7 @@ public class AIAssistViewModel : INotifyPropertyChanged
         // Service score (40% weight)
         if (services.Any())
         {
-            var days = (DateTime.Today - services.First().ServiceDate).TotalDays;
+            var days = (AppClock.Today - services.First().ServiceDate).TotalDays;
             double score = days > 365 ? 20 : days > 180 ? 50 : days > 90 ? 80 : 100;
             categories.Add((score, 40));
         }
@@ -309,7 +309,7 @@ public class AIAssistViewModel : INotifyPropertyChanged
         // Reminder score (15% weight)
         if (reminders.Any())
         {
-            var overdue = reminders.Count(r => r.DueDate.Date < DateTime.Today);
+            var overdue = reminders.Count(r => r.DueDate.Date < AppClock.Today);
             double score = overdue == 0 ? 90 : 60;
             categories.Add((score, 15));
         }
@@ -317,8 +317,8 @@ public class AIAssistViewModel : INotifyPropertyChanged
         // Fuel score (10% weight)
         if (fuels.Any())
         {
-            var recentFuelCount = fuels.Count(f => f.FuelDate >= DateTime.Today.AddDays(-30));
-            double score = recentFuelCount >= 2 ? 90 : recentFuelCount == 1 ? 70 : 50;
+            var recentFuelCount = fuels.Count(f => f.FuelDate >= AppClock.Today.AddDays(-30));
+            double score = recentFuelCount > 0 ? 90 : 50;
             categories.Add((score, 10));
         }
 
@@ -339,9 +339,9 @@ public class AIAssistViewModel : INotifyPropertyChanged
         var vid = SelectedVehicle?.Id ?? 0;
 
         // Build comprehensive vehicle context for AI
-        var services = svc.GetServiceRecords(vid).OrderByDescending(s => s.ServiceDate).Take(5).ToList();
-        var fuels = svc.GetFuelEntries(vid).OrderByDescending(f => f.FuelDate).Take(5).ToList();
-        var reminders = svc.GetReminders(vid).OrderBy(r => r.DueDate).Take(5).ToList();
+        var services = svc.GetServiceRecords(vid).OrderByDescending(s => s.ServiceDate).ToList();
+        var fuels = svc.GetFuelEntries(vid).OrderByDescending(f => f.FuelDate).ToList();
+        var reminders = svc.GetReminders(vid).OrderBy(r => r.DueDate).ToList();
 
         // Format service history
         var serviceHistory = services.Any()
@@ -350,13 +350,18 @@ public class AIAssistViewModel : INotifyPropertyChanged
 
         // Format fuel history
         var fuelHistory = fuels.Any()
-            ? string.Join("\n", fuels.Select(f => $"- {f.FuelDate:dd MMM yyyy}: {f.LitresDisplay} at {f.Station} (₹{f.TotalCost:N0})"))
+            ? string.Join("\n", fuels.Select(f => $"- {f.FuelDate:dd MMM yyyy}: {f.LitresDisplay} at {f.Station} (₹{f.TotalCost:N0}, odometer {f.OdometerReading:N0} km)"))
             : "- No fuel records";
+
+        var odometerReadings = fuels.Where(f => f.OdometerReading > 0).Select(f => f.OdometerReading).ToList();
+        var totalLitres = fuels.Sum(f => f.LitresFilled);
+        var recordedDistance = odometerReadings.Count >= 2 ? odometerReadings.Max() - odometerReadings.Min() : 0;
+        var recordedEfficiency = totalLitres > 0 && recordedDistance > 0 ? recordedDistance / totalLitres : 0;
 
         // Format reminders
         var reminderStatus = reminders.Any()
             ? string.Join("\n", reminders.Select(r => {
-                var status = r.DueDate.Date < DateTime.Today ? "OVERDUE" : r.DueDate.Date <= DateTime.Today.AddDays(7) ? "DUE SOON" : "UPCOMING";
+                var status = r.DueDate.Date < AppClock.Today ? "OVERDUE" : r.DueDate.Date <= AppClock.Today.AddDays(7) ? "DUE SOON" : "UPCOMING";
                 return $"- {r.Title} ({r.ReminderType}): {status} - {r.DueDate:dd MMM yyyy}";
             }))
             : "- No reminders";
@@ -366,11 +371,14 @@ Vehicle: {SelectedVehicle?.Make} {SelectedVehicle?.Model} ({SelectedVehicle?.Yea
 Odometer: {SelectedVehicle?.OdometerReading} km
 Health Score: {_vehicleHealthScore}/100 ({_vehicleHealthLabel})
 
-Service History (Last 5):
+Service History (all records):
 {serviceHistory}
 
-Fuel Log (Last 5):
+Fuel Log (all records):
 {fuelHistory}
+Recorded odometer distance across fuel entries: {(recordedDistance > 0 ? $"{recordedDistance:N0} km" : "not enough readings")}
+Fuel used across these entries: {totalLitres:N1} L
+Calculated fuel efficiency from the recorded odometers: {(recordedEfficiency > 0 ? $"{recordedEfficiency:0.0} km/L" : "not available")}
 
 Reminders:
 {reminderStatus}
@@ -382,13 +390,13 @@ User Query: {requestText}
             $"You are a vehicle care specialist for {SelectedVehicle?.Make} {SelectedVehicle?.Model}. " +
             "Analyze the vehicle data provided and give concise, practical advice about maintenance, costs, and care. " +
             "Be specific and reference actual data from the vehicle records. " +
+            "For fuel efficiency, use the recorded odometer readings and calculated km/L; never assume a default efficiency or ask the user to record data that is already present. " +
+            "For service schedule questions, list every reminder supplied in the context. " +
             "Keep answers to 2-3 sentences unless a detailed breakdown is needed.";
 
         IsGeneratingResponse = true;
         try
         {
-            // Restore persisted AI config (key/endpoint/deployment) before the call.
-            await AzureOpenAIService.EnsureApiKeyLoadedAsync();
             _requestCts?.Cancel();
             _requestCts = new CancellationTokenSource();
             var aiText = await _ai.GetResultsFromAI(vehicleInfo, systemMsg, cancellationToken: _requestCts.Token);
@@ -400,7 +408,7 @@ User Query: {requestText}
             {
                 Text = requestText,
                 IsRequested = true,
-                DateTime = DateTime.Now
+                DateTime = AppClock.Now
             };
 
             AssistItems.Add(new AssistItem
@@ -408,7 +416,7 @@ User Query: {requestText}
                 Text        = aiText,
                 IsRequested = false,
                 RequestItem = requestItem,
-                DateTime    = DateTime.Now,
+                DateTime    = AppClock.Now,
             });
 
             OnPropertyChanged(nameof(HasChatItems));

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:shimmer="clr-namespace:Syncfusion.Maui.Shimmer;assembly=Syncfusion.Maui.Core"
+             x:Class="AIDispatchLoadPlanner.Views.Shared.ShimmerPlaceholder">
+    <shimmer:SfShimmer x:Name="Shimmer" IsActive="True">
+        <shimmer:SfShimmer.CustomView>
+            <VerticalStackLayout Spacing="14" Padding="16">
+                <shimmer:ShimmerView ShapeType="RoundedRectangle" HeightRequest="22" WidthRequest="220" HorizontalOptions="Start" />
+                <shimmer:ShimmerView ShapeType="RoundedRectangle" HeightRequest="56" />
+                <shimmer:ShimmerView ShapeType="RoundedRectangle" HeightRequest="56" />
+                <shimmer:ShimmerView ShapeType="RoundedRectangle" HeightRequest="56" />
+                <shimmer:ShimmerView ShapeType="RoundedRectangle" HeightRequest="56" />
+            </VerticalStackLayout>
+        </shimmer:SfShimmer.CustomView>
+    </shimmer:SfShimmer>
+</ContentView>

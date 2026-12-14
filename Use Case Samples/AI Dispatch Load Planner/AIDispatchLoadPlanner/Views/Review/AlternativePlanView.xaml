@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:rev="clr-namespace:AIDispatchLoadPlanner.ViewModels.Review"
+             xmlns:shared="clr-namespace:AIDispatchLoadPlanner.Views.Shared"
+             x:Class="AIDispatchLoadPlanner.Views.Review.AlternativePlanView"
+             x:DataType="rev:AlternativePlanViewModel">
+    <VerticalStackLayout Spacing="12">
+        <Label Text="{Binding ChangeCountText}" Style="{StaticResource TitleLabel}" />
+        <Label Text="{Binding PinnedNote}" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+
+        <shared:AlertRow Severity="Info" Message="The service suggested the same plan you already have." IsVisible="{Binding IsIdentical}" />
+
+        <VerticalStackLayout Spacing="6" IsVisible="{Binding HasChanges}" BindableLayout.ItemsSource="{Binding Changes}">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="x:String"><Label Text="{Binding .}" FontSize="13" /></DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </VerticalStackLayout>
+
+        <Label Text="{Binding OutcomeText}" FontSize="13" />
+
+        <VerticalStackLayout Spacing="4" IsVisible="{Binding HasAiSummary}">
+            <Label Text="&#xE65F; AI suggestion" FontFamily="MaterialIcons" FontSize="12"
+                   TextColor="{AppThemeBinding Light={StaticResource StateBlueLight}, Dark={StaticResource StateBlueDark}}" />
+            <Label Text="{Binding AiSummary}" FontSize="13" />
+        </VerticalStackLayout>
+
+        <HorizontalStackLayout Spacing="8">
+            <Button Text="Apply alternative plan" Style="{StaticResource PrimaryButton}" Command="{Binding ApplyCommand}" IsVisible="{Binding HasChanges}" />
+            <Button Text="Discard" Style="{StaticResource SecondaryButton}" Command="{Binding DiscardCommand}" />
+        </HorizontalStackLayout>
+    </VerticalStackLayout>
+</ContentView>

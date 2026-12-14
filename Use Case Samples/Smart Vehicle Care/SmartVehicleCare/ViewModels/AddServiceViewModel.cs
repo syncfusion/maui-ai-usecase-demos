@@ -63,7 +63,7 @@ public class AddServiceViewModel : INotifyPropertyChanged
 
     #region Service Date
     private bool _isServiceDateSet;
-    private DateTime _serviceDate = DateTime.Today;
+    private DateTime _serviceDate = AppClock.Today;
     public DateTime ServiceDate
     {
         get => _serviceDate;
@@ -211,7 +211,7 @@ public class AddServiceViewModel : INotifyPropertyChanged
         _selectedType      = string.Empty;
         _serviceTypeInput  = string.Empty;
         _isServiceDateSet  = false;
-        _serviceDate       = DateTime.Today;
+        _serviceDate       = AppClock.Today;
         _mileage           = string.Empty;
         _totalCost         = string.Empty;
         _serviceProvider   = string.Empty;

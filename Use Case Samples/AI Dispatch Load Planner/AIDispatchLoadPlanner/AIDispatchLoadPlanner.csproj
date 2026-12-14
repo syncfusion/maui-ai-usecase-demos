@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>net10.0-android</TargetFrameworks>
+		<TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+
+		<OutputType>Exe</OutputType>
+		<RootNamespace>AIDispatchLoadPlanner</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+
+		<!-- XAML source generation, as in the sibling samples. -->
+		<MauiXamlInflator>SourceGen</MauiXamlInflator>
+		<!-- Syncfusion controls can trigger WinUI COM/XAML startup failures during SourceGen type scanning. -->
+		<MauiXamlInflator Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">Runtime</MauiXamlInflator>
+
+		<ApplicationTitle>AI Dispatch Load Planner</ApplicationTitle>
+		<ApplicationId>com.companyname.aidispatchloadplanner</ApplicationId>
+		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+		<ApplicationVersion>1</ApplicationVersion>
+
+		<WindowsPackageType>None</WindowsPackageType>
+		<!-- Bundle the Windows App Runtime so startup doesn't depend on a matching system-wide install. -->
+		<WindowsAppSDKSelfContained Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">true</WindowsAppSDKSelfContained>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">15.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#1F5FBF" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#1F5FBF" BaseSize="128,128" />
+		<MauiFont Include="Resources\Fonts\*" />
+		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+		<!-- Syncfusion 35.2.15. Core also provides SfBusyIndicator, SfShimmer and SfEffectsView. -->
+		<PackageReference Include="Syncfusion.Maui.Core" Version="35.2.15" />
+		<PackageReference Include="Syncfusion.Maui.Buttons" Version="35.2.15" />
+		<PackageReference Include="Syncfusion.Maui.ListView" Version="35.2.15" />
+		<PackageReference Include="Syncfusion.Maui.DataGrid" Version="35.2.15" />
+		<PackageReference Include="Syncfusion.Maui.DataGridExport" Version="35.2.15" />
+		<PackageReference Include="Syncfusion.Maui.Gauges" Version="35.2.15" />
+		<PackageReference Include="Syncfusion.Maui.Popup" Version="35.2.15" />
+		<PackageReference Include="Syncfusion.Maui.BottomSheet" Version="35.2.15" />
+	</ItemGroup>
+
+</Project>

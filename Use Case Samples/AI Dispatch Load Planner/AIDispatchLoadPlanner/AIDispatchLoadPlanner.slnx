@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="AIDispatchLoadPlanner.csproj">
+    <Deploy />
+  </Project>
+</Solution>

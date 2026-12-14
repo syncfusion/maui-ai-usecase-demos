@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AIDispatchLoadPlanner.Views.Shared.VehicleChip">
+    <Border x:Name="Chip" Style="{StaticResource Card}" Padding="8,4" HorizontalOptions="Start" StrokeShape="RoundRectangle 12">
+        <HorizontalStackLayout Spacing="6">
+            <BoxView x:Name="Dot" WidthRequest="10" HeightRequest="10" CornerRadius="5" VerticalOptions="Center" />
+            <Label x:Name="NameLabel" FontFamily="OpenSansSemibold" FontSize="12" VerticalTextAlignment="Center" />
+        </HorizontalStackLayout>
+    </Border>
+</ContentView>

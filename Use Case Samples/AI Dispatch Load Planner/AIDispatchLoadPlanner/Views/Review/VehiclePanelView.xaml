@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:rev="clr-namespace:AIDispatchLoadPlanner.ViewModels.Review"
+             xmlns:shared="clr-namespace:AIDispatchLoadPlanner.Views.Shared"
+             xmlns:sfList="clr-namespace:Syncfusion.Maui.ListView;assembly=Syncfusion.Maui.ListView"
+             x:Class="AIDispatchLoadPlanner.Views.Review.VehiclePanelView"
+             x:Name="Root"
+             x:DataType="rev:VehiclePanelViewModel">
+
+    <ContentView.Resources>
+        <!-- Desktop row: full detail and actions, 124 dp. -->
+        <DataTemplate x:Key="DesktopRow" x:DataType="rev:ShipmentRowViewModel">
+            <Grid Padding="0,6" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" RowSpacing="2"
+                  SemanticProperties.Description="{Binding AutomationName}">
+                <Border WidthRequest="28" HeightRequest="28" StrokeShape="Ellipse" StrokeThickness="0"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceAltLight}, Dark={StaticResource SurfaceAltDark}}"
+                        VerticalOptions="Center">
+                    <Label Text="{Binding StopSequence}" FontFamily="OpenSansSemibold" FontSize="12"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                    <Label Text="{Binding PackageId}" FontFamily="OpenSansSemibold" FontSize="14" />
+                    <Label Text="{Binding Destination}" Style="{StaticResource SecondaryLabel}" FontSize="12" LineBreakMode="TailTruncation" />
+                </VerticalStackLayout>
+                <shared:TypeBadge Grid.Column="2" PackageType="{Binding Type}" VerticalOptions="Center" />
+
+                <FlexLayout Grid.Row="1" Grid.ColumnSpan="3" Wrap="Wrap" AlignItems="Center" Margin="36,0,0,0">
+                    <Label Text="{Binding WeightText}" Style="{StaticResource SecondaryLabel}" FontSize="12" Margin="0,0,10,0" />
+                    <Label Text="{Binding EtaText}" IsVisible="{Binding HasEta}" Style="{StaticResource SecondaryLabel}" FontSize="12" Margin="0,0,10,0" />
+                    <Label IsVisible="{Binding IsModified}" Text="&#xE3C9; Changed by dispatcher" FontFamily="MaterialIcons" FontSize="12" Margin="0,0,10,0"
+                           TextColor="{AppThemeBinding Light={StaticResource StateBlueLight}, Dark={StaticResource StateBlueDark}}" />
+                    <Label IsVisible="{Binding HasExpressIssue}" Text="{Binding ExpressText, StringFormat='&#xE002; {0}'}" FontFamily="MaterialIcons" FontSize="12"
+                           TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
+                </FlexLayout>
+
+                <HorizontalStackLayout Grid.Row="2" Grid.ColumnSpan="3" Margin="30,0,0,0" Spacing="2">
+                    <HorizontalStackLayout IsVisible="{Binding ShowActionButtons}" Spacing="2">
+                        <Button Text="&#xE88E;" Style="{StaticResource IconButton}" Command="{Binding Commands.Open}" CommandParameter="{Binding .}" SemanticProperties.Description="Shipment details" />
+                        <Button Text="&#xE8D4;" Style="{StaticResource IconButton}" Command="{Binding Commands.Assign}" CommandParameter="{Binding .}" SemanticProperties.Description="Assign to another vehicle" />
+                        <Button Text="&#xE316;" Style="{StaticResource IconButton}" IsEnabled="{Binding CanMoveUp}" Command="{Binding Commands.MoveUp}" CommandParameter="{Binding .}" SemanticProperties.Description="Move stop up" />
+                        <Button Text="&#xE313;" Style="{StaticResource IconButton}" IsEnabled="{Binding CanMoveDown}" Command="{Binding Commands.MoveDown}" CommandParameter="{Binding .}" SemanticProperties.Description="Move stop down" />
+                        <Button Text="&#xE8B5;" Style="{StaticResource IconButton}" Command="{Binding Commands.Defer}" CommandParameter="{Binding .}" SemanticProperties.Description="Mark for future dispatch" />
+                    </HorizontalStackLayout>
+                </HorizontalStackLayout>
+            </Grid>
+        </DataTemplate>
+
+        <!-- Mobile row: compact, tap opens details; up/down appear in Reorder Stops mode. -->
+        <DataTemplate x:Key="CompactRow" x:DataType="rev:ShipmentRowViewModel">
+            <Grid Padding="0,6" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" MinimumHeightRequest="56"
+                  SemanticProperties.Description="{Binding AutomationName}">
+                <Border WidthRequest="30" HeightRequest="30" StrokeShape="Ellipse" StrokeThickness="0" VerticalOptions="Center"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceAltLight}, Dark={StaticResource SurfaceAltDark}}">
+                    <Label Text="{Binding StopSequence}" FontFamily="OpenSansSemibold" FontSize="13" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                    <HorizontalStackLayout Spacing="8">
+                        <Label Text="{Binding PackageId}" FontFamily="OpenSansSemibold" FontSize="14" VerticalOptions="Center" />
+                        <shared:TypeBadge PackageType="{Binding Type}" />
+                    </HorizontalStackLayout>
+                    <Label Text="{Binding Destination}" Style="{StaticResource SecondaryLabel}" FontSize="12" LineBreakMode="TailTruncation" />
+                    <FlexLayout Wrap="Wrap" AlignItems="Center">
+                        <Label Text="{Binding EtaText}" IsVisible="{Binding HasEta}" Style="{StaticResource SecondaryLabel}" FontSize="12" Margin="0,0,10,0" />
+                        <Label IsVisible="{Binding IsModified}" Text="&#xE3C9; Changed" FontFamily="MaterialIcons" FontSize="12" Margin="0,0,10,0"
+                               TextColor="{AppThemeBinding Light={StaticResource StateBlueLight}, Dark={StaticResource StateBlueDark}}" />
+                        <Label IsVisible="{Binding HasExpressIssue}" Text="{Binding ExpressText, StringFormat='&#xE002; {0}'}" FontFamily="MaterialIcons" FontSize="12"
+                               TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
+                    </FlexLayout>
+                </VerticalStackLayout>
+                <HorizontalStackLayout Grid.Column="2" IsVisible="{Binding ShowReorderButtons}" VerticalOptions="Center">
+                    <Button Text="&#xE316;" Style="{StaticResource IconButton}" IsEnabled="{Binding CanMoveUp}" Command="{Binding Commands.MoveUp}" CommandParameter="{Binding .}" SemanticProperties.Description="Move stop up" />
+                    <Button Text="&#xE313;" Style="{StaticResource IconButton}" IsEnabled="{Binding CanMoveDown}" Command="{Binding Commands.MoveDown}" CommandParameter="{Binding .}" SemanticProperties.Description="Move stop down" />
+                </HorizontalStackLayout>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="AlertTemplate" x:DataType="rev:AlertItemViewModel">
+            <shared:AlertRow Severity="{Binding Severity}" Message="{Binding Message}" />
+        </DataTemplate>
+    </ContentView.Resources>
+
+    <VerticalStackLayout Spacing="6" Padding="0">
+
+        <!-- Vehicle header and capacity -->
+        <VerticalStackLayout Spacing="8">
+            <HorizontalStackLayout Spacing="8">
+                <shared:VehicleChip VehicleName="{Binding TitleText}" ColorToken="{Binding ColorToken}" />
+            </HorizontalStackLayout>
+            <Label Text="{Binding RouteText, StringFormat='Route {0}'}" Style="{StaticResource SecondaryLabel}" FontSize="12" />
+            <shared:CapacityGauge Caption="Weight" Value="{Binding WeightGaugeValue}" Detail="{Binding WeightText}" State="{Binding CapacityState}" />
+            <shared:CapacityGauge Caption="Volume" Value="{Binding VolumeGaugeValue}" Detail="{Binding VolumeText}" State="{Binding CapacityState}" />
+        </VerticalStackLayout>
+
+        <!-- Schedule -->
+        <VerticalStackLayout Spacing="2">
+            <Label Text="Schedule" FontFamily="OpenSansSemibold" FontSize="13" />
+            <Label Text="{Binding LoadingCompleteText}" FontSize="13" />
+            <Label Text="{Binding DepartureText}" FontSize="13" />
+            <HorizontalStackLayout Spacing="4">
+                <Label Text="{Binding DepartureStatusText, StringFormat='{0}'}" FontSize="13" FontFamily="OpenSansSemibold"
+                       TextColor="{AppThemeBinding Light={StaticResource StateGreenLight}, Dark={StaticResource StateGreenDark}}">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding DepartureReady}" Value="False">
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+            </HorizontalStackLayout>
+            <Label Text="{Binding RouteEndText}" FontSize="13" />
+        </VerticalStackLayout>
+
+        <!-- Alerts, blocking first -->
+        <VerticalStackLayout Spacing="6">
+            <Label Text="{Binding AlertsHeader}" FontFamily="OpenSansSemibold" FontSize="13" />
+            <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Alerts}" BindableLayout.ItemTemplate="{StaticResource AlertTemplate}" />
+        </VerticalStackLayout>
+
+        <!-- Details: inline on desktop, behind a disclosure on mobile -->
+        <shared:CollapsibleSection x:Name="DetailsSection" Title="Details" ShowHeader="False" IsExpanded="True">
+            <VerticalStackLayout Spacing="10">
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Capabilities" FontFamily="OpenSansSemibold" FontSize="13" />
+                <Label Text="{Binding CapabilitiesText}" FontSize="13" />
+            </VerticalStackLayout>
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Route assessment" FontFamily="OpenSansSemibold" FontSize="13" />
+                <Label Text="{Binding RouteAssessmentText}" FontSize="13" />
+            </VerticalStackLayout>
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Dispatcher adjustments" FontFamily="OpenSansSemibold" FontSize="13" />
+                <Label Text="{Binding AdjustmentsText}" FontSize="13" />
+            </VerticalStackLayout>
+            <VerticalStackLayout Spacing="4" IsVisible="{Binding HasConsiderations}">
+                <Label Text="&#xE65F; AI suggestion" FontFamily="MaterialIcons" FontSize="12"
+                       TextColor="{AppThemeBinding Light={StaticResource StateBlueLight}, Dark={StaticResource StateBlueDark}}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Considerations}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="x:String"><Label Text="{Binding .}" FontSize="12" Style="{StaticResource SecondaryLabel}" /></DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+            </VerticalStackLayout>
+        </shared:CollapsibleSection>
+
+        <!-- Shipments -->
+        <VerticalStackLayout Spacing="4">
+            <Label Text="{Binding ShipmentCountText}" FontFamily="OpenSansSemibold" FontSize="13" />
+            <Label Text="No shipments are assigned to this vehicle." IsVisible="{Binding HasNoShipments}"
+                   Style="{StaticResource SecondaryLabel}" FontSize="13" />
+            <sfList:SfListView x:Name="ShipmentList" ItemsSource="{Binding Shipments}" SelectionMode="None"
+                               IsScrollingEnabled="False" ItemSize="124" ItemTapped="OnShipmentTapped" AutoFitMode="DynamicHeight"
+                               IsVisible="{Binding HasShipments}" Margin="0,0,0,-50"/>
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+</ContentView>

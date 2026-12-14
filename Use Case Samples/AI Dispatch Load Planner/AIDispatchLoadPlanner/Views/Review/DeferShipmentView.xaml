@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:rev="clr-namespace:AIDispatchLoadPlanner.ViewModels.Review"
+             xmlns:shared="clr-namespace:AIDispatchLoadPlanner.Views.Shared"
+             x:Class="AIDispatchLoadPlanner.Views.Review.DeferShipmentView"
+             x:DataType="rev:DeferShipmentViewModel">
+    <VerticalStackLayout Spacing="12">
+        <Label Text="{Binding Heading}" Style="{StaticResource TitleLabel}" />
+        <Label Text="The shipment leaves this vehicle's capacity and stop order. A reason is required and is shown on the manifest."
+               Style="{StaticResource SecondaryLabel}" FontSize="13" />
+        <Label Text="Reason *" FontSize="13" FontFamily="OpenSansSemibold" />
+        <Editor Text="{Binding Reason}" Placeholder="For example: customer not available" AutoSize="TextChanges" MinimumHeightRequest="88"
+                SemanticProperties.Description="Reason for future dispatch" />
+        <shared:AlertRow Severity="Blocking" Message="{Binding ErrorMessage}" IsVisible="{Binding HasError}" />
+        <HorizontalStackLayout Spacing="8">
+            <Button Text="Mark for future dispatch" Style="{StaticResource PrimaryButton}" Command="{Binding ConfirmCommand}" />
+            <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" />
+        </HorizontalStackLayout>
+    </VerticalStackLayout>
+</ContentView>

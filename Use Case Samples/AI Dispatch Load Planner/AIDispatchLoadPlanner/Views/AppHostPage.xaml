@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AIDispatchLoadPlanner.ViewModels"
+             xmlns:shared="clr-namespace:AIDispatchLoadPlanner.Views.Shared"
+             xmlns:models="clr-namespace:AIDispatchLoadPlanner.Models"
+             xmlns:sfPopup="clr-namespace:Syncfusion.Maui.Popup;assembly=Syncfusion.Maui.Popup"
+             x:Class="AIDispatchLoadPlanner.Views.AppHostPage"
+             x:DataType="vm:AppHostViewModel"
+             SizeChanged="OnSizeChanged"
+             Loaded="OnLoaded">
+
+    <!-- Overlay hosts (popups) must be the last children of the root grid. -->
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- App chrome: name, context line, step indicator. Steps are not freely navigable. -->
+        <Grid Grid.Row="0" BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" RowDefinitions="Auto,Auto,Auto,1" Padding="16,10,16,0" RowSpacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{Binding AppName}" Style="{StaticResource TitleLabel}" />
+                    <Label Text="{Binding ContextLine}" Style="{StaticResource SecondaryLabel}" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <HorizontalStackLayout Grid.Row="1" Spacing="14" BindableLayout.ItemsSource="{Binding Steps}"
+                                   SemanticProperties.Description="Workflow steps">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:StepItemViewModel">
+                        <Grid MinimumHeightRequest="44">
+                            <!-- A real button behind the content, so the step can be reached and used from the keyboard. -->
+                            <Button BackgroundColor="Transparent" BorderWidth="0" Padding="0"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AppHostViewModel}}, x:DataType=vm:AppHostViewModel, Path=GoToStepCommand}"
+                                    CommandParameter="{Binding .}"
+                                    SemanticProperties.Description="{Binding AutomationName}" />
+                        <HorizontalStackLayout Spacing="8" InputTransparent="True" VerticalOptions="Center" Padding="2,0">
+                            <Border WidthRequest="28" HeightRequest="28" StrokeThickness="0" StrokeShape="Ellipse"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceAltLight}, Dark={StaticResource SurfaceAltDark}}" VerticalOptions="Center">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsComplete}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource StateGreenLight}, Dark={StaticResource StateGreenDark}}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsCurrent}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Grid>
+                                    <Label Text="{Binding Number}" IsVisible="{Binding ShowsNumber}"
+                                           HorizontalOptions="Center" VerticalOptions="Center" FontFamily="OpenSansSemibold" FontSize="13"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsCurrent}" Value="True">
+                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Label Text="&#xE5CA;" Style="{StaticResource IconLabel}" FontSize="16" IsVisible="{Binding ShowsCheck}"
+                                           TextColor="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
+                                </Grid>
+                            </Border>
+                            <Label Text="{Binding Title}" VerticalOptions="Center" FontFamily="OpenSansSemibold" FontSize="13"
+                                   IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:AppHostViewModel}}, x:DataType=vm:AppHostViewModel, Path=IsDesktopLayout}" />
+                        </HorizontalStackLayout>
+                        </Grid>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+
+            <Label Grid.Row="2" Text="{Binding MobileStepText}" Style="{StaticResource SecondaryLabel}" IsVisible="{Binding IsMobileLayout}" />
+            <BoxView Grid.Row="3" HeightRequest="1" Color="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+        </Grid>
+
+        <!-- Page region: one host per workflow page. -->
+        <Grid Grid.Row="1">
+            <shared:ShimmerPlaceholder IsActive="{Binding IsLoading}" />
+
+            <shared:StateMessageView IsVisible="{Binding HasLoadError}"
+                                     Icon="&#xE8B2;" ColorKey="StateRed"
+                                     Title="Local data could not be loaded"
+                                     Message="{Binding LoadError}"
+                                     ActionText="Retry" ActionCommand="{Binding InitializeCommand}" />
+
+            <ContentView x:Name="IntakeHost" IsVisible="{Binding ShowIntake}" />
+            <ContentView x:Name="ReviewHost" IsVisible="{Binding ShowReview}" />
+            <ContentView x:Name="ApprovedHost" IsVisible="{Binding ShowApproved}" />
+        </Grid>
+
+        <!-- Desktop: centered modal (design: max-w 640, radius 16, 1 px divider border, shadow, structural overlay at 55%). -->
+        <sfPopup:SfPopup x:Name="DialogPopup" Grid.RowSpan="2" IsOpen="{Binding IsDialogOpen}" ShowHeader="False" ShowFooter="False"
+                         AutoSizeMode="Height" WidthRequest="640" MaximumHeightRequest="680"
+                         ShowOverlayAlways="True" AnimationMode="Zoom"
+                         Opened="OnDialogOpened" Closed="OnDialogClosed">
+            <sfPopup:SfPopup.PopupStyle>
+                <sfPopup:PopupStyle CornerRadius="16" HasShadow="True" StrokeThickness="1"
+                                    Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                                    PopupBackground="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
+                                    OverlayColor="#8C162A43" />
+            </sfPopup:SfPopup.PopupStyle>
+            <sfPopup:SfPopup.ContentTemplate>
+                <DataTemplate x:DataType="vm:AppHostViewModel">
+                    <shared:ModalSurface IsActive="{Binding IsDialogOpen}" />
+                </DataTemplate>
+            </sfPopup:SfPopup.ContentTemplate>
+        </sfPopup:SfPopup>
+
+        <!-- Mobile: full-width SfPopup presented as a bottom sheet (width, height and Y set in OnSizeChanged). -->
+        <sfPopup:SfPopup x:Name="SheetPopup" Grid.RowSpan="2" IsOpen="{Binding IsSheetOpen}" ShowHeader="False" ShowFooter="False"
+                         StartX="0" ShowOverlayAlways="True" AnimationMode="SlideOnBottom"
+                         Closed="OnSheetClosed">
+            <sfPopup:SfPopup.PopupStyle>
+                <sfPopup:PopupStyle CornerRadius="16,16,0,0" HasShadow="True" StrokeThickness="0"
+                                    PopupBackground="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
+                                    OverlayColor="#8C162A43" />
+            </sfPopup:SfPopup.PopupStyle>
+            <sfPopup:SfPopup.ContentTemplate>
+                <DataTemplate x:DataType="vm:AppHostViewModel">
+                    <shared:ModalSurface IsActive="{Binding IsSheetOpen}" />
+                </DataTemplate>
+            </sfPopup:SfPopup.ContentTemplate>
+        </sfPopup:SfPopup>
+    </Grid>
+</ContentPage>

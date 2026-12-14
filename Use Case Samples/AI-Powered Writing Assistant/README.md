@@ -1,110 +1,148 @@
-# Build an AI Powered RichTextEditor in .NET MAUI with Syncfusion AI AssistView
+# AI-Powered Writing Assistant
 
-This repository demonstrates how to build an AI‑assisted writing experience in .NET MAUI by integrating Syncfusion’s RichTextEditor with the AI AssistView component. It showcases paraphrasing, tone adjustments, grammar checks, elaboration, and shortening powered by an Azure OpenAI backend.
+![AI-Powered Writing Assistant demo](AIPoweredWritingAssistant.gif)
 
-## Key highlights
+## Overview
 
-* Seamless RichTextEditor + AI AssistView integration
-* Interactive suggestions with custom header template
-* Platform‑aware UX: inline on Windows, dedicated page on Android/iOS
-* Extensible, MVVM‑friendly architecture
+AI-Powered Writing Assistant is a .NET MAUI rich-text editor with Azure OpenAI writing actions. It helps users rephrase, correct, elaborate, or shorten a draft, then apply the result to editable content.
 
-## Features
+Windows and Mac Catalyst show an assistant panel beside the editor. Android and iOS open the assistant on a dedicated page. Syncfusion controls provide the rich-text and chat interfaces.
 
-This sample application showcases an AI-powered writing assistant with the following capabilities:
+## AI Capabilities
 
-* Paraphraser – Rewrite content while preserving meaning with tone options:
-    * Humanize (conversational)
-    * Professional (business tone)
-    * Simple (easy to understand)
-    * Academic (scholarly style)
-* Grammar Checker – Detect and correct grammatical errors.
-* Elaborate – Expand content with additional details and context.
-* Shorten – Condense text for concise communication.
-* Accept Flow – Apply AI-generated suggestions back to the editor.
+### Paraphraser and Tone Selection
 
-## Technologies Used
+Paraphraser first offers Humanize, Professional, Simple, and Academic tones. The selected tone is sent with the editor text. The prompt asks the model to preserve meaning, keep length close to the original, and return only revised text.
 
-* .NET MAUI (net10.0) – Cross-platform framework for Android, iOS, macOS, and Windows.
-* Syncfusion RichTextEditor – Rich text editing control.
-* Syncfusion AI AssistView – AI-powered suggestion and interaction component.
-* Azure OpenAI Services – Backend AI processing.
+### Grammar, Elaborate, and Shorten
 
-## Prerequisites
+Grammar Checker limits changes to spelling, grammar, agreement, punctuation, pronouns, capitalization, and spacing. It preserves paragraph breaks and returns already-correct text unchanged. Elaborate requests up to about 30 percent more detail without new facts, examples, opinions, or entities. Shorten targets text about 20–40 percent shorter while preserving essential meaning, tone, and paragraph breaks.
 
-* .NET SDK compatible with .NET MAUI (net10.0 or later)
-* Visual Studio 2022 with .NET MAUI workload installed.
-* Azure OpenAI account with:
-    * API endpoint
-    * API key
-    * Deployment/model name
-Note: Syncfusion components may require a license key. 
+### Request and Response Handling
 
-## Quick Install
+The app strips HTML and sends the full editor text with one action prompt; earlier chat turns are not sent. Retry sends the editor's current content. Copy removes HTML tags and `&nbsp;`. Apply wraps plain text in paragraph HTML and replaces the editor content.
 
-**Clone:**
-```bash
-git clone https://github.com/syncfusion/maui-ai-usecase-demos
-cd AIPoweredWritingAssistant
+Credentials are checked with a startup test request. Failed or unvalidated requests return empty text, and provider errors are not shown in the chat.
+
+## Key Features
+
+### Rich-Text Editor
+
+`SfRichTextEditor` lets users format text before and after AI processing. Its HTML content is bound to the view model.
+
+### Assistant Experience
+
+`SfAIAssistView` displays four writing actions as suggestions. An `SfComboBox` in the assistant header selects the same actions. Windows and Mac Catalyst use an inline side panel; Android and iOS use a full-page assistant with the same view model and chat history.
+
+### Response Actions and Layout
+
+Each response offers Copy, Retry, and Apply. Closing the assistant clears its chat. The assistant button is positioned at the top right on desktop and bottom right on mobile.
+
+## AI Workflow
+
+```text
+Rich-Text Editor Content
+             ↓
+    AssistViewViewModel
+             ↓
+ Strip HTML and Build Prompt
+             ↓
+ Azure OpenAI through IChatClient
+             ↓
+  Display, Copy, Retry, or Apply
 ```
 
-**Configure Azure OpenAI credentials** in `Services/AzureBaseService.cs`:
-```csharp
-private const string endpoint      = "YOUR_AZURE_OPENAI_ENDPOINT";
-private const string deploymentName = "YOUR_DEPLOYMENT_NAME";
-private const string key           = "YOUR_API_KEY";
+1. The user enters text and chooses an action or tone.
+2. The view model extracts plain text and builds a prompt.
+3. `AzureBaseService` sends it through `IChatClient`.
+4. The response is shown in the assistant.
+5. The user copies, retries, or applies it to the editor.
+
+## AI Models and Services
+
+### Provider and Services
+
+The implementation uses Azure OpenAI through `AzureOpenAIClient` and `IChatClient`. `AzureBaseService` creates the client from an endpoint, key, and deployment. `AssistViewViewModel` builds action-specific prompts and handles response actions.
+
+The project declares text and image deployment constants, but writing actions use only the text deployment. It does not read credentials from environment variables or secure storage.
+
+### Application Architecture
+
+| Component | Purpose |
+| --- | --- |
+| `Views/MainPage` | Rich-text editor and desktop assistant panel. |
+| `Views/AssistViewPage` | Mobile assistant page. |
+| `ViewModel/AssistViewViewModel` | Prompt, response, and assistant state. |
+| `Services/AzureBaseService` | Azure client setup and credential check. |
+| `Services/IAzureAIService` | AI service contract. |
+
+## Syncfusion Controls Used
+
+- `SfRichTextEditor` — edits content and receives applied responses.
+- `SfAIAssistView` — actions, chat, and response controls.
+- `SfComboBox` — selects a writing action.
+
+## Getting Started
+
+### Prerequisites
+
+- .NET 10 SDK and MAUI workload for the target platform.
+- Syncfusion AIAssistView, Core, Inputs, and RichTextEditor packages.
+- Azure OpenAI endpoint, key, and text deployment.
+
+### Supported Platforms
+
+- Android: `net10.0-android`.
+- iOS: `net10.0-ios`, on macOS.
+- Mac Catalyst: `net10.0-maccatalyst`, on macOS.
+- Windows: `net10.0-windows10.0.19041.0`, added on Windows hosts.
+
+### Configure AI
+
+Replace the placeholder constants in `Services/AzureBaseService.cs`:
+
+| Constant | Purpose |
+| --- | --- |
+| `endpoint` | Azure OpenAI endpoint. |
+| `deploymentName` | Text deployment. |
+| `key` | Azure OpenAI API key. |
+
+`imageDeploymentName` is declared but unused by text features. The app does not load secrets from environment variables or secure storage. Do not commit real credentials; use secure configuration when adapting the sample.
+
+### Restore, Build, and Run
+
+From `Use Case Samples/AI-Powered Writing Assistant/Sample/AIPoweredWritingAssistant`:
+
+```text
+dotnet restore AIPoweredWritingAssistant.csproj
+dotnet build AIPoweredWritingAssistant.csproj -t:Run -f net10.0-android
 ```
 
-**Register Syncfusion license** in `MauiProgram.cs`:
-```csharp
-Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("YOUR_LICENSE_KEY");
-```
+Use the iOS or Mac Catalyst target on macOS, or the configured Windows target on Windows. Enter text, choose an action, then review the response before applying it.
 
-##  How It Works
+### Project Structure
 
-### Navigation Flow
+The project contains `Services/`, `ViewModel/`, `Views/`, `Helper/`, `Platforms/`, and `Resources/`, alongside `MauiProgram.cs` and app startup files.
 
-* Windows: AI AssistView appears inline when the "AI Assistant" button is clicked
-* Android/iOS: Navigates to a dedicated 
-AssistViewPage
- using Shell routing
+### Troubleshooting and Documentation
 
-### Suggestion Processing
+- **Empty response:** Check credentials and network; request errors are not displayed.
+- **Startup validation fails:** Replace endpoint, deployment, and key constants.
+- **Layout differs:** Mobile uses a separate assistant page; desktop uses a side panel.
 
-* User selects a suggestion (e.g., "Paraphraser", "Grammar Checker").
-* OnSuggestionTapCommand in AssistViewViewModel
-handles the request.
-* For "Paraphraser", follow-up tone options are presented (Humanize, Professional, etc.).
-* AI service generates transformed content via Azure OpenAI.
-* Response is displayed with an "Accept" suggestion.
-* Accepting applies the content back to the RichTextEditor.
+Documentation: [Syncfusion RichTextEditor](https://help.syncfusion.com/maui/rich-text-editor/getting-started), [Syncfusion AIAssistView](https://help.syncfusion.com/maui/aiassistview/getting-started), [Azure OpenAI](https://learn.microsoft.com/azure/ai-services/openai/), and [.NET MAUI](https://learn.microsoft.com/dotnet/maui/).
 
-## Troubleshooting
+## Responsible AI Considerations
 
-### No AI Response
+The full editor text is sent to Azure OpenAI. Do not submit confidential drafts or personal records to an unapproved deployment. Generated text may introduce errors or change meaning, so review every response before using it in published or consequential writing.
 
-* Verify Azure OpenAI credentials (endpoint, key, deployment name).
-* Check network connectivity.
-* Ensure AzureAIService is properly instantiated and injected into AssistViewViewModel.
-* Review exception handling in GetResultsFromAI.
+The prompts limit certain kinds of edits but cannot guarantee correctness. Keep an original draft and treat Apply as an editing aid, not approval of the model's output.
 
-### Suggestions Not Appearing
+## Limitations
 
-* Confirm Suggestions and AssistItems bindings in XAML
-* Verify SuggestionItemSelectedCommand is bound to 
-OnSuggestionTapCommand
-* Check that _suggestions collection is populated in the ViewModel constructor
-
-### Path Too Long Exception
-
-* If you are facing a path too long exception when building this example project, close Visual Studio and rename the repository to a shorter name, then rebuild the project.
-
-## Screenshot
-
-![AI Powered Writing Assistant in .NET MAUI](AIPoweredWritingAssistant.gif)
-
-## Documentation
-
-* [Syncfusion .NET MAUI RichTextEditor Documentation](https://help.syncfusion.com/maui/rich-text-editor/getting-started)
-* [Syncfusion .NET MAUI AI AssistView Documentation](https://help.syncfusion.com/maui/aiassistview/getting-started)
-* [Azure OpenAI Service Documentation](https://learn.microsoft.com/en-us/azure/ai-foundry/?view=foundry-classic)
+- Azure credentials are hard-coded and must be replaced for live use.
+- Failed requests may appear as empty responses without provider details.
+- The complete editor content is sent; selection-only edits are not implemented.
+- Chat history is not persisted.
+- Image deployment values are unused by writing features.
+- There is no offline AI fallback.
