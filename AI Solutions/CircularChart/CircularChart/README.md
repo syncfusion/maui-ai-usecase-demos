@@ -1,6 +1,3 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<readme format="github-markdown"><![CDATA[
-
 # AI-Powered Natural Language Grouping in .NET MAUI Circular Chart
 
 ## Demo
@@ -277,5 +274,3 @@ Human review remains important to ensure that the resulting visualization is acc
 - Invalid AI responses do not update the chart.
 - AI response validation does not guarantee the analytical suitability of the resulting visualization.
 - The application is intended for demonstration and does not replace a comprehensive data analysis or visualization solution.
-
-]]></readme>
