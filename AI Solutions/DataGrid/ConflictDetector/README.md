@@ -75,22 +75,15 @@ For supported platforms and development environment details, see the [.NET MAUI 
 
 ## Configure Azure OpenAI
 
-The app reads its settings from environment variables first. If a variable is not set, it uses the value in `AzureOpenAISettings.Direct`.
+The app reads its settings from these environment variables when it runs an analysis.
 
-| Environment variable      | Value                                                                 |
-|---------------------------|-----------------------------------------------------------------------|
-| `AZURE_OPENAI_ENDPOINT`   | The base URL of your Azure OpenAI resource, such as `https://<resource>.openai.azure.com/`. |
-| `AZURE_OPENAI_API_KEY`    | An API key from the same Azure OpenAI resource as the endpoint.       |
-| `AZURE_OPENAI_DEPLOYMENT` | The name of a chat model deployment in that resource.                 |
+| Environment variable           | Value                                                                 |
+|--------------------------------|-----------------------------------------------------------------------|
+| `AZURE_OPENAI_ENDPOINT`        | The base URL of your Azure OpenAI resource, such as `https://<resource>.openai.azure.com/`. |
+| `AZURE_OPENAI_API_KEY`         | An API key from the same Azure OpenAI resource as the endpoint.       |
+| `AZURE_OPENAI_DEPLOYMENT_NAME` | The name of a chat model deployment in that resource.                 |
 
-To configure the values in code, edit `Services/AzureOpenAISettings.cs`:
-
-```csharp
-public static AzureOpenAISettings Direct { get; } =
-    new("https://<resource>.openai.azure.com/", "<your-api-key>", "<your-deployment-name>");
-```
-
-The app treats the placeholder values as not configured and shows a message when you run an analysis. Do not commit a real API key to a public repository. Because this sample calls Azure OpenAI from the client app, any key stored in the app can be extracted. For production apps, call the model through a secured backend and keep the key on the server.
+If a variable is missing or empty, the app shows a message when you run an analysis. Do not commit a real API key to a public repository. Because this sample calls Azure OpenAI from the client app, any key stored in the app can be extracted. For production apps, call the model through a secured backend and keep the key on the server.
 
 ## Run the Sample
 
@@ -112,7 +105,7 @@ The project targets .NET 10 for Android, iOS, and Mac Catalyst. The Windows targ
 | `ConflictDetector/MainPage.xaml`     | The main screen, with the DataGrids, summary cards, and details. |
 | `ViewModels/`                        | `ConflictDetectorViewModel`, which holds state and commands.     |
 | `Services/AzureOpenAIConflictAnalyzer.cs` | Calls Azure OpenAI and handles the two-pass flow.           |
-| `Services/AzureOpenAISettings.cs`    | Reads the endpoint, key, and deployment settings.                |
+| `Services/AzureOpenAIConflictAnalyzer.cs` | Reads the endpoint, key, and deployment name from environment variables. |
 | `Services/ConflictPromptBuilder.cs`  | Builds the system prompt and user message.                       |
 | `Services/ConflictResultNormalizer.cs` | Parses the JSON response and validates the requirement IDs.    |
 | `Services/RequirementImporter.cs`    | Imports `.xlsx` and `.csv` requirement files.                    |
@@ -124,7 +117,7 @@ The project targets .NET 10 for Android, iOS, and Mac Catalyst. The Windows targ
 
 ### The app reports that Azure OpenAI is not configured
 
-Check that the three settings are set and that none of them is still a placeholder. Environment variables take precedence over `AzureOpenAISettings.Direct`. The app reads the variables when it starts, so restart the app after you change them.
+Check that the three settings are set and non-empty. The app reads the variables when it starts, so restart the app after you change them.
 
 ### Azure OpenAI returns 401
 

@@ -47,6 +47,8 @@ public partial class ConflictDetectorViewModel : ObservableObject
     [ObservableProperty]
     private ConflictPairRow? selectedPair;
 
+    public bool HasRequirements => TotalRequirements > 0;
+    public bool ShowRequirementsTable => HasRequirements && !ShowConflicts;
     public bool CanDetect => !IsBusy && TotalRequirements >= 2;
     public bool CanExport => !IsBusy && AnalysisState == AnalysisState.Succeeded;
 
@@ -74,8 +76,12 @@ public partial class ConflictDetectorViewModel : ObservableObject
         ExportReportCommand.NotifyCanExecuteChanged();
     }
 
+    partial void OnShowConflictsChanged(bool value) => OnPropertyChanged(nameof(ShowRequirementsTable));
+
     partial void OnTotalRequirementsChanged(int value)
     {
+        OnPropertyChanged(nameof(HasRequirements));
+        OnPropertyChanged(nameof(ShowRequirementsTable));
         OnPropertyChanged(nameof(CanDetect));
         DetectConflictsCommand.NotifyCanExecuteChanged();
     }

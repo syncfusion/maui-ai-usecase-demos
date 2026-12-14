@@ -7,26 +7,29 @@ using OpenAI.Chat;
 namespace ConflictDetector.Services;
 
 /// <summary>
-/// Azure OpenAI conflict analyzer. Credentials follow the same placeholder
-/// pattern as the duplicate-detection and multi-select ComboBox samples.
+/// Azure OpenAI conflict analyzer. Settings are read from the AZURE_OPENAI_ENDPOINT,
+/// AZURE_OPENAI_API_KEY and AZURE_OPENAI_DEPLOYMENT_NAME environment variables.
 /// </summary>
 public sealed class AzureOpenAIConflictAnalyzer : IConflictAnalyzer
 {
-    private readonly AzureOpenAISettings _settings;
-
-    public AzureOpenAIConflictAnalyzer() : this(AzureOpenAISettings.Load()) { }
-
-    public AzureOpenAIConflictAnalyzer(AzureOpenAISettings settings) => _settings = settings;
-
     private const int CandidateThreshold = 40;
+
+    protected virtual string Endpoint => Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT") ?? string.Empty;
+    protected virtual string ApiKey => Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY") ?? string.Empty;
+    protected virtual string DeploymentName => Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT_NAME") ?? string.Empty;
+
+    private bool IsConfigured =>
+        Uri.TryCreate(Endpoint, UriKind.Absolute, out _) &&
+        !string.IsNullOrWhiteSpace(ApiKey) &&
+        !string.IsNullOrWhiteSpace(DeploymentName);
 
     public async Task<IReadOnlyList<ConflictResult>> AnalyzeAsync(
         IReadOnlyList<Requirement> requirements,
         CancellationToken cancellationToken = default)
     {
-        if (!_settings.IsConfigured)
+        if (!IsConfigured)
             throw new InvalidOperationException(
-                $"Azure OpenAI is not configured. Set {AzureOpenAISettings.EndpointVariable}, {AzureOpenAISettings.ApiKeyVariable} and {AzureOpenAISettings.DeploymentVariable}, or edit AzureOpenAISettings.Direct.");
+                "Azure OpenAI is not configured. Set AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY and AZURE_OPENAI_DEPLOYMENT_NAME.");
         if (requirements.Count < 2)
             throw new InvalidOperationException("At least two requirements are required.");
 
@@ -60,8 +63,8 @@ public sealed class AzureOpenAIConflictAnalyzer : IConflictAnalyzer
 
     private async Task<string> CompleteAsync(string userMessage, CancellationToken cancellationToken)
     {
-        var client = new AzureOpenAIClient(new Uri(_settings.Endpoint), new AzureKeyCredential(_settings.ApiKey));
-        var chat = client.GetChatClient(_settings.Deployment);
+        var client = new AzureOpenAIClient(new Uri(Endpoint), new AzureKeyCredential(ApiKey));
+        var chat = client.GetChatClient(DeploymentName);
         var messages = new List<ChatMessage>
         {
             new SystemChatMessage(ConflictPromptBuilder.SystemPrompt),
@@ -87,7 +90,7 @@ public sealed class AzureOpenAIConflictAnalyzer : IConflictAnalyzer
         catch (ClientResultException ex) when (ex.Status == 404)
         {
             throw new InvalidOperationException(
-                $"Azure OpenAI returned 404. Deployment '{_settings.Deployment}' was not found on this resource.", ex);
+                $"Azure OpenAI returned 404. Deployment '{DeploymentName}' was not found on this resource.", ex);
         }
 
         var json = string.Concat(completion.Content.Select(p => p.Text ?? ""));

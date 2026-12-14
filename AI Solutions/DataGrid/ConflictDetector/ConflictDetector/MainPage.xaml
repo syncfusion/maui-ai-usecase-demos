@@ -10,131 +10,342 @@
              BackgroundColor="#F1F5F9">
 
     <Grid>
-        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Padding="20,16" RowSpacing="16">
-            <VerticalStackLayout Spacing="2">
-                <Label Text="AI-Powered Requirement Conflict Detector"
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Padding="24,20" RowSpacing="16">
+
+            <!-- Header -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Requirement Conflict Detector"
                        FontFamily="OpenSansSemibold"
                        FontSize="24"
                        TextColor="#0F172A" />
-                <Label Text="Import requirements, detect contradictions, and review conflict pairs."
-                       FontSize="13"
+                <Label Text="AI-powered analysis for identifying conflicting requirements."
+                       FontSize="14"
                        TextColor="#64748B" />
             </VerticalStackLayout>
 
-            <Border Grid.Row="1"
+            <!-- Actions -->
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <HorizontalStackLayout Spacing="8">
+                    <Button Text="Load sample"
+                            Command="{Binding LoadSampleCommand}"
+                            BackgroundColor="White"
+                            TextColor="#0F172A"
+                            BorderColor="#E2E8F0"
+                            BorderWidth="1" />
+                    <Button Text="Import"
+                            Command="{Binding ImportFileCommand}"
+                            BackgroundColor="White"
+                            TextColor="#0F172A"
+                            BorderColor="#E2E8F0"
+                            BorderWidth="1" />
+                </HorizontalStackLayout>
+                <Button Grid.Column="1"
+                        Text="✦ Detect conflicts"
+                        Command="{Binding DetectConflictsCommand}"
+                        BackgroundColor="#4F46E5"
+                        TextColor="White"
+                        FontFamily="OpenSansSemibold" />
+            </Grid>
+
+            <!-- Summary cards -->
+            <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="16" IsVisible="{Binding ShowConflicts}">
+                <Border BackgroundColor="White" Stroke="#E2E8F0" StrokeShape="RoundRectangle 12" Padding="20,16">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="⧉" FontSize="18" TextColor="#4F46E5" />
+                        <Label Text="{Binding TotalRequirements}" FontSize="28" FontFamily="OpenSansSemibold" TextColor="#4F46E5" />
+                        <Label Text="Total requirements" FontSize="13" TextColor="#64748B" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" BackgroundColor="White" Stroke="#E2E8F0" StrokeShape="RoundRectangle 12" Padding="20,16">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="⚠" FontSize="18" TextColor="#DC2626" />
+                        <Label Text="{Binding ConflictsFound}" FontSize="28" FontFamily="OpenSansSemibold" TextColor="#DC2626" />
+                        <Label Text="Conflicts found" FontSize="13" TextColor="#64748B" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="2" BackgroundColor="White" Stroke="#E2E8F0" StrokeShape="RoundRectangle 12" Padding="20,16">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="✓" FontSize="18" TextColor="#059669" />
+                        <Label FontSize="28" FontFamily="OpenSansSemibold" TextColor="#059669">
+                            <Label.Text>
+                                <MultiBinding StringFormat="{}{0} / {1}">
+                                    <Binding Path="RequirementsReviewed" />
+                                    <Binding Path="TotalRequirements" />
+                                </MultiBinding>
+                            </Label.Text>
+                        </Label>
+                        <Label Text="Reviewed" FontSize="13" TextColor="#64748B" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Empty state: shown until requirements are loaded -->
+            <Border Grid.Row="3"
+                    IsVisible="{Binding HasRequirements, Converter={StaticResource InverseBool}}"
+                    BackgroundColor="White"
+                    Stroke="#E2E8F0"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="32"
+                    MaximumWidthRequest="560"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center">
+                <VerticalStackLayout Spacing="12" HorizontalOptions="Center">
+                    <Border BackgroundColor="#F8FAFC"
+                            Stroke="Transparent"
+                            StrokeShape="RoundRectangle 36"
+                            WidthRequest="72"
+                            HeightRequest="72"
+                            HorizontalOptions="Center"
+                            Margin="0,0,0,8">
+                        <Label Text="📄"
+                               FontSize="30"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
+                    <Label Text="Start analyzing your requirements"
+                           FontFamily="OpenSansSemibold"
+                           FontSize="20"
+                           TextColor="#0F172A"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="Import your requirements or explore a sample to identify potential conflicts using AI."
+                           FontSize="14"
+                           TextColor="#64748B"
+                           HorizontalTextAlignment="Center" />
+                    <HorizontalStackLayout Spacing="12" HorizontalOptions="Center" Margin="0,8,0,0">
+                        <Button Text="Import requirements"
+                                Command="{Binding ImportFileCommand}"
+                                BackgroundColor="#4F46E5"
+                                TextColor="White"
+                                FontFamily="OpenSansSemibold" />
+                        <Button Text="Try sample data"
+                                Command="{Binding LoadSampleCommand}"
+                                BackgroundColor="White"
+                                TextColor="#0F172A"
+                                BorderColor="#E2E8F0"
+                                BorderWidth="1" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Requirements table: shown after loading, before detection -->
+            <Border Grid.Row="3"
+                    IsVisible="{Binding ShowRequirementsTable}"
                     BackgroundColor="White"
                     Stroke="#E2E8F0"
                     StrokeShape="RoundRectangle 12"
-                    Padding="10">
-                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
-                    <Button Text="Load sample"
-                            Command="{Binding LoadSampleCommand}"
-                            BackgroundColor="#E2E8F0"
-                            TextColor="#0F172A" />
-                    <Button Grid.Column="1"
-                            Text="Import"
-                            Command="{Binding ImportFileCommand}"
-                            BackgroundColor="#E2E8F0"
-                            TextColor="#0F172A" />
-                    <Button Grid.Column="2"
-                            Text="Detect Conflicts"
-                            Command="{Binding DetectConflictsCommand}"
-                            BackgroundColor="#3B5BDB"
-                            TextColor="White" />
-                    <Button Grid.Column="3"
-                            Text="Export Report"
-                            Command="{Binding ExportReportCommand}"
-                            BackgroundColor="#0F172A"
-                            TextColor="White" />
+                    Padding="0">
+                <Grid RowDefinitions="Auto,*" RowSpacing="0">
+                    <Label Text="{Binding TotalRequirements, StringFormat='Requirements ({0} loaded)'}"
+                           FontFamily="OpenSansSemibold"
+                           FontSize="16"
+                           TextColor="#0F172A"
+                           Padding="20,16" />
+                    <syncfusion:SfDataGrid Grid.Row="1"
+                                           ItemsSource="{Binding ImportedRequirements}"
+                                           AutoGenerateColumnsMode="None"
+                                           SelectionMode="None"
+                                           ColumnWidthMode="Fill"
+                                           RowHeight="48">
+                        <syncfusion:SfDataGrid.DefaultStyle>
+                            <syncfusion:DataGridStyle HeaderRowBackground="#F8FAFC"
+                                                      RowBackground="White"
+                                                      GridLineColor="#E2E8F0" />
+                        </syncfusion:SfDataGrid.DefaultStyle>
+                        <syncfusion:SfDataGrid.Columns>
+                            <syncfusion:DataGridTextColumn MappingName="Id" HeaderText="Requirement ID" Width="160" />
+                            <syncfusion:DataGridTextColumn MappingName="RequirementText" HeaderText="Requirement" />
+                        </syncfusion:SfDataGrid.Columns>
+                    </syncfusion:SfDataGrid>
                 </Grid>
             </Border>
 
-            <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="12" IsVisible="{Binding ShowConflicts}">
-                <Border BackgroundColor="White" Stroke="#E2E8F0" StrokeShape="RoundRectangle 12" Padding="16,12">
-                    <VerticalStackLayout Spacing="2">
-                        <Label Text="Total Requirements" FontSize="12" TextColor="#64748B" />
-                        <Label Text="{Binding TotalRequirements}" FontSize="22" FontFamily="OpenSansSemibold" TextColor="#0F172A" />
-                    </VerticalStackLayout>
-                </Border>
-                <Border Grid.Column="1" BackgroundColor="White" Stroke="#E2E8F0" StrokeShape="RoundRectangle 12" Padding="16,12">
-                    <VerticalStackLayout Spacing="2">
-                        <Label Text="Conflicts Found" FontSize="12" TextColor="#64748B" />
-                        <Label Text="{Binding ConflictsFound}" FontSize="22" FontFamily="OpenSansSemibold" TextColor="#DC2626" />
-                    </VerticalStackLayout>
-                </Border>
-                <Border Grid.Column="2" BackgroundColor="White" Stroke="#E2E8F0" StrokeShape="RoundRectangle 12" Padding="16,12">
-                    <VerticalStackLayout Spacing="2">
-                        <Label Text="Requirements Reviewed" FontSize="12" TextColor="#64748B" />
-                        <Label Text="{Binding RequirementsReviewed}" FontSize="22" FontFamily="OpenSansSemibold" TextColor="#0F172A" />
-                    </VerticalStackLayout>
-                </Border>
-            </Grid>
+            <!-- Detected conflicts -->
+            <Border Grid.Row="3"
+                    IsVisible="{Binding ShowConflicts}"
+                    BackgroundColor="White"
+                    Stroke="#E2E8F0"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="0">
+                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
+                    <Grid ColumnDefinitions="*,Auto" Padding="20,16,20,0">
+                        <Label Text="Detected conflicts"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="16"
+                               TextColor="#0F172A"
+                               VerticalOptions="Center" />
+                        <Button Grid.Column="1"
+                                Text="Export report"
+                                Command="{Binding ExportReportCommand}"
+                                BackgroundColor="White"
+                                TextColor="#0F172A"
+                                BorderColor="#E2E8F0"
+                                BorderWidth="1"
+                                FontSize="13" />
+                    </Grid>
 
-            <Grid Grid.Row="3" RowDefinitions="Auto,*" RowSpacing="12">
-                <SearchBar Placeholder="Search IDs, text, or explanation"
-                           Text="{Binding SearchText}"
-                           IsVisible="{Binding ShowConflicts}" />
+                    <SearchBar Grid.Row="1"
+                               Placeholder="Search requirements or conflicts"
+                               Text="{Binding SearchText}"
+                               Margin="20,0"
+                               BackgroundColor="White"
+                               TextColor="#0F172A" />
 
-                <syncfusion:SfDataGrid Grid.Row="1"
-                                       ItemsSource="{Binding ImportedRequirements}"
-                                       IsVisible="{Binding ShowConflicts, Converter={StaticResource InverseBool}}"
-                                       AutoGenerateColumnsMode="None"
-                                       SelectionMode="None"
-                                       ColumnWidthMode="Fill">
-                    <syncfusion:SfDataGrid.Columns>
-                        <syncfusion:DataGridTextColumn MappingName="Id" HeaderText="Requirement ID" Width="160" />
-                        <syncfusion:DataGridTextColumn MappingName="RequirementText" HeaderText="Requirement" />
-                    </syncfusion:SfDataGrid.Columns>
-                </syncfusion:SfDataGrid>
+                    <syncfusion:SfDataGrid Grid.Row="2"
+                                           ItemsSource="{Binding VisiblePairs}"
+                                           AutoGenerateColumnsMode="None"
+                                           SelectionMode="Single"
+                                           ColumnWidthMode="Fill"
+                                           RowHeight="56"
+                                           CellTapped="OnConflictCellTapped">
+                        <syncfusion:SfDataGrid.DefaultStyle>
+                            <syncfusion:DataGridStyle HeaderRowBackground="#F8FAFC"
+                                                      RowBackground="White"
+                                                      GridLineColor="#E2E8F0" />
+                        </syncfusion:SfDataGrid.DefaultStyle>
+                        <syncfusion:SfDataGrid.Columns>
+                            <syncfusion:DataGridTemplateColumn HeaderText="Requirement pair" Width="200">
+                                <syncfusion:DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="models:ConflictPairRow">
+                                        <Label FontFamily="OpenSansSemibold"
+                                               FontSize="14"
+                                               TextColor="#0F172A"
+                                               VerticalTextAlignment="Center"
+                                               Padding="12,0">
+                                            <Label.Text>
+                                                <MultiBinding StringFormat="{}{0} · {1}">
+                                                    <Binding Path="ReqA" />
+                                                    <Binding Path="ReqB" />
+                                                </MultiBinding>
+                                            </Label.Text>
+                                        </Label>
+                                    </DataTemplate>
+                                </syncfusion:DataGridTemplateColumn.CellTemplate>
+                            </syncfusion:DataGridTemplateColumn>
+                            <syncfusion:DataGridTextColumn MappingName="Explanation" HeaderText="Conflict" />
+                            <syncfusion:DataGridTemplateColumn HeaderText="Status" Width="140">
+                                <syncfusion:DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="models:ConflictPairRow">
+                                        <Border BackgroundColor="#FEE2E2"
+                                                Stroke="Transparent"
+                                                StrokeShape="RoundRectangle 12"
+                                                Padding="10,4"
+                                                HorizontalOptions="Start"
+                                                VerticalOptions="Center">
+                                            <Label Text="{Binding Status}"
+                                                   FontFamily="OpenSansSemibold"
+                                                   FontSize="12"
+                                                   TextColor="#DC2626" />
+                                        </Border>
+                                    </DataTemplate>
+                                </syncfusion:DataGridTemplateColumn.CellTemplate>
+                            </syncfusion:DataGridTemplateColumn>
+                            <syncfusion:DataGridTemplateColumn HeaderText="" Width="48">
+                                <syncfusion:DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Label Text="›"
+                                               FontSize="20"
+                                               TextColor="#94A3B8"
+                                               HorizontalOptions="Center"
+                                               VerticalTextAlignment="Center" />
+                                    </DataTemplate>
+                                </syncfusion:DataGridTemplateColumn.CellTemplate>
+                            </syncfusion:DataGridTemplateColumn>
+                        </syncfusion:SfDataGrid.Columns>
+                    </syncfusion:SfDataGrid>
+                </Grid>
+            </Border>
 
-                <syncfusion:SfDataGrid Grid.Row="1"
-                                       ItemsSource="{Binding VisiblePairs}"
-                                       IsVisible="{Binding ShowConflicts}"
-                                       AutoGenerateColumnsMode="None"
-                                       SelectionMode="Single"
-                                       ColumnWidthMode="Fill"
-                                       CellTapped="OnConflictCellTapped">
-                    <syncfusion:SfDataGrid.DefaultStyle>
-                        <syncfusion:DataGridStyle RowBackground="#FEE2E2" />
-                    </syncfusion:SfDataGrid.DefaultStyle>
-                    <syncfusion:SfDataGrid.Columns>
-                        <syncfusion:DataGridTextColumn MappingName="ReqA" HeaderText="Req A" Width="110" />
-                        <syncfusion:DataGridTextColumn MappingName="ReqB" HeaderText="Req B" Width="110" />
-                        <syncfusion:DataGridTextColumn MappingName="Status" HeaderText="Status" Width="120" />
-                        <syncfusion:DataGridTextColumn MappingName="Explanation" HeaderText="Explanation" />
-                    </syncfusion:SfDataGrid.Columns>
-                </syncfusion:SfDataGrid>
-
-                <Border Grid.Row="1"
-                        IsVisible="{Binding SelectedPair, Converter={StaticResource NotNull}}"
-                        BackgroundColor="#FFF7F7"
-                        Stroke="#FECACA"
-                        StrokeShape="RoundRectangle 12"
-                        Padding="16"
-                        Margin="0,48,0,0"
-                        VerticalOptions="End">
-                    <VerticalStackLayout Spacing="6" IsVisible="{Binding SelectedPair, Converter={StaticResource NotNull}}">
-                        <Label Text="Conflict details" FontFamily="OpenSansSemibold" FontSize="16" TextColor="#0F172A" />
-                        <Label Text="{Binding SelectedPair.ReqA, StringFormat='Requirement A: {0}'}" />
-                        <Label Text="{Binding SelectedPair.ReqAText}" />
-                        <Label Text="{Binding SelectedPair.ReqB, StringFormat='Requirement B: {0}'}" />
-                        <Label Text="{Binding SelectedPair.ReqBText}" />
-                        <Label Text="{Binding SelectedPair.Explanation, StringFormat='Explanation: {0}'}" />
-                        <Label Text="{Binding SelectedPair.SuggestedResolution, StringFormat='Suggested resolution: {0}'}" />
-                        <Button Text="Close" Command="{Binding CloseDetailsCommand}" HorizontalOptions="Start" />
-                    </VerticalStackLayout>
-                </Border>
-            </Grid>
-
+            <!-- Status footer -->
             <Border Grid.Row="4"
                     BackgroundColor="White"
                     Stroke="#E2E8F0"
                     StrokeShape="RoundRectangle 10"
                     Padding="14,8">
                 <Label Text="{Binding StatusMessage}"
-                       FontSize="12"
+                       FontSize="13"
                        TextColor="#475569"
                        VerticalOptions="Center" />
+            </Border>
+        </Grid>
+
+        <!-- Conflict details popup: opens when a conflict row is tapped -->
+        <Grid BackgroundColor="#990F172A"
+              Padding="24"
+              IsVisible="{Binding SelectedPair, Converter={StaticResource NotNull}}">
+            <Border BackgroundColor="White"
+                    Stroke="#E2E8F0"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="24"
+                    MaximumWidthRequest="560"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center">
+                <VerticalStackLayout Spacing="16">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Conflict details"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="18"
+                               TextColor="#0F172A"
+                               VerticalOptions="Center" />
+                        <Button Grid.Column="1"
+                                Text="✕"
+                                Command="{Binding CloseDetailsCommand}"
+                                BackgroundColor="Transparent"
+                                TextColor="#64748B"
+                                FontSize="16"
+                                Padding="8"
+                                MinimumWidthRequest="36"
+                                MinimumHeightRequest="36" />
+                    </Grid>
+
+                    <Border BackgroundColor="#FEE2E2"
+                            Stroke="Transparent"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="10,4"
+                            HorizontalOptions="Start">
+                        <Label Text="Conflict detected"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="12"
+                               TextColor="#DC2626" />
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Border BackgroundColor="White" Stroke="#E2E8F0" StrokeShape="RoundRectangle 12" Padding="16">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="Requirement A" FontSize="13" TextColor="#64748B" />
+                                <Label Text="{Binding SelectedPair.ReqA}" FontFamily="OpenSansSemibold" FontSize="16" TextColor="#0F172A" />
+                                <Label Text="{Binding SelectedPair.ReqAText}" FontSize="14" TextColor="#334155" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" BackgroundColor="White" Stroke="#E2E8F0" StrokeShape="RoundRectangle 12" Padding="16">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="Requirement B" FontSize="13" TextColor="#64748B" />
+                                <Label Text="{Binding SelectedPair.ReqB}" FontFamily="OpenSansSemibold" FontSize="16" TextColor="#0F172A" />
+                                <Label Text="{Binding SelectedPair.ReqBText}" FontSize="14" TextColor="#334155" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <BoxView HeightRequest="1" BackgroundColor="#E2E8F0" />
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="✦ AI explanation"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="15"
+                               TextColor="#4F46E5" />
+                        <Label Text="{Binding SelectedPair.Explanation}" FontSize="14" TextColor="#334155" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="💡 Suggested resolution"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="15"
+                               TextColor="#B45309" />
+                        <Label Text="{Binding SelectedPair.SuggestedResolution}" FontSize="14" TextColor="#334155" />
+                        <Label Text="AI-generated suggestions should be reviewed by stakeholders."
+                               FontSize="12"
+                               TextColor="#64748B" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
             </Border>
         </Grid>
 
