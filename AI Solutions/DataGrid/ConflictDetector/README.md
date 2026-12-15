@@ -57,7 +57,8 @@ The sample does not call any other AI service. Any chat model deployment that su
 
 ## Syncfusion Controls Used
 
-- **SfDataGrid (Syncfusion.Maui.DataGrid):** shows the requirements table and the detected conflicts table. The conflict table uses template columns for the requirement pair and the status.
+- **SfDataGrid (Syncfusion.Maui.DataGrid):** shows the requirements table.
+- **CollectionView:** shows the detected conflicts as cards, so each explanation wraps in full.
 - **Syncfusion.XlsIO.Net.Core:** creates the Excel report. This is a library, not a UI control.
 - **Syncfusion.Pdf.Net.Core:** creates the PDF report. This is a library, not a UI control.
 
