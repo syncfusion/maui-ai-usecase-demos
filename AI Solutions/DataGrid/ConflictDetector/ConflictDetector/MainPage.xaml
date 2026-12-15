@@ -16,7 +16,7 @@
         <ResourceDictionary>
             <Style x:Key="SecondaryButton" TargetType="buttons:SfButton">
                 <Setter Property="BackgroundColor" Value="White" />
-                <Setter Property="TextColor" Value="#0F172A" />
+                <Setter Property="TextColor" Value="White" />
                 <Setter Property="Stroke" Value="#E2E8F0" />
                 <Setter Property="StrokeThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="8" />
@@ -304,7 +304,7 @@
                         <buttons:SfButton Grid.Column="1"
                                           Text="✕"
                                           BackgroundColor="Transparent"
-                                          TextColor="#64748B"
+                                          TextColor="White"
                                           StrokeThickness="0"
                                           CornerRadius="18"
                                           FontSize="16"
