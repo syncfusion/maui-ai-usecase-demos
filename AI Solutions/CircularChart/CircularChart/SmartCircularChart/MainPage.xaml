@@ -1,0 +1,299 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:chart="clr-namespace:Syncfusion.Maui.Toolkit.Charts;assembly=Syncfusion.Maui.Toolkit"
+    xmlns:busy="clr-namespace:Syncfusion.Maui.Core;assembly=Syncfusion.Maui.Core"
+    xmlns:buttons="clr-namespace:Syncfusion.Maui.Buttons;assembly=Syncfusion.Maui.Buttons"
+    xmlns:views="clr-namespace:SmartCircularChart"
+    x:Class="SmartCircularChart.MainPage"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="#F3F4F6">
+
+    <ContentPage.Resources>
+
+        <!-- Suggestion chip style -->
+        <Style x:Key="SuggestionChipStyle"
+               TargetType="Button">
+
+            <Setter Property="BackgroundColor"
+                    Value="#F5F3FF" />
+
+            <Setter Property="TextColor"
+                    Value="#6941A5" />
+
+            <Setter Property="BorderColor"
+                    Value="#DDD6FE" />
+
+            <Setter Property="BorderWidth"
+                    Value="1" />
+
+            <Setter Property="CornerRadius"
+                    Value="18" />
+
+            <Setter Property="FontSize"
+                    Value="12" />
+
+            <Setter Property="Padding"
+                    Value="12,8" />
+
+            <Setter Property="MinimumHeightRequest"
+                    Value="44" />
+
+            <Setter Property="Margin"
+                    Value="0,0,8,8" />
+
+        </Style>
+
+    </ContentPage.Resources>
+
+    <!-- Scrollable content -->
+    <ScrollView
+        Orientation="Vertical"
+        HorizontalScrollBarVisibility="Never"
+        VerticalScrollBarVisibility="Default">
+
+        <Grid x:Name="MainLayout"
+              RowDefinitions="Auto,Auto"
+              Padding="12"
+              RowSpacing="12"
+              MaximumWidthRequest="840"
+              HorizontalOptions="Center"
+              VerticalOptions="Start">
+
+            <!-- AI prompt card -->
+            <Border x:Name="PromptCard"
+                    Grid.Row="0"
+                    StrokeShape="RoundRectangle 20"
+                    BackgroundColor="White"
+                    Stroke="Transparent"
+                    HorizontalOptions="Fill"
+                    Padding="14">
+
+                <Border.Shadow>
+                    <Shadow Brush="#15000000"
+                            Offset="0,4"
+                            Radius="12"
+                            Opacity="0.12" />
+                </Border.Shadow>
+
+                <VerticalStackLayout Spacing="10">
+
+                    <!-- Application title -->
+                    <Label x:Name="PageTitle"
+                           Text="AI-Powered Circular Chart"
+                           FontSize="21"
+                           FontAttributes="Bold"
+                           TextColor="#111827"
+                           LineBreakMode="WordWrap" />
+
+                    <!-- Prompt input and update button -->
+                    <Grid x:Name="PromptLayout"
+                          RowDefinitions="Auto,Auto"
+                          ColumnDefinitions="*"
+                          ColumnSpacing="12"
+                          RowSpacing="10">
+
+                        <Entry x:Name="PromptEntry"
+                               Grid.Row="0"
+                               Grid.Column="0"
+                               Placeholder="Enter a prompt to regroup the chart"
+                               PlaceholderColor="#4B5563"
+                               TextColor="#111827"
+                               FontSize="14"
+                               ClearButtonVisibility="WhileEditing"
+                               MinimumHeightRequest="44"
+                               HorizontalOptions="Fill" />
+
+                        <buttons:SfButton
+                            x:Name="UpdateChartButton"
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Text="Update Chart"
+                            ImageSource="aibutton.png"
+                            ShowIcon="True"
+                            Clicked="OnGroupChartClicked"
+                            BackgroundColor="#6550A4"
+                            TextColor="White"
+                            FontSize="14"
+                            CornerRadius="22"
+                            HeightRequest="44"
+                            Padding="12,8"
+                            HorizontalOptions="Fill" />
+
+                    </Grid>
+
+                    <!-- Status message -->
+                    <Label Text="{Binding StatusMessage}"
+                           FontSize="13"
+                           TextColor="#4B5563"
+                           LineBreakMode="WordWrap"
+                           HorizontalOptions="Fill" />
+
+                    <!-- Suggested prompts -->
+                    <VerticalStackLayout Spacing="8">
+
+                        <Label Text="Try a suggestion"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextColor="#4B5563"
+                               Padding="0,5,0,2" />
+
+                        <FlexLayout
+                            x:Name="SuggestionLayout"
+                            Direction="Row"
+                            Wrap="Wrap"
+                            AlignItems="Center"
+                            AlignContent="Start"
+                            JustifyContent="Start"
+                            HorizontalOptions="Fill">
+
+                            <Button
+                                Text="Group values below 25"
+                                Style="{StaticResource SuggestionChipStyle}"
+                                Clicked="OnSuggestionClicked" />
+
+                            <Button
+                                Text="Group values below 50"
+                                Style="{StaticResource SuggestionChipStyle}"
+                                Clicked="OnSuggestionClicked" />
+
+                            <Button
+                                Text="Group values below 100"
+                                Style="{StaticResource SuggestionChipStyle}"
+                                Clicked="OnSuggestionClicked" />
+
+                            <Button
+                                Text="Remove grouping"
+                                Style="{StaticResource SuggestionChipStyle}"
+                                Clicked="OnSuggestionClicked" />
+
+                        </FlexLayout>
+
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+            <!-- Chart card -->
+            <Border x:Name="ChartCard"
+                    Grid.Row="1"
+                    HorizontalOptions="Fill"
+                    StrokeShape="RoundRectangle 20"
+                    BackgroundColor="White"
+                    Stroke="Transparent"
+                    Padding="14">
+
+                <Border.Shadow>
+                    <Shadow Brush="#15000000"
+                            Offset="0,4"
+                            Radius="12"
+                            Opacity="0.12" />
+                </Border.Shadow>
+
+                <Grid RowDefinitions="Auto,Auto"
+                      RowSpacing="12">
+
+                    <!-- Chart title -->
+                    <Label x:Name="ChartTitle"
+                           Grid.Row="0"
+                           Text="Product Availability Overview by Category"
+                           HorizontalOptions="Fill"
+                           HorizontalTextAlignment="Center"
+                           VerticalTextAlignment="Center"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="#111827"
+                           LineBreakMode="WordWrap" />
+
+                    <!-- Circular chart -->
+                    <chart:SfCircularChart
+                        x:Name="CircularChart"
+                        Grid.Row="1"
+                        HeightRequest="{OnPlatform Default=440, Android=560, iOS=560}"
+                        MinimumHeightRequest="360"
+                        HorizontalOptions="Fill"
+                        VerticalOptions="Start"
+                        BackgroundColor="Transparent">
+
+                        <!-- Platform-specific legend -->
+                        <chart:SfCircularChart.Legend>
+
+                            <views:LegendExt
+                                x:Name="CircularLegend"
+                                ToggleSeriesVisibility="True"
+                                Placement="{OnPlatform Default=Right, Android=Bottom, iOS=Bottom}">
+
+                                <views:LegendExt.ItemsLayout>
+
+                                    <FlexLayout
+                                        x:Name="LegendItemsLayout"
+                                        WidthRequest="{OnPlatform Default=220, Android=240, iOS=240}"
+                                        HeightRequest="240"
+                                        Direction="Column"
+                                        Wrap="Wrap"
+                                        AlignItems="Start"
+                                        AlignContent="Start"
+                                        VerticalOptions="Start"
+                                        HorizontalOptions="{OnPlatform Default=Start, Android=Center, iOS=Center}" />
+
+                                </views:LegendExt.ItemsLayout>
+
+                            </views:LegendExt>
+
+                        </chart:SfCircularChart.Legend>
+
+                        <!-- Doughnut series -->
+                        <chart:SfCircularChart.Series>
+
+                            <chart:DoughnutSeries
+                                ItemsSource="{Binding ChartData}"
+                                XBindingPath="Category"
+                                YBindingPath="Value"
+                                ExplodeAll="True"
+                                PaletteBrushes="{Binding CustomBrushes}"
+                                Radius="0.82"
+                                InnerRadius="0.3"
+                                EnableTooltip="True"
+                                GroupMode="{Binding GroupMode}"
+                                GroupTo="{Binding GroupTo}">
+
+                                <chart:DoughnutSeries.DataLabelSettings>
+
+                                    <chart:CircularDataLabelSettings
+                                        LabelPosition="Outside"
+                                        UseSeriesPalette="False" />
+
+                                </chart:DoughnutSeries.DataLabelSettings>
+
+                            </chart:DoughnutSeries>
+
+                        </chart:SfCircularChart.Series>
+
+                    </chart:SfCircularChart>
+
+                    <!-- Loading overlay -->
+                    <Grid x:Name="BusyOverlay"
+                          Grid.Row="0"
+                          Grid.RowSpan="2"
+                          BackgroundColor="#66FFFFFF"
+                          IsVisible="False">
+
+                        <busy:SfBusyIndicator
+                            IsRunning="{Binding Source={x:Reference BusyOverlay}, Path=IsVisible}"
+                            AnimationType="DoubleCircle"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+
+                    </Grid>
+
+                </Grid>
+
+            </Border>
+
+        </Grid>
+
+    </ScrollView>
+
+</ContentPage>
