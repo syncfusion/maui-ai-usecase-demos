@@ -10,10 +10,10 @@
              BackgroundColor="#F1F5F9">
 
     <Grid>
-        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto"
+        <Grid x:Name="ContentRoot"
+              RowDefinitions="Auto,Auto,Auto,*,Auto"
               Padding="32,24"
               RowSpacing="20"
-              MaximumWidthRequest="1040"
               HorizontalOptions="Center">
 
             <!-- Header -->
@@ -32,7 +32,7 @@
                   ColumnDefinitions="*,Auto"
                   ColumnSpacing="12"
                   IsVisible="{Binding IsLoadingData, Converter={StaticResource InverseBool}}">
-                <HorizontalStackLayout Spacing="8">
+                <HorizontalStackLayout Spacing="8" IsVisible="{Binding ShowDataActions}">
                     <Button Text="Load sample"
                             Command="{Binding LoadSampleCommand}"
                             BackgroundColor="White"
