@@ -1450,8 +1450,14 @@
                                                 <HorizontalStackLayout Spacing="14" VerticalOptions="Center">
                                                     <HorizontalStackLayout Spacing="5">
                                                         <Ellipse WidthRequest="8" HeightRequest="8"
-                                                                 Fill="#B45309" VerticalOptions="Center"/>
+                                                                 Fill="#D97706" VerticalOptions="Center"/>
                                                         <Label Text="Service" FontSize="11"
+                                                               TextColor="{AppThemeBinding Light=#475569, Dark=#9DB7D2}" VerticalOptions="Center"/>
+                                                    </HorizontalStackLayout>
+                                                    <HorizontalStackLayout Spacing="5">
+                                                        <Ellipse WidthRequest="8" HeightRequest="8"
+                                                                 Fill="#3B82F6" VerticalOptions="Center"/>
+                                                        <Label Text="Inspection" FontSize="11"
                                                                TextColor="{AppThemeBinding Light=#475569, Dark=#9DB7D2}" VerticalOptions="Center"/>
                                                     </HorizontalStackLayout>
                                                     <HorizontalStackLayout Spacing="5">

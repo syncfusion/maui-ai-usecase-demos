@@ -1279,9 +1279,12 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
             : fuelTrendDirection == "lower"
                 ? "Fuel spending is falling"
                 : "Fuel spending is stable";
-        var trendDetail = firstFuelMonth != null && lastFuelMonth != null
-            ? $"Fuel: ₹{lastFuelMonth.Amount:N0} in {lastFuelMonth.Date:MMM yyyy} vs ₹{firstFuelMonth.Amount:N0} in {firstFuelMonth.Date:MMM yyyy} ({monthlyFuelChange:+0.0;-0.0;0}%)."
-            : "Fuel spending needs at least one dated fuel record for a monthly comparison.";
+        var hasFuelComparison = monthlyFuelSpend.Count >= 2;
+        var trendDetail = hasFuelComparison
+            ? $"Fuel: ₹{lastFuelMonth!.Amount:N0} in {lastFuelMonth.Date:MMM yyyy} vs ₹{firstFuelMonth!.Amount:N0} in {firstFuelMonth.Date:MMM yyyy} ({monthlyFuelChange:+0.0;-0.0;0}%)."
+            : "Not enough data to compare. Fuel records from at least two different months are needed.";
+        if (!hasFuelComparison)
+            trendText = "Fuel spending trend unavailable";
         var odometer = vehicle.OdometerReading;
         var lastServiceDate = services.FirstOrDefault()?.ServiceDate.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture) ?? "unknown";
         var lastFuelDate = fuels.FirstOrDefault()?.FuelDate.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture) ?? "unknown";
@@ -1313,7 +1316,9 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
         if (refreshVersion != _spendingOptimizationRefreshVersion)
             return;
 
-        if (!TryApplyStructuredInsight(aiResponse, trendText, trendDetail))
+        if (!hasFuelComparison)
+            SetSpendingInsight(trendText, trendDetail, recommendation);
+        else if (!TryApplyStructuredInsight(aiResponse, trendText, trendDetail))
             SetSpendingInsight(trendText, trendDetail, recommendation);
     }
 
@@ -1835,7 +1840,7 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
             var description = isOverdue
                 ? $"Missed by {Math.Abs((int)(now - startTime).TotalDays)} day(s)."
                 : isDueSoon
-                    ? $"Due in {(int)(startTime - now).TotalDays + 1} day(s)."
+                    ? $"Due in {(startTime.Date - now.Date).Days} day(s)."
                     : $"Scheduled for {startTime:dd MMM yyyy} at {startTime:hh:mm tt}.";
 
             ScheduleAlerts.Add(new ScheduleAlert
@@ -1854,7 +1859,7 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
 
             if (!isOverdue && startTime <= soon)
             {
-                var daysLeft = (int)(startTime - now).TotalDays + 1;
+                var daysLeft = (startTime.Date - now.Date).Days;
                 UpcomingTasks.Add(new UpcomingTask
                 {
                     Title = $"{reminder.Title} ({daysLeft} Days)",
