@@ -1,8 +1,7 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+﻿<?xml version="1.0" encoding="UTF-8" ?>
 <ResourceDictionary 
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:buttons="clr-namespace:Syncfusion.Maui.Buttons;assembly=Syncfusion.Maui.Buttons">
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <Style TargetType="ActivityIndicator">
         <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}" />
@@ -409,117 +408,6 @@
         <Setter Property="BarTextColor" Value="{AppThemeBinding Light={StaticResource Magenta}, Dark={StaticResource White}}" />
         <Setter Property="UnselectedTabColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray950}}" />
         <Setter Property="SelectedTabColor" Value="{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource Gray200}}" />
-    </Style>
-
-    <!--
-        SfButton styles. Text colours are chosen for contrast against each style's fixed
-        background, so they read the same in light and dark themes. Visual states change
-        only TextColor, so each button keeps its background colour, size and layout.
-    -->
-    <Style x:Key="PrimaryButton" TargetType="buttons:SfButton">
-        <Setter Property="BackgroundColor" Value="#4F46E5" />
-        <Setter Property="TextColor" Value="White" />
-        <Setter Property="StrokeThickness" Value="0" />
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="FontFamily" Value="OpenSansSemibold" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="Padding" Value="14,10" />
-        <Setter Property="MinimumHeightRequest" Value="44" />
-        <Setter Property="VisualStateManager.VisualStateGroups">
-            <VisualStateGroupList>
-                <VisualStateGroup x:Name="CommonStates">
-                    <VisualState x:Name="Normal">
-                        <VisualState.Setters>
-                            <Setter Property="TextColor" Value="White" />
-                        </VisualState.Setters>
-                    </VisualState>
-                    <VisualState x:Name="Hovered">
-                        <VisualState.Setters>
-                            <Setter Property="TextColor" Value="White" />
-                        </VisualState.Setters>
-                    </VisualState>
-                    <VisualState x:Name="Pressed">
-                        <VisualState.Setters>
-                            <Setter Property="TextColor" Value="White" />
-                        </VisualState.Setters>
-                    </VisualState>
-                    <VisualState x:Name="Disabled">
-                        <VisualState.Setters>
-                            <Setter Property="TextColor" Value="#C7D2FE" />
-                        </VisualState.Setters>
-                    </VisualState>
-                </VisualStateGroup>
-            </VisualStateGroupList>
-        </Setter>
-    </Style>
-
-    <Style x:Key="SecondaryButton" TargetType="buttons:SfButton">
-        <Setter Property="BackgroundColor" Value="White" />
-        <Setter Property="TextColor" Value="#0F172A" />
-        <Setter Property="Stroke" Value="#E2E8F0" />
-        <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="Padding" Value="14,10" />
-        <Setter Property="MinimumHeightRequest" Value="44" />
-        <Setter Property="VisualStateManager.VisualStateGroups">
-            <VisualStateGroupList>
-                <VisualStateGroup x:Name="CommonStates">
-                    <VisualState x:Name="Normal">
-                        <VisualState.Setters>
-                            <Setter Property="TextColor" Value="#0F172A" />
-                        </VisualState.Setters>
-                    </VisualState>
-                    <VisualState x:Name="Hovered">
-                        <VisualState.Setters>
-                            <Setter Property="TextColor" Value="#0F172A" />
-                        </VisualState.Setters>
-                    </VisualState>
-                    <VisualState x:Name="Pressed">
-                        <VisualState.Setters>
-                            <Setter Property="TextColor" Value="#0F172A" />
-                        </VisualState.Setters>
-                    </VisualState>
-                    <VisualState x:Name="Disabled">
-                        <VisualState.Setters>
-                            <Setter Property="TextColor" Value="#64748B" />
-                        </VisualState.Setters>
-                    </VisualState>
-                </VisualStateGroup>
-            </VisualStateGroupList>
-        </Setter>
-    </Style>
-
-    <Style x:Key="IconButton" TargetType="buttons:SfButton">
-        <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="TextColor" Value="#64748B" />
-        <Setter Property="StrokeThickness" Value="0" />
-        <Setter Property="VisualStateManager.VisualStateGroups">
-            <VisualStateGroupList>
-                <VisualStateGroup x:Name="CommonStates">
-                    <VisualState x:Name="Normal">
-                        <VisualState.Setters>
-                            <Setter Property="TextColor" Value="#64748B" />
-                        </VisualState.Setters>
-                    </VisualState>
-                    <VisualState x:Name="Hovered">
-                        <VisualState.Setters>
-                            <Setter Property="TextColor" Value="#0F172A" />
-                        </VisualState.Setters>
-                    </VisualState>
-                    <VisualState x:Name="Pressed">
-                        <VisualState.Setters>
-                            <Setter Property="TextColor" Value="#0F172A" />
-                        </VisualState.Setters>
-                    </VisualState>
-                    <VisualState x:Name="Disabled">
-                        <VisualState.Setters>
-                            <Setter Property="TextColor" Value="#CBD5E1" />
-                        </VisualState.Setters>
-                    </VisualState>
-                </VisualStateGroup>
-            </VisualStateGroupList>
-        </Setter>
     </Style>
 
 </ResourceDictionary>

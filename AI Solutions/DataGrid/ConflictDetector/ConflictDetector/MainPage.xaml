@@ -12,6 +12,31 @@
              Title="Requirement Conflict Detector"
              BackgroundColor="#F1F5F9">
 
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Style x:Key="SecondaryButton" TargetType="buttons:SfButton">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="TextColor" Value="#0F172A" />
+                <Setter Property="Stroke" Value="#E2E8F0" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="Padding" Value="14,10" />
+                <Setter Property="MinimumHeightRequest" Value="44" />
+            </Style>
+            <Style x:Key="PrimaryButton" TargetType="buttons:SfButton">
+                <Setter Property="BackgroundColor" Value="#4F46E5" />
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="FontFamily" Value="OpenSansSemibold" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="Padding" Value="14,10" />
+                <Setter Property="MinimumHeightRequest" Value="44" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
     <Grid>
         <Grid x:Name="ContentRoot"
               RowDefinitions="Auto,Auto,Auto,*,Auto"
@@ -278,7 +303,9 @@
                                VerticalOptions="Center" />
                         <buttons:SfButton Grid.Column="1"
                                           Text="✕"
-                                          Style="{StaticResource IconButton}"
+                                          BackgroundColor="Transparent"
+                                          TextColor="#64748B"
+                                          StrokeThickness="0"
                                           CornerRadius="18"
                                           FontSize="16"
                                           Padding="8"
