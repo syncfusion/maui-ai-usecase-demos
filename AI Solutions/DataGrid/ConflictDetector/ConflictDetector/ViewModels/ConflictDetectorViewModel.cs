@@ -274,9 +274,6 @@ public partial class ConflictDetectorViewModel : ObservableObject
         IsExportPopupOpen = true;
     }
 
-    [RelayCommand]
-    private void CloseExportPopup() => IsExportPopupOpen = false;
-
     [RelayCommand(CanExecute = nameof(CanExport))]
     private async Task ExportReportAsync(string? choice)
     {

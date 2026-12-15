@@ -31,7 +31,7 @@ public partial class MainPage : ContentPage
         ContentRoot.WidthRequest = Math.Min(MaxContentWidth, width);
     }
 
-    private void OnQueryConflictRowHeight(object? sender, DataGridQueryRowHeightEventArgs e)
+    private void OnQueryConflictRowHeight(object? sender, Syncfusion.Maui.DataGrid.DataGridQueryRowHeightEventArgs e)
     {
         var dataIndex = e.RowIndex - ConflictGrid.GetHeaderIndex() - 1;
         if (dataIndex < 0 || BindingContext is not ConflictDetectorViewModel viewModel || dataIndex >= viewModel.VisiblePairs.Count)

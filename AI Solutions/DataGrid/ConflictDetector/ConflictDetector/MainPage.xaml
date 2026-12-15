@@ -11,7 +11,30 @@
              x:DataType="vm:ConflictDetectorViewModel"
              Title="Requirement Conflict Detector"
              BackgroundColor="#F1F5F9">
-
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Style x:Key="SecondaryButton" TargetType="buttons:SfButton">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="Stroke" Value="#E2E8F0" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="Padding" Value="14,10" />
+                <Setter Property="MinimumHeightRequest" Value="44" />
+            </Style>
+            <Style x:Key="PrimaryButton" TargetType="buttons:SfButton">
+                <Setter Property="BackgroundColor" Value="#4F46E5" />
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="FontFamily" Value="OpenSansSemibold" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="Padding" Value="14,10" />
+                <Setter Property="MinimumHeightRequest" Value="44" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
     <Grid>
         <Grid x:Name="ContentRoot"
               RowDefinitions="Auto,Auto,Auto,*,Auto"
@@ -330,7 +353,7 @@
             </popup:SfPopup.PopupStyle>
             <popup:SfPopup.ContentTemplate>
                 <DataTemplate x:DataType="vm:ConflictDetectorViewModel">
-                    <VerticalStackLayout Spacing="16" Padding="0,8,0,0">
+                    <VerticalStackLayout Spacing="16" Padding="10,8,10,8">
                         <Label Text="Choose a format for the conflict report. The file is saved to your Downloads folder."
                                FontSize="14"
                                TextColor="#475569"
@@ -393,11 +416,6 @@
                                                   CommandParameter="Excel" />
                             </Grid>
                         </Border>
-
-                        <buttons:SfButton Text="Cancel"
-                                          Style="{StaticResource SecondaryButton}"
-                                          HorizontalOptions="End"
-                                          Command="{Binding CloseExportPopupCommand}" />
                     </VerticalStackLayout>
                 </DataTemplate>
             </popup:SfPopup.ContentTemplate>
