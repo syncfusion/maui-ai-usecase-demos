@@ -298,7 +298,7 @@ public class FruitSelectionViewModel : INotifyPropertyChanged
                 "User request: " + query + "\n\n" +
                 "Matching fruits (one per line, exact names from the menu):";
 
-            var completion = await _aiService.GetCompletionAsync(prompt, requestCts.Token)
+            var completion = await _aiService.GetResultsFromAI(prompt, requestCts.Token)
                 .WaitAsync(requestCts.Token);
             requestCts.Token.ThrowIfCancellationRequested();
 

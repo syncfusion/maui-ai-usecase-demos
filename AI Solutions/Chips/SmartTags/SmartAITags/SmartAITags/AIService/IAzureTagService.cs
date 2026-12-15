@@ -8,5 +8,5 @@ namespace SmartAITags;
 /// </summary>
 public interface IAzureTagService
 {
-    Task<string> GetCompletionAsync(string prompt, CancellationToken cancellationToken = default);
+    Task<string> GetResultsFromAI(string prompt, CancellationToken cancellationToken = default);
 }

@@ -1,4 +1,4 @@
-﻿using System.ClientModel;
+using System.ClientModel;
 using System.Diagnostics;
 using System.Text;
 using Azure;
@@ -19,7 +19,7 @@ namespace AIFileSearchTreeView.Services;
 ///   <item><c>AZURE_OPENAI_API_KEY</c> – API key for the Azure OpenAI resource</item>
 /// </list>
 /// If any value is missing or the endpoint is malformed, <see cref="IsCredentialValid"/>
-/// is <c>false</c> and <see cref="SearchFilesSemanticAsync"/> returns an empty list.
+/// is <c>false</c> and <see cref="GetResultsFromAI"/> returns an empty list.
 /// </remarks>
 public sealed class SemanticSearchService : ISemanticSearchService
 {
@@ -122,7 +122,7 @@ public sealed class SemanticSearchService : ISemanticSearchService
     /// <inheritdoc />
     public bool IsCredentialValid { get; }
 
-    public async Task<List<string>> SearchFilesSemanticAsync(
+    public async Task<List<string>> GetResultsFromAI(
         string query,
         List<FileMetadataContext> fileMetadata,
         CancellationToken cancellationToken = default)
