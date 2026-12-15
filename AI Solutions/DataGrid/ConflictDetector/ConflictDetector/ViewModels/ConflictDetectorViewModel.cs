@@ -53,6 +53,9 @@ public partial class ConflictDetectorViewModel : ObservableObject
     [ObservableProperty]
     private ConflictPairRow? selectedPair;
 
+    [ObservableProperty]
+    private bool isExportPopupOpen;
+
     public bool HasRequirements => TotalRequirements > 0;
     public bool ShowRequirementsTable => HasRequirements && !ShowConflicts;
     public bool ShowDataActions => HasRequirements && !IsLoadingData;
@@ -74,12 +77,14 @@ public partial class ConflictDetectorViewModel : ObservableObject
         OnPropertyChanged(nameof(CanDetect));
         OnPropertyChanged(nameof(CanExport));
         DetectConflictsCommand.NotifyCanExecuteChanged();
+        OpenExportPopupCommand.NotifyCanExecuteChanged();
         ExportReportCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnAnalysisStateChanged(AnalysisState value)
     {
         OnPropertyChanged(nameof(CanExport));
+        OpenExportPopupCommand.NotifyCanExecuteChanged();
         ExportReportCommand.NotifyCanExecuteChanged();
     }
 
@@ -258,7 +263,7 @@ public partial class ConflictDetectorViewModel : ObservableObject
     private void CloseDetails() => SelectedPair = null;
 
     [RelayCommand(CanExecute = nameof(CanExport))]
-    private async Task ExportReportAsync()
+    private void OpenExportPopup()
     {
         if (AnalysisState != AnalysisState.Succeeded)
         {
@@ -266,12 +271,26 @@ public partial class ConflictDetectorViewModel : ObservableObject
             return;
         }
 
-        var page = Application.Current!.Windows[0].Page!;
-        var choice = await page.DisplayActionSheetAsync(
-            "Choose export format", "Cancel", null, "PDF", "Excel");
+        IsExportPopupOpen = true;
+    }
+
+    [RelayCommand]
+    private void CloseExportPopup() => IsExportPopupOpen = false;
+
+    [RelayCommand(CanExecute = nameof(CanExport))]
+    private async Task ExportReportAsync(string? choice)
+    {
+        IsExportPopupOpen = false;
+        if (AnalysisState != AnalysisState.Succeeded)
+        {
+            StatusMessage = "Run conflict detection before exporting.";
+            return;
+        }
+
         if (choice is not ("PDF" or "Excel"))
             return;
 
+        var page = Application.Current!.Windows[0].Page!;
         string path;
         try
         {

@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:core="clr-namespace:Syncfusion.Maui.Core;assembly=Syncfusion.Maui.Core"
              xmlns:buttons="clr-namespace:Syncfusion.Maui.Buttons;assembly=Syncfusion.Maui.Buttons"
-             xmlns:listview="clr-namespace:Syncfusion.Maui.ListView;assembly=Syncfusion.Maui.ListView"
+             xmlns:popup="clr-namespace:Syncfusion.Maui.Popup;assembly=Syncfusion.Maui.Popup"
              xmlns:syncfusion="clr-namespace:Syncfusion.Maui.DataGrid;assembly=Syncfusion.Maui.DataGrid"
              xmlns:vm="clr-namespace:ConflictDetector.ViewModels"
              xmlns:models="clr-namespace:ConflictDetector.Models"
@@ -11,31 +11,6 @@
              x:DataType="vm:ConflictDetectorViewModel"
              Title="Requirement Conflict Detector"
              BackgroundColor="#F1F5F9">
-
-    <ContentPage.Resources>
-        <ResourceDictionary>
-            <Style x:Key="SecondaryButton" TargetType="buttons:SfButton">
-                <Setter Property="BackgroundColor" Value="White" />
-                <Setter Property="TextColor" Value="White" />
-                <Setter Property="Stroke" Value="#E2E8F0" />
-                <Setter Property="StrokeThickness" Value="1" />
-                <Setter Property="CornerRadius" Value="8" />
-                <Setter Property="FontSize" Value="14" />
-                <Setter Property="Padding" Value="14,10" />
-                <Setter Property="MinimumHeightRequest" Value="44" />
-            </Style>
-            <Style x:Key="PrimaryButton" TargetType="buttons:SfButton">
-                <Setter Property="BackgroundColor" Value="#4F46E5" />
-                <Setter Property="TextColor" Value="White" />
-                <Setter Property="StrokeThickness" Value="0" />
-                <Setter Property="CornerRadius" Value="8" />
-                <Setter Property="FontFamily" Value="OpenSansSemibold" />
-                <Setter Property="FontSize" Value="14" />
-                <Setter Property="Padding" Value="14,10" />
-                <Setter Property="MinimumHeightRequest" Value="44" />
-            </Style>
-        </ResourceDictionary>
-    </ContentPage.Resources>
 
     <Grid>
         <Grid x:Name="ContentRoot"
@@ -164,7 +139,7 @@
                                            ItemsSource="{Binding ImportedRequirements}"
                                            AutoGenerateColumnsMode="None"
                                            SelectionMode="None"
-                                           ColumnWidthMode="Fill"
+                                           ColumnWidthMode="LastColumnFill"
                                            RowHeight="48">
                         <syncfusion:SfDataGrid.DefaultStyle>
                             <syncfusion:DataGridStyle HeaderRowBackground="#F8FAFC"
@@ -173,7 +148,7 @@
                         </syncfusion:SfDataGrid.DefaultStyle>
                         <syncfusion:SfDataGrid.Columns>
                             <syncfusion:DataGridTextColumn MappingName="Id" HeaderText="Requirement ID" Width="160" />
-                            <syncfusion:DataGridTextColumn MappingName="RequirementText" HeaderText="Requirement" />
+                            <syncfusion:DataGridTextColumn MappingName="RequirementText" HeaderText="Requirement" LineBreakMode="WordWrap" />
                         </syncfusion:SfDataGrid.Columns>
                     </syncfusion:SfDataGrid>
                 </Grid>
@@ -197,7 +172,7 @@
                                           Text="Export report"
                                           Style="{StaticResource SecondaryButton}"
                                           FontSize="13"
-                                          Command="{Binding ExportReportCommand}" />
+                                          Command="{Binding OpenExportPopupCommand}" />
                     </Grid>
 
                     <SearchBar Grid.Row="1"
@@ -207,65 +182,31 @@
                                BackgroundColor="White"
                                TextColor="#0F172A" />
 
-                    <listview:SfListView x:Name="ConflictList"
-                                         Grid.Row="2"
-                                         ItemsSource="{Binding VisiblePairs}"
-                                         SelectionMode="Single"
-                                         AutoFitMode="Height"
-                                         ScrollBarVisibility="Never"
-                                         ItemSpacing="0,0,0,12"
-                                         Margin="20,0,20,20"
-                                         BackgroundColor="Transparent">
-                        <listview:SfListView.ItemTemplate>
-                            <DataTemplate x:DataType="models:ConflictPairRow">
-                                <Border BackgroundColor="White"
-                                        Stroke="#FECACA"
-                                        StrokeThickness="1"
-                                        StrokeShape="RoundRectangle 12"
-                                        Padding="18,16">
-                                    <Grid ColumnDefinitions="*,Auto,Auto"
-                                          RowDefinitions="Auto,Auto"
-                                          ColumnSpacing="16"
-                                          RowSpacing="10">
-                                        <Label FontFamily="OpenSansSemibold"
-                                               FontSize="16"
-                                               TextColor="#0F172A"
-                                               LineBreakMode="WordWrap"
-                                               VerticalTextAlignment="Center">
-                                            <Label.Text>
-                                                <MultiBinding StringFormat="{}{0} · {1}">
-                                                    <Binding Path="ReqA" />
-                                                    <Binding Path="ReqB" />
-                                                </MultiBinding>
-                                            </Label.Text>
-                                        </Label>
-                                        <Border Grid.Column="1"
-                                                BackgroundColor="#FEE2E2"
-                                                Stroke="Transparent"
-                                                StrokeShape="RoundRectangle 12"
-                                                Padding="10,4"
-                                                VerticalOptions="Center">
-                                            <Label Text="{Binding Status}"
-                                                   FontFamily="OpenSansSemibold"
-                                                   FontSize="12"
-                                                   TextColor="#DC2626" />
-                                        </Border>
-                                        <Label Grid.Column="2"
-                                               Text="›"
-                                               FontSize="22"
-                                               TextColor="#94A3B8"
-                                               VerticalTextAlignment="Center" />
-                                        <Label Grid.Row="1"
-                                               Grid.ColumnSpan="3"
-                                               Text="{Binding Explanation}"
-                                               FontSize="14"
-                                               TextColor="#475569"
-                                               LineBreakMode="WordWrap" />
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </listview:SfListView.ItemTemplate>
-                    </listview:SfListView>
+                    <syncfusion:SfDataGrid x:Name="ConflictGrid"
+                                           Grid.Row="2"
+                                           ItemsSource="{Binding VisiblePairs}"
+                                           AutoGenerateColumnsMode="None"
+                                           SelectionMode="Single"
+                                           SelectionUnit="Row"
+                                           ColumnWidthMode="LastColumnFill"
+                                           HeaderRowHeight="44"
+                                           RowHeight="56"
+                                           Margin="20,0,20,20">
+                        <syncfusion:SfDataGrid.DefaultStyle>
+                            <syncfusion:DataGridStyle HeaderRowBackground="#F8FAFC"
+                                                      RowBackground="White"
+                                                      SelectionBackground="#EEF2FF"
+                                                      GridLineColor="#E2E8F0" />
+                        </syncfusion:SfDataGrid.DefaultStyle>
+                        <syncfusion:SfDataGrid.Columns>
+                            <syncfusion:DataGridTextColumn MappingName="ReqA" HeaderText="Requirement A" Width="130" />
+                            <syncfusion:DataGridTextColumn MappingName="ReqB" HeaderText="Requirement B" Width="130" />
+                            <syncfusion:DataGridTextColumn MappingName="Status" HeaderText="Status" Width="110" />
+                            <syncfusion:DataGridTextColumn MappingName="Explanation"
+                                                           HeaderText="Explanation"
+                                                           LineBreakMode="WordWrap" />
+                        </syncfusion:SfDataGrid.Columns>
+                    </syncfusion:SfDataGrid>
                 </Grid>
             </Border>
 
@@ -283,7 +224,7 @@
             </Border>
         </Grid>
 
-        <!-- Conflict details popup: opens when a conflict card is tapped -->
+        <!-- Conflict details popup: opens when a conflict row is selected -->
         <Grid BackgroundColor="#990F172A"
               Padding="24"
               IsVisible="{Binding SelectedPair, Converter={StaticResource NotNull}}">
@@ -295,7 +236,7 @@
                     HorizontalOptions="Center"
                     VerticalOptions="Center">
                 <VerticalStackLayout Spacing="16">
-                    <Grid ColumnDefinitions="*,Auto">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <Label Text="Conflict details"
                                FontFamily="OpenSansSemibold"
                                FontSize="18"
@@ -303,14 +244,15 @@
                                VerticalOptions="Center" />
                         <buttons:SfButton Grid.Column="1"
                                           Text="✕"
-                                          BackgroundColor="Transparent"
+                                          BackgroundColor="#334155"
                                           TextColor="White"
                                           StrokeThickness="0"
-                                          CornerRadius="18"
-                                          FontSize="16"
-                                          Padding="8"
-                                          MinimumWidthRequest="36"
-                                          MinimumHeightRequest="36"
+                                          CornerRadius="14"
+                                          FontSize="12"
+                                          Padding="0"
+                                          WidthRequest="28"
+                                          HeightRequest="28"
+                                          VerticalOptions="Center"
                                           Command="{Binding CloseDetailsCommand}" />
                     </Grid>
 
@@ -329,15 +271,15 @@
                         <Border BackgroundColor="White" Stroke="#E2E8F0" StrokeShape="RoundRectangle 12" Padding="16">
                             <VerticalStackLayout Spacing="6">
                                 <Label Text="Requirement A" FontSize="13" TextColor="#64748B" />
-                                <Label Text="{Binding SelectedPair.ReqA}" FontFamily="OpenSansSemibold" FontSize="16" TextColor="#0F172A" />
-                                <Label Text="{Binding SelectedPair.ReqAText}" FontSize="14" TextColor="#334155" />
+                                <Label Text="{Binding SelectedPair.ReqA}" FontFamily="OpenSansSemibold" FontSize="16" TextColor="#0F172A" LineBreakMode="WordWrap" />
+                                <Label Text="{Binding SelectedPair.ReqAText}" FontSize="14" TextColor="#334155" LineBreakMode="WordWrap" />
                             </VerticalStackLayout>
                         </Border>
                         <Border Grid.Column="1" BackgroundColor="White" Stroke="#E2E8F0" StrokeShape="RoundRectangle 12" Padding="16">
                             <VerticalStackLayout Spacing="6">
                                 <Label Text="Requirement B" FontSize="13" TextColor="#64748B" />
-                                <Label Text="{Binding SelectedPair.ReqB}" FontFamily="OpenSansSemibold" FontSize="16" TextColor="#0F172A" />
-                                <Label Text="{Binding SelectedPair.ReqBText}" FontSize="14" TextColor="#334155" />
+                                <Label Text="{Binding SelectedPair.ReqB}" FontFamily="OpenSansSemibold" FontSize="16" TextColor="#0F172A" LineBreakMode="WordWrap" />
+                                <Label Text="{Binding SelectedPair.ReqBText}" FontSize="14" TextColor="#334155" LineBreakMode="WordWrap" />
                             </VerticalStackLayout>
                         </Border>
                     </Grid>
@@ -349,7 +291,7 @@
                                FontFamily="OpenSansSemibold"
                                FontSize="15"
                                TextColor="#4F46E5" />
-                        <Label Text="{Binding SelectedPair.Explanation}" FontSize="14" TextColor="#334155" />
+                        <Label Text="{Binding SelectedPair.Explanation}" FontSize="14" TextColor="#334155" LineBreakMode="WordWrap" />
                     </VerticalStackLayout>
 
                     <VerticalStackLayout Spacing="6">
@@ -357,14 +299,109 @@
                                FontFamily="OpenSansSemibold"
                                FontSize="15"
                                TextColor="#B45309" />
-                        <Label Text="{Binding SelectedPair.SuggestedResolution}" FontSize="14" TextColor="#334155" />
+                        <Label Text="{Binding SelectedPair.SuggestedResolution}" FontSize="14" TextColor="#334155" LineBreakMode="WordWrap" />
                         <Label Text="AI-generated suggestions should be reviewed by stakeholders."
                                FontSize="12"
-                               TextColor="#64748B" />
+                               TextColor="#64748B"
+                               LineBreakMode="WordWrap" />
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
         </Grid>
+
+        <!-- Export popup: choose PDF or Excel -->
+        <popup:SfPopup x:Name="ExportPopup"
+                       IsOpen="{Binding IsExportPopupOpen, Mode=TwoWay}"
+                       HeaderTitle="Export report"
+                       ShowHeader="True"
+                       ShowCloseButton="True"
+                       ShowFooter="False"
+                       AutoSizeMode="Both"
+                       MinimumWidthRequest="320"
+                       MaximumWidthRequest="520">
+            <popup:SfPopup.PopupStyle>
+                <popup:PopupStyle HeaderBackground="White"
+                                  HeaderTextColor="#0F172A"
+                                  HeaderFontSize="18"
+                                  HeaderFontFamily="OpenSansSemibold"
+                                  HeaderFontAttribute="Bold"
+                                  HeaderTextAlignment="Start"
+                                  MessageBackground="White" />
+            </popup:SfPopup.PopupStyle>
+            <popup:SfPopup.ContentTemplate>
+                <DataTemplate x:DataType="vm:ConflictDetectorViewModel">
+                    <VerticalStackLayout Spacing="16" Padding="0,8,0,0">
+                        <Label Text="Choose a format for the conflict report. The file is saved to your Downloads folder."
+                               FontSize="14"
+                               TextColor="#475569"
+                               LineBreakMode="WordWrap" />
+
+                        <Border BackgroundColor="#F8FAFC"
+                                Stroke="#E2E8F0"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="16">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                <Border BackgroundColor="#FEE2E2"
+                                        Stroke="Transparent"
+                                        StrokeShape="RoundRectangle 8"
+                                        WidthRequest="44"
+                                        HeightRequest="44"
+                                        VerticalOptions="Center">
+                                    <Label Text="PDF" FontFamily="OpenSansSemibold" FontSize="12" TextColor="#DC2626"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="PDF document" FontFamily="OpenSansSemibold" FontSize="15" TextColor="#0F172A" />
+                                    <Label Text="Formatted for printing and sharing." FontSize="13" TextColor="#64748B" LineBreakMode="WordWrap" />
+                                </VerticalStackLayout>
+                                <buttons:SfButton Grid.Column="2"
+                                                  Text="Export PDF"
+                                                  Style="{StaticResource PrimaryButton}"
+                                                  FontSize="13"
+                                                  MinimumWidthRequest="120"
+                                                  VerticalOptions="Center"
+                                                  Command="{Binding ExportReportCommand}"
+                                                  CommandParameter="PDF" />
+                            </Grid>
+                        </Border>
+
+                        <Border BackgroundColor="#F8FAFC"
+                                Stroke="#E2E8F0"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="16">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                <Border BackgroundColor="#DCFCE7"
+                                        Stroke="Transparent"
+                                        StrokeShape="RoundRectangle 8"
+                                        WidthRequest="44"
+                                        HeightRequest="44"
+                                        VerticalOptions="Center">
+                                    <Label Text="XLS" FontFamily="OpenSansSemibold" FontSize="12" TextColor="#059669"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="Excel workbook" FontFamily="OpenSansSemibold" FontSize="15" TextColor="#0F172A" />
+                                    <Label Text="Editable table for filtering and analysis." FontSize="13" TextColor="#64748B" LineBreakMode="WordWrap" />
+                                </VerticalStackLayout>
+                                <buttons:SfButton Grid.Column="2"
+                                                  Text="Export Excel"
+                                                  Style="{StaticResource PrimaryButton}"
+                                                  FontSize="13"
+                                                  MinimumWidthRequest="120"
+                                                  VerticalOptions="Center"
+                                                  Command="{Binding ExportReportCommand}"
+                                                  CommandParameter="Excel" />
+                            </Grid>
+                        </Border>
+
+                        <buttons:SfButton Text="Cancel"
+                                          Style="{StaticResource SecondaryButton}"
+                                          HorizontalOptions="End"
+                                          Command="{Binding CloseExportPopupCommand}" />
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </popup:SfPopup.ContentTemplate>
+        </popup:SfPopup>
 
         <!-- Centered busy overlay: blocks input and shows progress for detection and export -->
         <Grid BackgroundColor="#66000000"

@@ -57,8 +57,8 @@ The sample does not call any other AI service. Any chat model deployment that su
 
 ## Syncfusion Controls Used
 
-- **SfDataGrid (Syncfusion.Maui.DataGrid):** shows the requirements table.
-- **SfListView (Syncfusion.Maui.ListView):** shows the detected conflicts as cards, so each explanation wraps in full. The vertical scrollbar is hidden.
+- **SfDataGrid (Syncfusion.Maui.DataGrid):** shows the requirements table and the detected conflicts. Explanations wrap inside the grid rows.
+- **SfPopup (Syncfusion.Maui.Popup):** the export dialog where the user chooses PDF or Excel.
 - **SfButton (Syncfusion.Maui.Buttons):** all action buttons.
 - **SfBusyIndicator (Syncfusion.Maui.Core):** the progress indicator while detection or export runs.
 - **Syncfusion.XlsIO.Net.Core:** creates the Excel report. This is a library, not a UI control.
@@ -100,7 +100,7 @@ If a variable is missing, the app shows a message when you run an analysis. Neve
 1. Select **Try sample data**, or select **Import requirements** to load an `.xlsx` or `.csv` file. An import file needs a `Requirement ID` column and a `Requirement Text` column. Other columns are ignored. Rows with an empty ID or text, and duplicate IDs, are skipped.
 2. Select **Detect conflicts**. A progress overlay shows while the analysis runs.
 3. Select a row in the conflict grid to open its details. Select **Close** to return.
-4. Select **Export report** to save an Excel or PDF file to the Downloads folder.
+4. Select **Export report**, then choose PDF or Excel in the export dialog. The file is saved to the Downloads folder.
 
 ## Responsible AI Considerations
 
