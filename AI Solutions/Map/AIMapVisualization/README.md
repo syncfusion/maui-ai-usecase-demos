@@ -65,21 +65,15 @@ Selecting a marker uses `MarkerSelectedCommand`. The map fits the matching place
 
 ## Configure Azure OpenAI
 
-You need an Azure OpenAI resource with a chat model deployment, such as `gpt-4o`. Set these values outside source control. Environment variables take priority over the settings file.
+You need an Azure OpenAI resource with a chat model deployment, such as `gpt-4o`. Open `AIMapVisualization/Services/AzureBaseService.cs` and replace the three placeholder values with your own:
 
-| Setting | Environment variable | Settings file key |
-|---------|----------------------|-------------------|
-| Endpoint | `AZURE_OPENAI_ENDPOINT` | `Endpoint` |
-| Deployment name | `AZURE_OPENAI_DEPLOYMENT` | `DeploymentName` |
-| API key | `AZURE_OPENAI_KEY` | `ApiKey` |
-| API version (optional) | `AZURE_OPENAI_API_VERSION` | `ApiVersion` |
-| Timeout in seconds (optional, default 30) | `AZURE_OPENAI_TIMEOUT_SECONDS` | `TimeoutSeconds` |
+| Setting | Field in `AzureBaseService` |
+|---------|-----------------------------|
+| Endpoint, for example `https://my-resource.openai.azure.com/` | `Endpoint` |
+| Deployment name | `DeploymentName` |
+| API key | `ApiKey` |
 
-Environment variables work for Windows and Mac Catalyst launched from a shell. Mobile devices do not see your shell variables, so use the settings file there:
-
-1. Copy `AIMapVisualization/Resources/Raw/appsettings.local.sample.json` to `AIMapVisualization/Resources/Raw/appsettings.local.json`.
-2. Fill in your values.
-3. Rebuild. The file is packaged with the app. It is listed in `.gitignore`, so it is not committed.
+Do not commit your real key.
 
 If a value is missing or invalid, the header shows "AI Not Configured" and the status banner explains what to fix.
 

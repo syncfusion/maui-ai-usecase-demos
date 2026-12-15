@@ -62,7 +62,6 @@
 
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
-		<MauiAsset Remove="Resources\Raw\appsettings.local.sample.json" />
 	</ItemGroup>
 
 	<ItemGroup>

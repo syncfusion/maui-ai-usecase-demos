@@ -4,17 +4,21 @@ namespace AIMapVisualization
 {
 	public partial class App : Application
 	{
-		private readonly MainPage _mainPage;
+		private readonly IServiceProvider _services;
 
-		public App(MainPage mainPage)
+		public App(IServiceProvider services)
 		{
 			InitializeComponent();
-			_mainPage = mainPage;
+			_services = services;
 		}
 
 		protected override Window CreateWindow(IActivationState? activationState)
 		{
-			return new Window(_mainPage) { Title = "AI Map Explorer" };
+			// Resolve the page here, after the App and its resources exist. Taking MainPage in the
+			// constructor builds it before Application.Current is set, so StaticResource lookups
+			// of app-level keys (e.g. "Line") fail.
+			var mainPage = _services.GetRequiredService<MainPage>();
+			return new Window(mainPage) { Title = "AI Map Explorer" };
 		}
 	}
 }

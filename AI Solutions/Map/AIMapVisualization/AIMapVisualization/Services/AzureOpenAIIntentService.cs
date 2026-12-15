@@ -1,5 +1,4 @@
 using System.ClientModel;
-using Azure;
 using Azure.AI.OpenAI;
 using OpenAI.Chat;
 using AIMapVisualization.Models;
@@ -11,7 +10,7 @@ namespace AIMapVisualization.Services;
 /// The model only interprets intent. It never sees the dataset and never returns locations,
 /// coordinates, distances or colors.
 /// </summary>
-public sealed class AzureOpenAIIntentService : IAIIntentService
+public sealed class AzureOpenAIIntentService : AzureBaseService, IAIIntentService
 {
 	private const string SystemPrompt = """
 		You convert a user's place-search request into JSON search instructions for a demo map of Chennai, India.
@@ -55,20 +54,20 @@ public sealed class AzureOpenAIIntentService : IAIIntentService
 		- Do not add any property that is not listed above.
 		""";
 
-	private readonly SemaphoreSlim _initLock = new(1, 1);
-	private AzureOpenAIOptions? _options;
+	private const int TimeoutSeconds = 30;
+
 	private ChatClient? _chatClient;
 
-	public async Task<string?> GetConfigurationErrorAsync(CancellationToken cancellationToken = default)
+	public Task<string?> GetConfigurationErrorAsync(CancellationToken cancellationToken = default)
 	{
 		try
 		{
-			AzureOpenAIOptions options = await GetOptionsAsync(cancellationToken);
-			return options.Validate() ?? ValidateApiVersion(options.ApiVersion);
+			GetChatClient();
+			return Task.FromResult<string?>(null);
 		}
 		catch (AIServiceException ex)
 		{
-			return ex.Message;
+			return Task.FromResult<string?>(ex.Message);
 		}
 	}
 
@@ -79,17 +78,10 @@ public sealed class AzureOpenAIIntentService : IAIIntentService
 			throw new ArgumentException("Query must not be empty.", nameof(query));
 		}
 
-		AzureOpenAIOptions options = await GetOptionsAsync(cancellationToken);
-		string? configurationError = options.Validate() ?? ValidateApiVersion(options.ApiVersion);
-		if (configurationError is not null)
-		{
-			throw new AIServiceException(configurationError);
-		}
-
-		ChatClient client = GetChatClient(options);
+		ChatClient client = GetChatClient();
 
 		using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-		timeout.CancelAfter(TimeSpan.FromSeconds(options.TimeoutSeconds));
+		timeout.CancelAfter(TimeSpan.FromSeconds(TimeoutSeconds));
 
 		string json;
 		try
@@ -107,7 +99,7 @@ public sealed class AzureOpenAIIntentService : IAIIntentService
 		}
 		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
 		{
-			throw new AIServiceException($"The AI service did not respond within {options.TimeoutSeconds} seconds. Please try again.");
+			throw new AIServiceException($"The AI service did not respond within {TimeoutSeconds} seconds. Please try again.");
 		}
 		catch (ClientResultException ex)
 		{
@@ -126,61 +118,8 @@ public sealed class AzureOpenAIIntentService : IAIIntentService
 		return SearchIntentValidator.Parse(json);
 	}
 
-	private async Task<AzureOpenAIOptions> GetOptionsAsync(CancellationToken cancellationToken)
-	{
-		if (_options is not null)
-		{
-			return _options;
-		}
-
-		await _initLock.WaitAsync(cancellationToken);
-		try
-		{
-			return _options ??= await AzureOpenAIOptions.LoadAsync();
-		}
-		finally
-		{
-			_initLock.Release();
-		}
-	}
-
-	private ChatClient GetChatClient(AzureOpenAIOptions options)
-	{
-		if (_chatClient is not null)
-		{
-			return _chatClient;
-		}
-
-		var clientOptions = string.IsNullOrEmpty(options.ApiVersion)
-			? new AzureOpenAIClientOptions()
-			: new AzureOpenAIClientOptions(FindServiceVersion(options.ApiVersion)!.Value);
-
-		var azureClient = new AzureOpenAIClient(new Uri(options.Endpoint), new AzureKeyCredential(options.ApiKey), clientOptions);
-		return _chatClient = azureClient.GetChatClient(options.DeploymentName);
-	}
-
-	private static string? ValidateApiVersion(string apiVersion) =>
-		string.IsNullOrEmpty(apiVersion) || FindServiceVersion(apiVersion) is not null
-			? null
-			: $"API version '{apiVersion}' is not supported by the installed Azure OpenAI SDK. Leave it empty to use the SDK default.";
-
-	/// <summary>Maps text such as "2024-10-21" or "2024-12-01-preview" to the SDK enum.</summary>
-	private static AzureOpenAIClientOptions.ServiceVersion? FindServiceVersion(string apiVersion)
-	{
-		string wanted = Normalize(apiVersion);
-		foreach (AzureOpenAIClientOptions.ServiceVersion version in Enum.GetValues<AzureOpenAIClientOptions.ServiceVersion>())
-		{
-			if (Normalize(version.ToString()) == wanted)
-			{
-				return version;
-			}
-		}
-
-		return null;
-
-		static string Normalize(string value) =>
-			value.TrimStart('V', 'v').Replace("-", "").Replace("_", "").ToLowerInvariant();
-	}
+	private ChatClient GetChatClient() =>
+		_chatClient ??= CreateClient().GetChatClient(DeploymentName);
 
 	private static string DescribeHttpFailure(int status) => status switch
 	{
