@@ -21,6 +21,12 @@ public partial class ConflictDetectorViewModel : ObservableObject
     private bool isBusy;
 
     [ObservableProperty]
+    private bool isDetecting;
+
+    [ObservableProperty]
+    private bool isLoadingData;
+
+    [ObservableProperty]
     private bool showConflicts;
 
     [ObservableProperty]
@@ -91,12 +97,21 @@ public partial class ConflictDetectorViewModel : ObservableObject
     [RelayCommand]
     private void LoadSample()
     {
-        ApplyImport(SampleRequirements.Build(), skipped: 0, source: "sample");
+        IsLoadingData = true;
+        try
+        {
+            ApplyImport(SampleRequirements.Build(), skipped: 0, source: "sample");
+        }
+        finally
+        {
+            IsLoadingData = false;
+        }
     }
 
     [RelayCommand]
     private async Task ImportFileAsync()
     {
+        IsLoadingData = true;
         try
         {
             var result = await FilePicker.Default.PickAsync(new PickOptions
@@ -125,6 +140,10 @@ public partial class ConflictDetectorViewModel : ObservableObject
         catch (Exception ex)
         {
             StatusMessage = "Import failed: " + ex.Message;
+        }
+        finally
+        {
+            IsLoadingData = false;
         }
     }
 
@@ -159,6 +178,7 @@ public partial class ConflictDetectorViewModel : ObservableObject
         try
         {
             IsBusy = true;
+            IsDetecting = true;
             AnalysisState = AnalysisState.Running;
             LastError = string.Empty;
             StatusMessage = "Detecting conflicts…";
@@ -179,6 +199,7 @@ public partial class ConflictDetectorViewModel : ObservableObject
         }
         finally
         {
+            IsDetecting = false;
             IsBusy = false;
         }
     }

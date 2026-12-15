@@ -10,7 +10,11 @@
              BackgroundColor="#F1F5F9">
 
     <Grid>
-        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Padding="24,20" RowSpacing="16">
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto"
+              Padding="32,24"
+              RowSpacing="20"
+              MaximumWidthRequest="1040"
+              HorizontalOptions="Center">
 
             <!-- Header -->
             <VerticalStackLayout Spacing="4">
@@ -24,7 +28,10 @@
             </VerticalStackLayout>
 
             <!-- Actions -->
-            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <Grid Grid.Row="1"
+                  ColumnDefinitions="*,Auto"
+                  ColumnSpacing="12"
+                  IsVisible="{Binding IsLoadingData, Converter={StaticResource InverseBool}}">
                 <HorizontalStackLayout Spacing="8">
                     <Button Text="Load sample"
                             Command="{Binding LoadSampleCommand}"
@@ -257,6 +264,7 @@
 
             <!-- Status footer -->
             <Border Grid.Row="4"
+                    IsVisible="{Binding IsDetecting, Converter={StaticResource InverseBool}}"
                     BackgroundColor="White"
                     Stroke="#E2E8F0"
                     StrokeShape="RoundRectangle 10"
