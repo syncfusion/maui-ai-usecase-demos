@@ -9,3 +9,6 @@ obj/
 
 # OS-generated files
 .DS_Store
+
+# Developer-managed Azure OpenAI settings (never commit)
+Resources/Raw/appsettings.local.json
