@@ -1,5 +1,4 @@
 using ConflictDetector.Models;
-using Syncfusion.Maui.DataGrid;
 
 namespace ConflictDetector;
 
@@ -18,9 +17,12 @@ public partial class MainPage : ContentPage
         ContentRoot.WidthRequest = Math.Min(MaxContentWidth, width);
     }
 
-    private void OnConflictCellTapped(object? sender, DataGridCellTappedEventArgs e)
+    private void OnConflictSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (BindingContext is ViewModels.ConflictDetectorViewModel viewModel && e.RowData is ConflictPairRow row)
+        if (sender is CollectionView list)
+            list.SelectedItem = null;
+
+        if (BindingContext is ViewModels.ConflictDetectorViewModel viewModel && e.CurrentSelection.FirstOrDefault() is ConflictPairRow row)
             viewModel.SelectPairCommand.Execute(row);
     }
 }

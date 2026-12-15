@@ -195,27 +195,29 @@
                                BackgroundColor="White"
                                TextColor="#0F172A" />
 
-                    <syncfusion:SfDataGrid Grid.Row="2"
-                                           ItemsSource="{Binding VisiblePairs}"
-                                           AutoGenerateColumnsMode="None"
-                                           SelectionMode="Single"
-                                           ColumnWidthMode="Fill"
-                                           RowHeight="56"
-                                           CellTapped="OnConflictCellTapped">
-                        <syncfusion:SfDataGrid.DefaultStyle>
-                            <syncfusion:DataGridStyle HeaderRowBackground="#F8FAFC"
-                                                      RowBackground="White"
-                                                      GridLineColor="#E2E8F0" />
-                        </syncfusion:SfDataGrid.DefaultStyle>
-                        <syncfusion:SfDataGrid.Columns>
-                            <syncfusion:DataGridTemplateColumn HeaderText="Requirement pair" Width="200">
-                                <syncfusion:DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate x:DataType="models:ConflictPairRow">
+                    <CollectionView Grid.Row="2"
+                                    ItemsSource="{Binding VisiblePairs}"
+                                    SelectionMode="Single"
+                                    ItemsLayout="VerticalList"
+                                    Margin="20,0,20,20"
+                                    SelectionChanged="OnConflictSelectionChanged">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:ConflictPairRow">
+                                <Border BackgroundColor="White"
+                                        Stroke="#FECACA"
+                                        StrokeThickness="1"
+                                        StrokeShape="RoundRectangle 12"
+                                        Padding="18,16"
+                                        Margin="0,0,0,12">
+                                    <Grid ColumnDefinitions="*,Auto,Auto"
+                                          RowDefinitions="Auto,Auto"
+                                          ColumnSpacing="16"
+                                          RowSpacing="10">
                                         <Label FontFamily="OpenSansSemibold"
-                                               FontSize="14"
+                                               FontSize="16"
                                                TextColor="#0F172A"
-                                               VerticalTextAlignment="Center"
-                                               Padding="12,0">
+                                               LineBreakMode="WordWrap"
+                                               VerticalTextAlignment="Center">
                                             <Label.Text>
                                                 <MultiBinding StringFormat="{}{0} · {1}">
                                                     <Binding Path="ReqA" />
@@ -223,40 +225,33 @@
                                                 </MultiBinding>
                                             </Label.Text>
                                         </Label>
-                                    </DataTemplate>
-                                </syncfusion:DataGridTemplateColumn.CellTemplate>
-                            </syncfusion:DataGridTemplateColumn>
-                            <syncfusion:DataGridTextColumn MappingName="Explanation" HeaderText="Conflict" />
-                            <syncfusion:DataGridTemplateColumn HeaderText="Status" Width="140">
-                                <syncfusion:DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate x:DataType="models:ConflictPairRow">
-                                        <Border BackgroundColor="#FEE2E2"
+                                        <Border Grid.Column="1"
+                                                BackgroundColor="#FEE2E2"
                                                 Stroke="Transparent"
                                                 StrokeShape="RoundRectangle 12"
                                                 Padding="10,4"
-                                                HorizontalOptions="Start"
                                                 VerticalOptions="Center">
                                             <Label Text="{Binding Status}"
                                                    FontFamily="OpenSansSemibold"
                                                    FontSize="12"
                                                    TextColor="#DC2626" />
                                         </Border>
-                                    </DataTemplate>
-                                </syncfusion:DataGridTemplateColumn.CellTemplate>
-                            </syncfusion:DataGridTemplateColumn>
-                            <syncfusion:DataGridTemplateColumn HeaderText="" Width="48">
-                                <syncfusion:DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <Label Text="›"
-                                               FontSize="20"
+                                        <Label Grid.Column="2"
+                                               Text="›"
+                                               FontSize="22"
                                                TextColor="#94A3B8"
-                                               HorizontalOptions="Center"
                                                VerticalTextAlignment="Center" />
-                                    </DataTemplate>
-                                </syncfusion:DataGridTemplateColumn.CellTemplate>
-                            </syncfusion:DataGridTemplateColumn>
-                        </syncfusion:SfDataGrid.Columns>
-                    </syncfusion:SfDataGrid>
+                                        <Label Grid.Row="1"
+                                               Grid.ColumnSpan="3"
+                                               Text="{Binding Explanation}"
+                                               FontSize="14"
+                                               TextColor="#475569"
+                                               LineBreakMode="WordWrap" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
                 </Grid>
             </Border>
 
