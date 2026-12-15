@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:core="clr-namespace:Syncfusion.Maui.Core;assembly=Syncfusion.Maui.Core"
+             xmlns:buttons="clr-namespace:Syncfusion.Maui.Buttons;assembly=Syncfusion.Maui.Buttons"
+             xmlns:listview="clr-namespace:Syncfusion.Maui.ListView;assembly=Syncfusion.Maui.ListView"
              xmlns:syncfusion="clr-namespace:Syncfusion.Maui.DataGrid;assembly=Syncfusion.Maui.DataGrid"
              xmlns:vm="clr-namespace:ConflictDetector.ViewModels"
              xmlns:models="clr-namespace:ConflictDetector.Models"
@@ -8,6 +11,31 @@
              x:DataType="vm:ConflictDetectorViewModel"
              Title="Requirement Conflict Detector"
              BackgroundColor="#F1F5F9">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Style x:Key="SecondaryButton" TargetType="buttons:SfButton">
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="TextColor" Value="#0F172A" />
+                <Setter Property="Stroke" Value="#E2E8F0" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="Padding" Value="14,10" />
+                <Setter Property="MinimumHeightRequest" Value="44" />
+            </Style>
+            <Style x:Key="PrimaryButton" TargetType="buttons:SfButton">
+                <Setter Property="BackgroundColor" Value="#4F46E5" />
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="FontFamily" Value="OpenSansSemibold" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="Padding" Value="14,10" />
+                <Setter Property="MinimumHeightRequest" Value="44" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
 
     <Grid>
         <Grid x:Name="ContentRoot"
@@ -33,25 +61,17 @@
                   ColumnSpacing="12"
                   IsVisible="{Binding IsLoadingData, Converter={StaticResource InverseBool}}">
                 <HorizontalStackLayout Spacing="8" IsVisible="{Binding ShowDataActions}">
-                    <Button Text="Load sample"
-                            Command="{Binding LoadSampleCommand}"
-                            BackgroundColor="White"
-                            TextColor="#0F172A"
-                            BorderColor="#E2E8F0"
-                            BorderWidth="1" />
-                    <Button Text="Import"
-                            Command="{Binding ImportFileCommand}"
-                            BackgroundColor="White"
-                            TextColor="#0F172A"
-                            BorderColor="#E2E8F0"
-                            BorderWidth="1" />
+                    <buttons:SfButton Text="Load sample"
+                                      Style="{StaticResource SecondaryButton}"
+                                      Command="{Binding LoadSampleCommand}" />
+                    <buttons:SfButton Text="Import"
+                                      Style="{StaticResource SecondaryButton}"
+                                      Command="{Binding ImportFileCommand}" />
                 </HorizontalStackLayout>
-                <Button Grid.Column="1"
-                        Text="✦ Detect conflicts"
-                        Command="{Binding DetectConflictsCommand}"
-                        BackgroundColor="#4F46E5"
-                        TextColor="White"
-                        FontFamily="OpenSansSemibold" />
+                <buttons:SfButton Grid.Column="1"
+                                  Text="✦ Detect conflicts"
+                                  Style="{StaticResource PrimaryButton}"
+                                  Command="{Binding DetectConflictsCommand}" />
             </Grid>
 
             <!-- Summary cards -->
@@ -117,17 +137,12 @@
                            TextColor="#64748B"
                            HorizontalTextAlignment="Center" />
                     <HorizontalStackLayout Spacing="12" HorizontalOptions="Center" Margin="0,8,0,0">
-                        <Button Text="Import requirements"
-                                Command="{Binding ImportFileCommand}"
-                                BackgroundColor="#4F46E5"
-                                TextColor="White"
-                                FontFamily="OpenSansSemibold" />
-                        <Button Text="Try sample data"
-                                Command="{Binding LoadSampleCommand}"
-                                BackgroundColor="White"
-                                TextColor="#0F172A"
-                                BorderColor="#E2E8F0"
-                                BorderWidth="1" />
+                        <buttons:SfButton Text="Import requirements"
+                                          Style="{StaticResource PrimaryButton}"
+                                          Command="{Binding ImportFileCommand}" />
+                        <buttons:SfButton Text="Try sample data"
+                                          Style="{StaticResource SecondaryButton}"
+                                          Command="{Binding LoadSampleCommand}" />
                     </HorizontalStackLayout>
                 </VerticalStackLayout>
             </Border>
@@ -178,14 +193,11 @@
                                FontSize="16"
                                TextColor="#0F172A"
                                VerticalOptions="Center" />
-                        <Button Grid.Column="1"
-                                Text="Export report"
-                                Command="{Binding ExportReportCommand}"
-                                BackgroundColor="White"
-                                TextColor="#0F172A"
-                                BorderColor="#E2E8F0"
-                                BorderWidth="1"
-                                FontSize="13" />
+                        <buttons:SfButton Grid.Column="1"
+                                          Text="Export report"
+                                          Style="{StaticResource SecondaryButton}"
+                                          FontSize="13"
+                                          Command="{Binding ExportReportCommand}" />
                     </Grid>
 
                     <SearchBar Grid.Row="1"
@@ -195,20 +207,22 @@
                                BackgroundColor="White"
                                TextColor="#0F172A" />
 
-                    <CollectionView Grid.Row="2"
-                                    ItemsSource="{Binding VisiblePairs}"
-                                    SelectionMode="Single"
-                                    ItemsLayout="VerticalList"
-                                    Margin="20,0,20,20"
-                                    SelectionChanged="OnConflictSelectionChanged">
-                        <CollectionView.ItemTemplate>
+                    <listview:SfListView x:Name="ConflictList"
+                                         Grid.Row="2"
+                                         ItemsSource="{Binding VisiblePairs}"
+                                         SelectionMode="Single"
+                                         AutoFitMode="Height"
+                                         ScrollBarVisibility="Never"
+                                         ItemSpacing="0,0,0,12"
+                                         Margin="20,0,20,20"
+                                         BackgroundColor="Transparent">
+                        <listview:SfListView.ItemTemplate>
                             <DataTemplate x:DataType="models:ConflictPairRow">
                                 <Border BackgroundColor="White"
                                         Stroke="#FECACA"
                                         StrokeThickness="1"
                                         StrokeShape="RoundRectangle 12"
-                                        Padding="18,16"
-                                        Margin="0,0,0,12">
+                                        Padding="18,16">
                                     <Grid ColumnDefinitions="*,Auto,Auto"
                                           RowDefinitions="Auto,Auto"
                                           ColumnSpacing="16"
@@ -250,8 +264,8 @@
                                     </Grid>
                                 </Border>
                             </DataTemplate>
-                        </CollectionView.ItemTemplate>
-                    </CollectionView>
+                        </listview:SfListView.ItemTemplate>
+                    </listview:SfListView>
                 </Grid>
             </Border>
 
@@ -269,7 +283,7 @@
             </Border>
         </Grid>
 
-        <!-- Conflict details popup: opens when a conflict row is tapped -->
+        <!-- Conflict details popup: opens when a conflict card is tapped -->
         <Grid BackgroundColor="#990F172A"
               Padding="24"
               IsVisible="{Binding SelectedPair, Converter={StaticResource NotNull}}">
@@ -287,15 +301,17 @@
                                FontSize="18"
                                TextColor="#0F172A"
                                VerticalOptions="Center" />
-                        <Button Grid.Column="1"
-                                Text="✕"
-                                Command="{Binding CloseDetailsCommand}"
-                                BackgroundColor="Transparent"
-                                TextColor="#64748B"
-                                FontSize="16"
-                                Padding="8"
-                                MinimumWidthRequest="36"
-                                MinimumHeightRequest="36" />
+                        <buttons:SfButton Grid.Column="1"
+                                          Text="✕"
+                                          BackgroundColor="Transparent"
+                                          TextColor="#64748B"
+                                          StrokeThickness="0"
+                                          CornerRadius="18"
+                                          FontSize="16"
+                                          Padding="8"
+                                          MinimumWidthRequest="36"
+                                          MinimumHeightRequest="36"
+                                          Command="{Binding CloseDetailsCommand}" />
                     </Grid>
 
                     <Border BackgroundColor="#FEE2E2"
@@ -361,11 +377,12 @@
                     HorizontalOptions="Center"
                     VerticalOptions="Center">
                 <VerticalStackLayout Spacing="16" HorizontalOptions="Center">
-                    <ActivityIndicator IsRunning="{Binding IsBusy}"
-                                       Color="#3B5BDB"
-                                       WidthRequest="44"
-                                       HeightRequest="44"
-                                       HorizontalOptions="Center" />
+                    <core:SfBusyIndicator IsRunning="{Binding IsBusy}"
+                                          AnimationType="CircularMaterial"
+                                          IndicatorColor="#3B5BDB"
+                                          WidthRequest="44"
+                                          HeightRequest="44"
+                                          HorizontalOptions="Center" />
                     <Label Text="{Binding StatusMessage}"
                            FontSize="14"
                            TextColor="#0F172A"

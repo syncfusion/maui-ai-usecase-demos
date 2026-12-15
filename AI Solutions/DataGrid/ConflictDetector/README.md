@@ -58,11 +58,13 @@ The sample does not call any other AI service. Any chat model deployment that su
 ## Syncfusion Controls Used
 
 - **SfDataGrid (Syncfusion.Maui.DataGrid):** shows the requirements table.
-- **CollectionView:** shows the detected conflicts as cards, so each explanation wraps in full.
+- **SfListView (Syncfusion.Maui.ListView):** shows the detected conflicts as cards, so each explanation wraps in full. The vertical scrollbar is hidden.
+- **SfButton (Syncfusion.Maui.Buttons):** all action buttons.
+- **SfBusyIndicator (Syncfusion.Maui.Core):** the progress indicator while detection or export runs.
 - **Syncfusion.XlsIO.Net.Core:** creates the Excel report. This is a library, not a UI control.
 - **Syncfusion.Pdf.Net.Core:** creates the PDF report. This is a library, not a UI control.
 
-The rest of the interface uses standard .NET MAUI controls, such as `SearchBar`, `Border`, `Button`, and `ActivityIndicator`.
+The search box, cards, and labels use standard .NET MAUI controls, because Syncfusion does not provide a replacement for them in this sample.
 
 ## Getting Started
 

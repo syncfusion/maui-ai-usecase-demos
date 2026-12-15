@@ -1,4 +1,5 @@
 using ConflictDetector.Models;
+using ConflictDetector.ViewModels;
 
 namespace ConflictDetector;
 
@@ -9,20 +10,18 @@ public partial class MainPage : ContentPage
     public MainPage()
     {
         InitializeComponent();
+        ConflictList.SelectionChanged += (_, e) =>
+        {
+            ConflictList.SelectedItem = null;
+
+            if (BindingContext is ConflictDetectorViewModel viewModel && e.AddedItems.FirstOrDefault() is ConflictPairRow row)
+                viewModel.SelectPairCommand.Execute(row);
+        };
     }
 
     protected override void OnSizeAllocated(double width, double height)
     {
         base.OnSizeAllocated(width, height);
         ContentRoot.WidthRequest = Math.Min(MaxContentWidth, width);
-    }
-
-    private void OnConflictSelectionChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        if (sender is CollectionView list)
-            list.SelectedItem = null;
-
-        if (BindingContext is ViewModels.ConflictDetectorViewModel viewModel && e.CurrentSelection.FirstOrDefault() is ConflictPairRow row)
-            viewModel.SelectPairCommand.Execute(row);
     }
 }
