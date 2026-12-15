@@ -95,11 +95,12 @@ public partial class ConflictDetectorViewModel : ObservableObject
     partial void OnSearchTextChanged(string value) => ApplyFilter();
 
     [RelayCommand]
-    private void LoadSample()
+    private async Task LoadSampleAsync()
     {
         IsLoadingData = true;
         try
         {
+            await Task.Yield();
             ApplyImport(SampleRequirements.Build(), skipped: 0, source: "sample");
         }
         finally

@@ -93,8 +93,6 @@
                     Stroke="#E2E8F0"
                     StrokeShape="RoundRectangle 16"
                     Padding="32"
-                    MaximumWidthRequest="560"
-                    HorizontalOptions="Center"
                     VerticalOptions="Center">
                 <VerticalStackLayout Spacing="12" HorizontalOptions="Center">
                     <Border BackgroundColor="#F8FAFC"
