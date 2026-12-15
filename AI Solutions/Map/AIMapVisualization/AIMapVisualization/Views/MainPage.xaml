@@ -8,7 +8,7 @@
              x:Class="AIMapVisualization.Views.MainPage"
              x:DataType="vm:MainViewModel"
              Title="AI Map Explorer"
-             BackgroundColor="{StaticResource Surface}">
+             BackgroundColor="{DynamicResource Surface}">
 
     <ContentPage.Resources>
         <ResourceDictionary>
@@ -16,16 +16,17 @@
 
             <Style x:Key="PillBorder" TargetType="Border">
                 <Setter Property="StrokeShape" Value="RoundRectangle 14" />
-                <Setter Property="Stroke" Value="{StaticResource Line}" />
+                <Setter Property="Stroke" Value="{DynamicResource Line}" />
                 <Setter Property="StrokeThickness" Value="1" />
-                <Setter Property="BackgroundColor" Value="{StaticResource Card}" />
+                <Setter Property="BackgroundColor" Value="{DynamicResource Card}" />
                 <Setter Property="Padding" Value="10,4" />
             </Style>
 
             <Style x:Key="ChipButton" TargetType="Button">
-                <Setter Property="BackgroundColor" Value="{StaticResource Card}" />
-                <Setter Property="TextColor" Value="{StaticResource TextStrong}" />
-                <Setter Property="BorderColor" Value="{StaticResource Line}" />
+                <Setter Property="BackgroundColor" Value="{DynamicResource Card}" />
+                <Setter Property="TextColor" Value="{DynamicResource TextStrong}" />
+				<Setter Property="BorderColor"
+						Value="{DynamicResource Line}" />
                 <Setter Property="BorderWidth" Value="1" />
                 <Setter Property="CornerRadius" Value="16" />
                 <Setter Property="FontSize" Value="12" />
@@ -42,13 +43,13 @@
                       SemanticProperties.Description="{Binding Name}">
                     <Ellipse WidthRequest="52" HeightRequest="52"
                              HorizontalOptions="Center" VerticalOptions="Center"
-                             Fill="#334F46E5" Stroke="{StaticResource Accent}" StrokeThickness="2"
+                             Fill="#334F46E5" Stroke="{DynamicResource Accent}" StrokeThickness="2"
                              IsVisible="{Binding IsSelected}" />
                     <Border WidthRequest="32" HeightRequest="32"
                             HorizontalOptions="Center" VerticalOptions="Center"
                             StrokeShape="RoundRectangle 16"
                             Stroke="White" StrokeThickness="2"
-                            BackgroundColor="{Binding FillColor, Converter={StaticResource HexColor}}">
+                            BackgroundColor="{Binding FillColor, Converter={DynamicResource HexColor}}">
                         <Border.Triggers>
                             <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
                                 <Setter Property="Scale" Value="1.25" />
@@ -61,10 +62,10 @@
                             HorizontalOptions="End" VerticalOptions="End"
                             Margin="0,0,4,4" Padding="3,0" MinimumWidthRequest="14" HeightRequest="14"
                             StrokeShape="RoundRectangle 7" StrokeThickness="1.5"
-                            Stroke="{Binding FillColor, Converter={StaticResource HexColor}}"
+                            Stroke="{Binding FillColor, Converter={DynamicResource HexColor}}"
                             BackgroundColor="White">
                         <Label Text="{Binding Code}" FontSize="8" FontFamily="OpenSansSemibold"
-                               TextColor="{Binding TextColor, Converter={StaticResource HexColor}}"
+                               TextColor="{Binding TextColor, Converter={DynamicResource HexColor}}"
                                HorizontalOptions="Center" VerticalOptions="Center" />
                     </Border>
                 </Grid>
@@ -75,26 +76,26 @@
     <Grid x:Name="Root" RowDefinitions="Auto,*" SafeAreaEdges="Container">
 
         <!-- Header -->
-        <Border Grid.Row="0" StrokeThickness="0" BackgroundColor="{StaticResource Card}" Padding="16,10">
+        <Border Grid.Row="0" StrokeThickness="0" BackgroundColor="{DynamicResource Card}" Padding="16,10">
             <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
                 <Border Grid.Column="0" WidthRequest="32" HeightRequest="32"
                         StrokeShape="RoundRectangle 8" StrokeThickness="0"
-                        BackgroundColor="{StaticResource Accent}">
+                        BackgroundColor="{DynamicResource Accent}">
                     <Label Text="&#x25CE;" TextColor="White" FontSize="16"
                            HorizontalOptions="Center" VerticalOptions="Center" />
                 </Border>
                 <Label Grid.Column="1" Text="AI Map Explorer"
                        FontFamily="OpenSansSemibold" FontSize="18"
-                       TextColor="{StaticResource TextStrong}" VerticalOptions="Center"
+                       TextColor="{DynamicResource TextStrong}" VerticalOptions="Center"
                        SemanticProperties.HeadingLevel="Level1" />
-                <Border Grid.Column="2" Style="{StaticResource PillBorder}" VerticalOptions="Center">
+                <Border Grid.Column="2" Style="{DynamicResource PillBorder}" VerticalOptions="Center">
                     <Label Text="&#x1F4CD; Chennai" FontSize="12" FontFamily="OpenSansSemibold"
-                           TextColor="{StaticResource TextStrong}" />
+                           TextColor="{DynamicResource TextStrong}" />
                 </Border>
-                <Border Grid.Column="3" Style="{StaticResource PillBorder}" VerticalOptions="Center"
-                        BackgroundColor="{StaticResource AccentTint}" Stroke="{StaticResource AccentBorder}">
+                <Border Grid.Column="3" Style="{DynamicResource PillBorder}" VerticalOptions="Center"
+                        BackgroundColor="{DynamicResource AccentTint}" Stroke="{DynamicResource AccentBorder}">
                     <Label Text="{Binding AiStatusText, StringFormat='&#x2726; {0}'}" FontSize="12" FontFamily="OpenSansSemibold"
-                           TextColor="{StaticResource Accent}" />
+                           TextColor="{DynamicResource Accent}" />
                 </Border>
             </Grid>
         </Border>
@@ -127,63 +128,64 @@
 
             <!-- Search section -->
             <VerticalStackLayout x:Name="SearchSection" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
-                                 Padding="16,14,16,8" Spacing="10" BackgroundColor="{StaticResource Surface}">
+                                 Padding="16,14,16,8" Spacing="10" BackgroundColor="{DynamicResource Surface}">
                 <VerticalStackLayout Spacing="2">
                     <Label Text="Explore Places with AI" FontFamily="OpenSansSemibold" FontSize="20"
-                           TextColor="{StaticResource TextStrong}"
+                           TextColor="{DynamicResource TextStrong}"
                            SemanticProperties.HeadingLevel="Level2" />
                     <Label Text="Discover and visualize places using natural language."
-                           FontSize="12" TextColor="{StaticResource TextMuted}" />
+                           FontSize="12" TextColor="{DynamicResource TextMuted}" />
                 </VerticalStackLayout>
 
-                <Border StrokeShape="RoundRectangle 12" Stroke="{StaticResource Line}" StrokeThickness="1"
-                        BackgroundColor="{StaticResource Card}" Padding="12,2,4,2">
+				<Border StrokeShape="RoundRectangle 12"
+						Stroke="{DynamicResource Line}" StrokeThickness="1"
+                        BackgroundColor="{DynamicResource Card}" Padding="12,2,4,2">
                     <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
                         <Label Grid.Column="0" Text="&#x1F50D;" FontSize="14" VerticalOptions="Center" />
                         <Entry Grid.Column="1" Text="{Binding SearchText}"
                                Placeholder="Search places naturally..."
                                ReturnType="Search" ReturnCommand="{Binding SearchCommand}"
-                               FontSize="14" TextColor="{StaticResource TextStrong}"
-                               PlaceholderColor="{StaticResource TextMuted}"
+                               FontSize="14" TextColor="{DynamicResource TextStrong}"
+                               PlaceholderColor="{DynamicResource TextMuted}"
                                BackgroundColor="Transparent" VerticalOptions="Center"
                                SemanticProperties.Description="Search places" />
                         <ActivityIndicator Grid.Column="2" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
-                                           Color="{StaticResource Accent}" WidthRequest="22" HeightRequest="22"
+                                           Color="{DynamicResource Accent}" WidthRequest="22" HeightRequest="22"
                                            VerticalOptions="Center" />
                         <Button Grid.Column="3" Text="Search" Command="{Binding SearchCommand}"
-                                BackgroundColor="{StaticResource Accent}" TextColor="White"
+                                BackgroundColor="{DynamicResource Accent}" TextColor="White"
                                 CornerRadius="8" FontSize="13" FontFamily="OpenSansSemibold"
                                 HeightRequest="36" MinimumHeightRequest="36" Padding="16,0" VerticalOptions="Center" />
                     </Grid>
                 </Border>
 
                 <FlexLayout Wrap="Wrap" Direction="Row">
-                    <Button Style="{StaticResource ChipButton}"
+                    <Button Style="{DynamicResource ChipButton}"
                             Text="{Binding SuggestedQueries[0].Label}"
                             Command="{Binding SearchSuggestionCommand}"
                             CommandParameter="{Binding SuggestedQueries[0]}" />
-                    <Button Style="{StaticResource ChipButton}"
+                    <Button Style="{DynamicResource ChipButton}"
                             Text="{Binding SuggestedQueries[1].Label}"
                             Command="{Binding SearchSuggestionCommand}"
                             CommandParameter="{Binding SuggestedQueries[1]}" />
-                    <Button Style="{StaticResource ChipButton}"
+                    <Button Style="{DynamicResource ChipButton}"
                             Text="{Binding SuggestedQueries[2].Label}"
                             Command="{Binding SearchSuggestionCommand}"
                             CommandParameter="{Binding SuggestedQueries[2]}" />
                 </FlexLayout>
 
                 <Border IsVisible="{Binding HasStatus}" StrokeShape="RoundRectangle 8" StrokeThickness="0"
-                        Padding="10,8" BackgroundColor="{StaticResource InfoTint}"
+                        Padding="10,8" BackgroundColor="{DynamicResource InfoTint}"
                         SemanticProperties.Description="Search status">
                     <Border.Triggers>
                         <DataTrigger TargetType="Border" Binding="{Binding IsStatusError}" Value="True">
-                            <Setter Property="BackgroundColor" Value="{StaticResource ErrorTint}" />
+                            <Setter Property="BackgroundColor" Value="{DynamicResource ErrorTint}" />
                         </DataTrigger>
                     </Border.Triggers>
-                    <Label Text="{Binding StatusMessage}" FontSize="12" TextColor="{StaticResource InfoText}">
+                    <Label Text="{Binding StatusMessage}" FontSize="12" TextColor="{DynamicResource InfoText}">
                         <Label.Triggers>
                             <DataTrigger TargetType="Label" Binding="{Binding IsStatusError}" Value="True">
-                                <Setter Property="TextColor" Value="{StaticResource ErrorText}" />
+                                <Setter Property="TextColor" Value="{DynamicResource ErrorText}" />
                             </DataTrigger>
                         </Label.Triggers>
                     </Label>
@@ -199,7 +201,7 @@
                                           CanCacheTiles="True"
                                           LatLngBounds="{Binding Viewport}"
                                           Markers="{Binding Markers}"
-                                          MarkerTemplate="{StaticResource MarkerTemplate}"
+                                          MarkerTemplate="{DynamicResource MarkerTemplate}"
                                           MarkerSelectedCommand="{Binding SelectMarkerCommand}">
                             <map:MapTileLayer.Center>
                                 <map:MapLatLng Latitude="13.0827" Longitude="80.2707" />
@@ -217,26 +219,26 @@
                     <Border x:DataType="models:LocationResultModel"
                             BindingContext="{Binding SelectedResult}"
                             Padding="12,10" StrokeShape="RoundRectangle 12"
-                            Stroke="{StaticResource Accent}" StrokeThickness="1.5"
-                            BackgroundColor="{StaticResource Card}"
+                            Stroke="{DynamicResource Accent}" StrokeThickness="1.5"
+                            BackgroundColor="{DynamicResource Card}"
                             SemanticProperties.Description="Selected location details">
                         <VerticalStackLayout Spacing="3">
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                                 <Border Grid.Column="0" StrokeThickness="0" StrokeShape="RoundRectangle 8"
                                         MinimumWidthRequest="16" HeightRequest="16" Padding="3,0"
-                                        BackgroundColor="{Binding AccentColor, Converter={StaticResource HexColor}}"
+                                        BackgroundColor="{Binding AccentColor, Converter={DynamicResource HexColor}}"
                                         VerticalOptions="Center">
                                     <Label Text="{Binding ClassificationCode}" FontSize="8" FontFamily="OpenSansSemibold"
                                            TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
                                 </Border>
                                 <Label Grid.Column="1" Text="{Binding Name}" FontSize="14" FontFamily="OpenSansSemibold"
-                                       TextColor="{StaticResource TextStrong}" LineBreakMode="TailTruncation" />
+                                       TextColor="{DynamicResource TextStrong}" LineBreakMode="TailTruncation" />
                             </Grid>
-                            <Label Text="{Binding CategoryText}" FontSize="11" TextColor="{StaticResource TextMuted}" />
-                            <Label Text="{Binding SummaryText}" FontSize="12" TextColor="{StaticResource TextStrong}" />
+                            <Label Text="{Binding CategoryText}" FontSize="11" TextColor="{DynamicResource TextMuted}" />
+                            <Label Text="{Binding SummaryText}" FontSize="12" TextColor="{DynamicResource TextStrong}" />
                             <Label Text="{Binding ClassificationText}" IsVisible="{Binding HasClassification}"
                                    FontSize="11" FontFamily="OpenSansSemibold"
-                                   TextColor="{Binding AccentTextColor, Converter={StaticResource HexColor}}" />
+                                   TextColor="{Binding AccentTextColor, Converter={DynamicResource HexColor}}" />
                         </VerticalStackLayout>
                     </Border>
                 </Grid>
@@ -245,30 +247,30 @@
                 <Button Text="&#x2316;" Command="{Binding FitToResultsCommand}"
                         HorizontalOptions="End" VerticalOptions="Start" Margin="12"
                         WidthRequest="40" HeightRequest="40" Padding="0" CornerRadius="20"
-                        BackgroundColor="{StaticResource Card}" TextColor="{StaticResource Accent}"
-                        BorderColor="{StaticResource Line}" BorderWidth="1" FontSize="18"
+                        BackgroundColor="{DynamicResource Card}" TextColor="{DynamicResource Accent}"
+						BorderColor="{DynamicResource Line}" BorderWidth="1" FontSize="18"
                         SemanticProperties.Description="Fit map to results" />
 
                 <!-- Legend -->
                 <Border HorizontalOptions="Start" VerticalOptions="End" Margin="12,12,12,34"
                         Padding="12,8" StrokeShape="RoundRectangle 10"
-                        Stroke="{StaticResource Line}" StrokeThickness="1" BackgroundColor="{StaticResource Card}"
+                        Stroke="{DynamicResource Line}" StrokeThickness="1" BackgroundColor="{DynamicResource Card}"
                         SemanticProperties.Description="Map legend">
                     <VerticalStackLayout Spacing="4">
                         <Label Text="{Binding LegendTitle}" FontSize="9" FontFamily="OpenSansSemibold"
-                               TextColor="{StaticResource TextMuted}" />
+                               TextColor="{DynamicResource TextMuted}" />
                         <VerticalStackLayout Spacing="3" BindableLayout.ItemsSource="{Binding LegendItems}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="models:LegendItemModel">
                                     <HorizontalStackLayout Spacing="6">
                                         <Border StrokeThickness="0" StrokeShape="RoundRectangle 8"
                                                 MinimumWidthRequest="16" HeightRequest="16" Padding="3,0"
-                                                BackgroundColor="{Binding ColorHex, Converter={StaticResource HexColor}}"
+                                                BackgroundColor="{Binding ColorHex, Converter={DynamicResource HexColor}}"
                                                 VerticalOptions="Center">
                                             <Label Text="{Binding Code}" FontSize="8" FontFamily="OpenSansSemibold"
                                                    TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
                                         </Border>
-                                        <Label Text="{Binding Label}" FontSize="11" TextColor="{StaticResource TextStrong}"
+                                        <Label Text="{Binding Label}" FontSize="11" TextColor="{DynamicResource TextStrong}"
                                                VerticalOptions="Center" />
                                     </HorizontalStackLayout>
                                 </DataTemplate>
@@ -278,13 +280,13 @@
                 </Border>
 
                 <!-- Required OpenStreetMap attribution -->
-                <Label Text="&#xA9; OpenStreetMap contributors" FontSize="10" TextColor="{StaticResource TextStrong}"
+                <Label Text="&#xA9; OpenStreetMap contributors" FontSize="10" TextColor="{DynamicResource TextStrong}"
                        BackgroundColor="#CCFFFFFF" Padding="4,1"
                        HorizontalOptions="End" VerticalOptions="End" Margin="0,0,0,2" />
 
                 <!-- Loading overlay -->
                 <Grid IsVisible="{Binding IsBusy}" BackgroundColor="#66FFFFFF" InputTransparent="False">
-                    <ActivityIndicator IsRunning="{Binding IsBusy}" Color="{StaticResource Accent}"
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" Color="{DynamicResource Accent}"
                                        WidthRequest="40" HeightRequest="40"
                                        HorizontalOptions="Center" VerticalOptions="Center" />
                 </Grid>
@@ -292,18 +294,18 @@
 
             <!-- Results section -->
             <Grid x:Name="ResultsSection" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
-                  RowDefinitions="Auto,*" BackgroundColor="{StaticResource Surface}">
+                  RowDefinitions="Auto,*" BackgroundColor="{DynamicResource Surface}">
                 <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Padding="16,10,16,6" ColumnSpacing="8">
                     <VerticalStackLayout Grid.Column="0" Spacing="1">
                         <Label Text="{Binding ResultsTitle}" FontFamily="OpenSansSemibold" FontSize="15"
-                               TextColor="{StaticResource TextStrong}" LineBreakMode="TailTruncation"
+                               TextColor="{DynamicResource TextStrong}" LineBreakMode="TailTruncation"
                                SemanticProperties.HeadingLevel="Level2" />
-                        <Label Text="{Binding ResultsSubtitle}" FontSize="11" TextColor="{StaticResource TextMuted}" />
+                        <Label Text="{Binding ResultsSubtitle}" FontSize="11" TextColor="{DynamicResource TextMuted}" />
                     </VerticalStackLayout>
-                    <Border Grid.Column="1" Style="{StaticResource PillBorder}" VerticalOptions="Center"
-                            BackgroundColor="{StaticResource AccentTint}" Stroke="{StaticResource AccentBorder}">
+                    <Border Grid.Column="1" Style="{DynamicResource PillBorder}" VerticalOptions="Center"
+                            BackgroundColor="{DynamicResource AccentTint}" Stroke="{DynamicResource AccentBorder}">
                         <Label Text="{Binding SortedByText, StringFormat='&#x2726; {0}'}" FontSize="10"
-                               FontFamily="OpenSansSemibold" TextColor="{StaticResource Accent}" />
+                               FontFamily="OpenSansSemibold" TextColor="{DynamicResource Accent}" />
                     </Border>
                 </Grid>
 
@@ -314,22 +316,22 @@
                                 Margin="12,0">
                     <CollectionView.EmptyView>
                         <Label Text="No places to show." HorizontalOptions="Center" Margin="0,24"
-                               TextColor="{StaticResource TextMuted}" FontSize="13" />
+                               TextColor="{DynamicResource TextMuted}" FontSize="13" />
                     </CollectionView.EmptyView>
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="models:LocationResultModel">
                             <Border Margin="0,0,0,8" Padding="12,10" StrokeShape="RoundRectangle 12"
-                                    Stroke="{StaticResource Line}" StrokeThickness="1"
-                                    BackgroundColor="{StaticResource Card}"
+									Stroke="{DynamicResource Line}" StrokeThickness="1"
+                                    BackgroundColor="{DynamicResource Card}"
                                     SemanticProperties.Description="{Binding Name}">
                                 <VisualStateManager.VisualStateGroups>
                                     <VisualStateGroup x:Name="CommonStates">
                                         <VisualState x:Name="Normal" />
                                         <VisualState x:Name="Selected">
                                             <VisualState.Setters>
-                                                <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                                                <Setter Property="Stroke" Value="{DynamicResource Accent}" />
                                                 <Setter Property="StrokeThickness" Value="2" />
-                                                <Setter Property="BackgroundColor" Value="{StaticResource AccentTint}" />
+                                                <Setter Property="BackgroundColor" Value="{DynamicResource AccentTint}" />
                                             </VisualState.Setters>
                                         </VisualState>
                                     </VisualStateGroup>
@@ -337,29 +339,29 @@
                                 <Grid ColumnDefinitions="Auto,Auto,*,Auto" RowDefinitions="Auto,Auto,Auto"
                                       ColumnSpacing="8" RowSpacing="2">
                                     <Label Grid.Row="0" Grid.Column="0" Text="{Binding RankText}" FontSize="12"
-                                           FontFamily="OpenSansSemibold" TextColor="{StaticResource TextMuted}"
+                                           FontFamily="OpenSansSemibold" TextColor="{DynamicResource TextMuted}"
                                            VerticalOptions="Center" />
                                     <Border Grid.Row="0" Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 8"
                                             MinimumWidthRequest="16" HeightRequest="16" Padding="3,0"
-                                            BackgroundColor="{Binding AccentColor, Converter={StaticResource HexColor}}"
+                                            BackgroundColor="{Binding AccentColor, Converter={DynamicResource HexColor}}"
                                             VerticalOptions="Center">
                                         <Label Text="{Binding ClassificationCode}" FontSize="8" FontFamily="OpenSansSemibold"
                                                TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
                                     </Border>
                                     <Label Grid.Row="0" Grid.Column="2" Text="{Binding Name}" FontSize="14"
-                                           FontFamily="OpenSansSemibold" TextColor="{StaticResource TextStrong}"
+                                           FontFamily="OpenSansSemibold" TextColor="{DynamicResource TextStrong}"
                                            LineBreakMode="TailTruncation" VerticalOptions="Center" />
                                     <Border Grid.Row="0" Grid.Column="3" IsVisible="{Binding HasClassification}"
                                             StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="8,2"
-                                            BackgroundColor="{Binding AccentTintColor, Converter={StaticResource HexColor}}"
+                                            BackgroundColor="{Binding AccentTintColor, Converter={DynamicResource HexColor}}"
                                             VerticalOptions="Center">
                                         <Label Text="{Binding ClassificationText}" FontSize="10" FontFamily="OpenSansSemibold"
-                                               TextColor="{Binding AccentTextColor, Converter={StaticResource HexColor}}" />
+                                               TextColor="{Binding AccentTextColor, Converter={DynamicResource HexColor}}" />
                                     </Border>
                                     <Label Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding CategoryText}"
-                                           FontSize="11" TextColor="{StaticResource TextMuted}" />
+                                           FontSize="11" TextColor="{DynamicResource TextMuted}" />
                                     <Label Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding SummaryText}"
-                                           FontSize="12" TextColor="{StaticResource TextStrong}" />
+                                           FontSize="12" TextColor="{DynamicResource TextStrong}" />
                                 </Grid>
                             </Border>
                         </DataTemplate>
