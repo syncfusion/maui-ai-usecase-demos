@@ -14,9 +14,9 @@ public sealed class AzureOpenAIConflictAnalyzer : IConflictAnalyzer
 {
     private const int CandidateThreshold = 40;
 
-    protected string Endpoint => Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT") ?? string.Empty;
-    protected string ApiKey => Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY") ?? string.Empty;
-    protected string DeploymentName => Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT_NAME") ?? string.Empty;
+    private string Endpoint => Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT") ?? string.Empty;
+    private string ApiKey => Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY") ?? string.Empty;
+    private string DeploymentName => Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT_NAME") ?? string.Empty;
 
     private bool IsConfigured =>
         Uri.TryCreate(Endpoint, UriKind.Absolute, out _) &&
@@ -92,10 +92,36 @@ public sealed class AzureOpenAIConflictAnalyzer : IConflictAnalyzer
             throw new InvalidOperationException(
                 $"Azure OpenAI returned 404. Deployment '{DeploymentName}' was not found on this resource.", ex);
         }
+        catch (ClientResultException ex) when (ex.Status == 429)
+        {
+            throw new InvalidOperationException(
+                "Azure OpenAI is limiting requests for this deployment (HTTP 429). Wait a minute and try again.", ex);
+        }
+        catch (ClientResultException ex) when (ex.Status == 400 && IsContentFilterResponse(ex))
+        {
+            throw new InvalidOperationException(
+                "Azure OpenAI's content filter blocked the request. Review the requirement text and try again.", ex);
+        }
+        catch (ClientResultException ex)
+        {
+            throw new InvalidOperationException($"Azure OpenAI request failed with HTTP {ex.Status}.", ex);
+        }
+        catch (Exception ex) when (ex is TaskCanceledException or TimeoutException && !cancellationToken.IsCancellationRequested)
+        {
+            throw new InvalidOperationException(
+                "The Azure OpenAI request timed out. Try again, or analyze a smaller set of requirements.", ex);
+        }
+
+        if (completion.FinishReason == ChatFinishReason.ContentFilter)
+            throw new InvalidOperationException(
+                "Azure OpenAI's content filter stopped the response. Review the requirement text and try again.");
 
         var json = string.Concat(completion.Content.Select(p => p.Text ?? ""));
         if (string.IsNullOrWhiteSpace(json))
             throw new InvalidOperationException("Azure OpenAI returned an empty response.");
         return json;
     }
+
+    private static bool IsContentFilterResponse(ClientResultException ex) =>
+        ex.GetRawResponse()?.Content.ToString().Contains("content_filter", StringComparison.OrdinalIgnoreCase) == true;
 }

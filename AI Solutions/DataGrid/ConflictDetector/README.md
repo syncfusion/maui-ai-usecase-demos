@@ -4,7 +4,7 @@
 
 ![AI-Powered Requirement Conflict Detector demo](conflictdetector.gif)
 
-This recording shows an earlier version of the interface. The layout has changed since it was made, and a new recording is pending.
+This recording shows an earlier version of the interface. The layout has changed since it was made.
 
 ## Overview
 
@@ -33,19 +33,18 @@ General application features, such as importing files, searching, and exporting 
 
 - **Sample data and file import:** load built-in sample requirements, or import an `.xlsx` or `.csv` file.
 - **Requirements view:** review all loaded requirements in a data grid.
-- **Conflict detection:** run one AI analysis across the set.
-- **Conflict review:** search conflicts by ID, requirement text, or explanation. Select a row to open a details popup with both requirements, the explanation, and the suggested resolution.
-- **Report export:** save the conflict list as an Excel workbook or a PDF file in the Downloads folder.
+- **Conflict review:** search conflicts, then select a row to see both requirements, the explanation, and the suggested resolution.
+- **Report export:** save the conflicts as an Excel workbook or a PDF file. Long rows continue across PDF pages.
 
 ## AI Workflow
 
-1. **Input:** the user loads sample data or imports a file. The app keeps the requirements in memory for the current session.
-2. **Request:** when the user selects **Detect conflicts**, the app sends the requirements to an Azure OpenAI chat model. The request asks for a JSON response and uses a temperature of `0` for repeatable results.
-3. **Two-pass analysis:** for sets with more than 40 requirements, the first pass finds candidate pairs. The second pass checks only the requirements in those pairs. This keeps each request small.
-4. **Validation:** the app parses the JSON and keeps only pairs whose IDs exist in the imported set. An invalid response is reported as a failure.
-5. **Output:** the valid pairs appear in the conflict grid, with counts in the summary cards.
+1. **Input:** the user loads sample data or imports a file. Requirements stay in memory for the session.
+2. **Request:** **Detect conflicts** sends the requirements to an Azure OpenAI chat model, asking for JSON at a temperature of `0`.
+3. **Two-pass analysis:** above 40 requirements, the first pass finds candidate pairs and the second checks only those pairs.
+4. **Validation:** the app keeps only pairs whose IDs exist in the imported set. Invalid JSON is reported as a failure.
+5. **Output:** valid pairs appear in the conflict grid, with counts in the summary cards.
 
-The prompt asks the model to report each pair once, use only existing IDs, and ignore duplicates and risks.
+Azure OpenAI errors show a friendly message: 401 and 404 (key or deployment mismatch), 429 (rate limit), content filter blocks, and timeouts.
 
 ## AI Models and Services
 
@@ -60,21 +59,31 @@ The sample does not call any other AI service. Any chat model deployment that su
 - **SfDataGrid (Syncfusion.Maui.DataGrid):** shows the requirements table and the detected conflicts. Explanations wrap inside the grid rows.
 - **SfPopup (Syncfusion.Maui.Popup):** the export dialog where the user chooses PDF or Excel.
 - **SfButton (Syncfusion.Maui.Buttons):** all action buttons.
-- **SfBusyIndicator (Syncfusion.Maui.Core):** the progress indicator while detection or export runs.
-- **Syncfusion.XlsIO.Net.Core:** creates the Excel report. This is a library, not a UI control.
-- **Syncfusion.Pdf.Net.Core:** creates the PDF report. This is a library, not a UI control.
+- **SfBusyIndicator (Syncfusion.Maui.Core):** the progress indicator. The project does not reference `Syncfusion.Maui.Core` directly; it arrives as a dependency of the other Syncfusion packages.
+- **Syncfusion.XlsIO.Net.Core and Syncfusion.Pdf.Net.Core:** create the reports. These are libraries, not UI controls.
 
-The search box, cards, and labels use standard .NET MAUI controls, because Syncfusion does not provide a replacement for them in this sample.
+The search box, cards, and labels use standard .NET MAUI controls.
 
 ## Getting Started
 
 ### Prerequisites
 
-- A development environment with the .NET 10 SDK and the .NET MAUI workload for your target platform
+- The .NET 11 SDK, with the .NET MAUI workload for each platform you build
 - An Azure OpenAI resource with a chat model deployment
 - A Syncfusion license key for .NET MAUI controls. See the [Syncfusion .NET MAUI documentation](https://help.syncfusion.com/maui/introduction/overview) if the build shows a license message.
 
-The project targets Android, iOS, and Mac Catalyst. The Windows target is included when you build on Windows.
+### Target frameworks and platforms
+
+The project targets .NET 11 (`net11.0`):
+
+| Target | Minimum OS version | Status |
+|--------|--------------------|--------|
+| `net11.0-android` | Android 7.0 (API 24) | Compiled in the sandbox |
+| `net11.0-ios` | iOS 15.0 | Not built; needs macOS with Xcode |
+| `net11.0-maccatalyst` | Mac Catalyst 17.0 | Not built; needs macOS with Xcode |
+| `net11.0-windows10.0.19041.0` | Windows 10 (build 17763 or later) | Not built; needs Windows |
+
+The iOS, Mac Catalyst, and Windows targets are added only on machines that can build them. No target has been run on a device or emulator.
 
 ### Configure Azure OpenAI
 
@@ -100,14 +109,20 @@ If a variable is missing, the app shows a message when you run an analysis. Neve
 1. Select **Try sample data**, or select **Import requirements** to load an `.xlsx` or `.csv` file. An import file needs a `Requirement ID` column and a `Requirement Text` column. Other columns are ignored. Rows with an empty ID or text, and duplicate IDs, are skipped.
 2. Select **Detect conflicts**. A progress overlay shows while the analysis runs.
 3. Select a row in the conflict grid to open its details. Select **Close** to return.
-4. Select **Export report**, then choose PDF or Excel in the export dialog. The file is saved to the Downloads folder.
+4. Select **Export report**, then choose PDF or Excel in the export dialog. The app shows the file name when the report is saved.
+
+Reports are saved to:
+
+- **Android:** the app's Downloads folder in external storage.
+- **iOS and Mac Catalyst:** the app's data folder in its sandbox.
+- **Windows:** your Downloads folder.
 
 ## Responsible AI Considerations
 
 - **Privacy:** requirement text is sent to your Azure OpenAI resource. Check your organization's data policies before you use real requirements.
 - **Accuracy:** the model can miss conflicts or report false ones. Review every pair before you act on it.
-- **Security:** this sample calls Azure OpenAI from the client app, so an API key stored in the app can be extracted. For production, call the model through a secured backend and keep the key on the server.
-- **Human oversight:** the suggested resolutions are starting points for stakeholder discussion, not decisions. People make the final call.
+- **Security:** this sample calls Azure OpenAI from the client app, so the key can be extracted. Production apps should call the model through a secured backend.
+- **Human oversight:** suggested resolutions are starting points for stakeholder discussion.
 
 ## Limitations
 
@@ -115,5 +130,5 @@ If a variable is missing, the app shows a message when you run an analysis. Neve
 - **Model dependence:** results depend on the chat model and its prompt. The same input can produce different wording, and results are not guaranteed to be complete.
 - **Client-side key:** the configuration model is suitable for demonstrations, not for production.
 - **Import formats:** only `.xlsx` and `.csv` files are supported. The import reads the first worksheet of an Excel file.
-- **Platform support:** the Windows target is available only when you build on Windows.
-- **Scale:** large production requirement sets are not validated.
+- **Large requirement sets:** above 40 requirements, the first pass still sends every requirement, so several hundred requirements can exceed the model's context window. No maximum set size has been measured. Test your own set size first.
+- **Platform testing:** only the Android build has been compiled. No target has been run.

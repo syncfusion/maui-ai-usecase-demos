@@ -1,5 +1,6 @@
 using ConflictDetector.Models;
 using ConflictDetector.ViewModels;
+using Syncfusion.Maui.DataGrid;
 using Syncfusion.Maui.DataGrid.Helper;
 
 namespace ConflictDetector;
@@ -19,7 +20,7 @@ public partial class MainPage : ContentPage
         {
             ConflictGrid.SelectedIndex = -1;
 
-            if (BindingContext is ConflictDetectorViewModel viewModel && e.AddedRows.FirstOrDefault() is ConflictPairRow row)
+            if (BindingContext is ConflictDetectorViewModel viewModel && e.AddedRows?.FirstOrDefault() is ConflictPairRow row)
                 viewModel.SelectPairCommand.Execute(row);
         };
         ConflictGrid.QueryRowHeight += OnQueryConflictRowHeight;
