@@ -1,6 +1,8 @@
 using ConflictDetector.Models;
+using Syncfusion.Drawing;
 using Syncfusion.Pdf;
 using Syncfusion.Pdf.Graphics;
+using Syncfusion.Pdf.Grid;
 using Syncfusion.XlsIO;
 
 namespace ConflictDetector.Services;
@@ -42,29 +44,43 @@ public sealed class ConflictReportExporter : IConflictReportExporter
         string destination)
     {
         using var document = new PdfDocument();
-        var font = new PdfStandardFont(PdfFontFamily.Helvetica, 11);
+        var font = new PdfStandardFont(PdfFontFamily.Helvetica, 10);
         var bold = new PdfStandardFont(PdfFontFamily.Helvetica, 12, PdfFontStyle.Bold);
         var page = document.Pages.Add();
-        var y = 20f;
-        page.Graphics.DrawString("Requirement conflict report", bold, PdfBrushes.Black, new Syncfusion.Drawing.PointF(20, y));
-        y += 28;
+        page.Graphics.DrawString("Requirement conflict report", bold, PdfBrushes.Black, new Syncfusion.Drawing.PointF(20, 20));
 
         if (conflicts.Count == 0)
         {
-            page.Graphics.DrawString("No conflicts.", font, PdfBrushes.Black, new Syncfusion.Drawing.PointF(20, y));
+            page.Graphics.DrawString("No conflicts.", font, PdfBrushes.Black, new Syncfusion.Drawing.PointF(20, 52));
         }
-
-        foreach (var conflict in conflicts)
+        else
         {
-            var block = FormatPair(requirements, conflict);
-            if (y > page.Size.Height - 120)
+            var grid = new PdfGrid();
+            grid.Columns.Add(4);
+            grid.Style.Font = font;
+            grid.Style.CellPadding = new PdfPaddings(5, 5, 5, 5);
+            grid.AllowRowBreakAcrossPages = true;
+
+            var header = grid.Headers.Add(1)[0];
+            string[] headers = ["Requirement A", "Requirement B", "Explanation", "Suggested resolution"];
+            for (var i = 0; i < headers.Length; i++)
             {
-                page = document.Pages.Add();
-                y = 20;
+                header.Cells[i].Value = headers[i];
+                header.Cells[i].Style.Font = bold;
             }
 
-            page.Graphics.DrawString(block, font, PdfBrushes.Black, new Syncfusion.Drawing.RectangleF(20, y, page.Size.Width - 40, 100));
-            y += 96;
+            foreach (var conflict in conflicts)
+            {
+                var a = FindRequirement(requirements, conflict.RequirementId);
+                var b = FindRequirement(requirements, conflict.ConflictingRequirementId);
+                var row = grid.Rows.Add();
+                row.Cells[0].Value = $"{conflict.RequirementId}: {a?.RequirementText}";
+                row.Cells[1].Value = $"{conflict.ConflictingRequirementId}: {b?.RequirementText}";
+                row.Cells[2].Value = conflict.Explanation;
+                row.Cells[3].Value = conflict.SuggestedResolution;
+            }
+
+            grid.Draw(page, new Syncfusion.Drawing.PointF(20, 52));
         }
 
         using var stream = File.Create(destination);
@@ -82,8 +98,8 @@ public sealed class ConflictReportExporter : IConflictReportExporter
         var row = 2;
         foreach (var conflict in conflicts)
         {
-            var a = requirements.FirstOrDefault(r => string.Equals(r.Id, conflict.RequirementId, StringComparison.OrdinalIgnoreCase));
-            var b = requirements.FirstOrDefault(r => string.Equals(r.Id, conflict.ConflictingRequirementId, StringComparison.OrdinalIgnoreCase));
+            var a = FindRequirement(requirements, conflict.RequirementId);
+            var b = FindRequirement(requirements, conflict.ConflictingRequirementId);
             sheet.Range[row, 1].Text = conflict.RequirementId;
             sheet.Range[row, 2].Text = a?.RequirementText ?? string.Empty;
             sheet.Range[row, 3].Text = conflict.ConflictingRequirementId;
@@ -95,10 +111,6 @@ public sealed class ConflictReportExporter : IConflictReportExporter
         }
     }
 
-    public static string FormatPair(IReadOnlyList<Requirement> requirements, ConflictResult conflict)
-    {
-        var a = requirements.FirstOrDefault(r => string.Equals(r.Id, conflict.RequirementId, StringComparison.OrdinalIgnoreCase));
-        var b = requirements.FirstOrDefault(r => string.Equals(r.Id, conflict.ConflictingRequirementId, StringComparison.OrdinalIgnoreCase));
-        return $"{conflict.RequirementId}: {a?.RequirementText}\n{conflict.ConflictingRequirementId}: {b?.RequirementText}\n{conflict.Explanation}\n{conflict.SuggestedResolution}";
-    }
+    private static Requirement? FindRequirement(IReadOnlyList<Requirement> requirements, string id) =>
+        requirements.FirstOrDefault(r => string.Equals(r.Id, id, StringComparison.OrdinalIgnoreCase));
 }

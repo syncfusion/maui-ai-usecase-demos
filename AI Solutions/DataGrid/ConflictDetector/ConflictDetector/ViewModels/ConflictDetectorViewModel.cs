@@ -292,10 +292,10 @@ public partial class ConflictDetectorViewModel : ObservableObject
         try
         {
             var extension = choice == "Excel" ? "xlsx" : "pdf";
-            var downloadsFolder = GetDownloadsFolder();
-            Directory.CreateDirectory(downloadsFolder);
+            var exportFolder = GetExportFolder();
+            Directory.CreateDirectory(exportFolder);
             var fileName = $"conflict-report-{DateTime.Now:yyyyMMdd-HHmmss}.{extension}";
-            path = Path.Combine(downloadsFolder, fileName);
+            path = Path.Combine(exportFolder, fileName);
             var requirements = _repository.GetAll();
             var conflicts = _repository.GetConflicts();
 
@@ -319,7 +319,7 @@ public partial class ConflictDetectorViewModel : ObservableObject
         StatusMessage = $"Saved {choice} report to {path}";
         var open = await page.DisplayAlertAsync(
             "Export complete",
-            $"Your {choice} report was saved to Downloads as {Path.GetFileName(path)}. Would you like to open it now?",
+            $"Your {choice} report was saved as {Path.GetFileName(path)}. Would you like to open it now?",
             "Open",
             "Cancel");
         if (!open)
@@ -335,20 +335,19 @@ public partial class ConflictDetectorViewModel : ObservableObject
         }
     }
 
-    private static string GetDownloadsFolder()
+    // Android: app-specific Downloads folder, writable without storage permissions.
+    // iOS and Mac Catalyst: the sandboxed app data folder; the public Downloads folder is not writable.
+    // Windows: the user's Downloads folder.
+    private static string GetExportFolder()
     {
 #if ANDROID
-        var androidDownloads = Android.OS.Environment.GetExternalStoragePublicDirectory(
-            Android.OS.Environment.DirectoryDownloads)?.AbsolutePath;
-        if (!string.IsNullOrWhiteSpace(androidDownloads))
-            return androidDownloads;
-#endif
-        var userDownloads = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            "Downloads");
-        if (!string.IsNullOrWhiteSpace(userDownloads))
-            return userDownloads;
-
+        var androidFolder = Android.App.Application.Context
+            .GetExternalFilesDir(Android.OS.Environment.DirectoryDownloads)?.AbsolutePath;
+        return !string.IsNullOrWhiteSpace(androidFolder) ? androidFolder : FileSystem.AppDataDirectory;
+#elif IOS || MACCATALYST
         return FileSystem.AppDataDirectory;
+#else
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+#endif
     }
 }
