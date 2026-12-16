@@ -6,6 +6,9 @@ namespace AIMapVisualization.Services;
 public abstract class AzureBaseService
 {
 	// Replace these placeholders with your Azure OpenAI endpoint, deployment name and API key.
+	protected static readonly string Endpoint = "AZURE_OPENAI_ENDPOINT";
+	protected static readonly string DeploymentName = "AZURE_OPENAI_DEPLOYMENT";
+	protected static readonly string ApiKey = "AZURE_OPENAI_KEY";
 
 	protected static bool IsConfigured =>
 		!string.IsNullOrWhiteSpace(Endpoint) &&
