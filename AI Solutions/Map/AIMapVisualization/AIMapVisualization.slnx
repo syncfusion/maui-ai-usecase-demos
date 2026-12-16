@@ -1,4 +1,3 @@
 <Solution>
-  <Project Path="AIMapVisualization.Tests/AIMapVisualization.Tests.csproj" />
   <Project Path="AIMapVisualization/AIMapVisualization.csproj" />
 </Solution>
