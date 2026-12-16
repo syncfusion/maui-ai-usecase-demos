@@ -8,9 +8,9 @@ namespace ConflictDetector;
 public partial class MainPage : ContentPage
 {
     private const double MaxContentWidth = 1040;
-    private const double RowPadding = 24;
-    private const double LineHeight = 20;
-    private const double CharWidth = 7.5;
+    private const double RowPadding = 32;
+    private const double LineHeight = 22;
+    private const double CharWidth = 8.5;
     private const double FixedColumnsWidth = 390;
 
     public MainPage()
