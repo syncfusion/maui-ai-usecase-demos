@@ -4,8 +4,6 @@
 
 ![AI-Powered Requirement Conflict Detector demo](conflictdetector.gif)
 
-This recording shows an earlier version of the interface. The layout has changed since it was made.
-
 ## Overview
 
 Teams gather requirements from many stakeholders. Contradictions often surface late, when they cause rework and test failures.
