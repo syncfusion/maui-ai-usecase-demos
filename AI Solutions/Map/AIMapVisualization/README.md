@@ -1,5 +1,7 @@
 # AI-Powered Contextual Map Visualization with .NET MAUI Maps
 
+![AI-Powered Contextual Map Visualization](AI-Powered Contextual Map Visualization windows.gif)
+
 ## Overview
 
 This sample turns a natural-language search such as "show vegetarian restaurants" into a ranked result list and a Syncfusion `SfMaps` map. The marker colors explain why each place matched. The page has a search box, a status banner, a map with a legend, and a result list.
