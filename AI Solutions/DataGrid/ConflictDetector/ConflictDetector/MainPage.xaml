@@ -353,7 +353,7 @@
             </popup:SfPopup.PopupStyle>
             <popup:SfPopup.ContentTemplate>
                 <DataTemplate x:DataType="vm:ConflictDetectorViewModel">
-                    <VerticalStackLayout Spacing="16" Padding="0,8,0,0">
+                    <VerticalStackLayout Spacing="12" Padding="10,8,10,25">
                         <Label Text="Choose a format for the conflict report. The app shows the file name when it is saved."
                                FontSize="14"
                                TextColor="#475569"
