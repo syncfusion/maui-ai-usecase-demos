@@ -76,7 +76,8 @@
     <Grid x:Name="Root" RowDefinitions="Auto,*" SafeAreaEdges="Container">
 
         <!-- Header -->
-        <Border Grid.Row="0" StrokeThickness="0" BackgroundColor="{StaticResource Card}" Padding="16,10">
+		<Border IsVisible="{OnIdiom Desktop=true, Phone=false}"
+				Grid.Row="0" StrokeThickness="0" BackgroundColor="{StaticResource Card}" Padding="16,10">
             <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
                 <Border Grid.Column="0" WidthRequest="32" HeightRequest="32"
                         StrokeShape="RoundRectangle 8" StrokeThickness="0"
@@ -92,7 +93,7 @@
                     <Label Text="&#x1F4CD; Chennai" FontSize="12" FontFamily="OpenSansSemibold"
                            TextColor="{StaticResource TextStrong}" />
                 </Border>
-                <Border Grid.Column="3" Style="{StaticResource PillBorder}" VerticalOptions="Center"
+				<Border  Grid.Column="3" Style="{StaticResource PillBorder}" VerticalOptions="Center"
                         BackgroundColor="{StaticResource AccentTint}" Stroke="{StaticResource AccentBorder}">
                     <Label Text="{Binding AiStatusText, StringFormat='&#x2726; {0}'}" FontSize="12" FontFamily="OpenSansSemibold"
                            TextColor="{StaticResource Accent}" />
@@ -168,7 +169,8 @@
                             Text="{Binding SuggestedQueries[1].Label}"
                             Command="{Binding SearchSuggestionCommand}"
                             CommandParameter="{Binding SuggestedQueries[1]}" />
-                    <Button Style="{StaticResource ChipButton}"
+					<Button IsVisible="{OnIdiom Desktop=true, Phone=false}"
+							Style="{StaticResource ChipButton}"
                             Text="{Binding SuggestedQueries[2].Label}"
                             Command="{Binding SearchSuggestionCommand}"
                             CommandParameter="{Binding SuggestedQueries[2]}" />
