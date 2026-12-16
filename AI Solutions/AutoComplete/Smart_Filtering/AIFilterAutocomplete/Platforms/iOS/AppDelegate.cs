@@ -1,6 +1,6 @@
 ﻿using Foundation;
 
-namespace AIFilterAutocomplete
+namespace AIFilterAutoComplete
 {
     [Register("AppDelegate")]
     public class AppDelegate : MauiUIApplicationDelegate

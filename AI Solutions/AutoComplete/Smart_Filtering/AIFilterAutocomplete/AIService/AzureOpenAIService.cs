@@ -1,29 +1,17 @@
 ﻿using Azure;
-using Azure.AI.OpenAI;
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 
-namespace AIFilterAutocomplete
+namespace AIFilterAutoComplete
 {
     public class AzureOpenAIService
     {
-         /// <summary>
-        /// The EndPoint
-        /// </summary>
-        private const string endpoint = "AZURE_OPENAI_ENDPOINT";
-
-        /// <summary>
-        /// The Deployment name
-        /// </summary>
-        private const string deploymentName = "AZURE_OPENAI_DEPLOYMENT";
-
-        /// <summary>
-        /// The API key
-        /// </summary>
-        private const string key = "AZURE_OPENAI_KEY";
+        public static readonly string endpoint = Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT") ?? string.Empty;
+        public static readonly string key = Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY") ?? string.Empty;
+        public static readonly string deploymentName = Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT_NAME") ?? string.Empty;
 
         /// <summary>
         /// The chat completion service
@@ -171,22 +159,26 @@ namespace AIFilterAutocomplete
                 requestHistory.AddUserMessage(prompt);
                 try
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    var chatresponse = await _chatCompletion.GetChatMessageContentAsync(chatHistory: requestHistory, kernel: _kernel);
-                    cancellationToken.ThrowIfCancellationRequested();
-                    return chatresponse.ToString();
+                    var chatresponse = await _chatCompletion.GetChatMessageContentAsync(
+                        chatHistory: requestHistory,
+                        kernel: _kernel);
+
+                    return chatresponse?.ToString() ?? string.Empty;
+                }
+                catch (OperationCanceledException)
+                {
+                    Debug.WriteLine("Request was cancelled.");
+                    return string.Empty;
                 }
                 catch (RequestFailedException ex)
                 {
-                    // Log the error message and rethrow the exception or handle it appropriately
-                    Debug.WriteLine($"Request failed: {ex.Message}");
-                    throw;
+                    Debug.WriteLine($"Azure OpenAI Error: {ex.Message}");
+                    return string.Empty;
                 }
                 catch (Exception ex)
                 {
-                    // Handle other potential exceptions
-                    Debug.WriteLine($"An error occurred: {ex.Message}");
-                    throw;
+                    Debug.WriteLine($"Error: {ex.Message}");
+                    return string.Empty;
                 }
             }
             return "";

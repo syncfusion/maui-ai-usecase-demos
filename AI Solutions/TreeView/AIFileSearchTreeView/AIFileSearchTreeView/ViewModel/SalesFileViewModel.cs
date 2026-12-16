@@ -90,7 +90,7 @@ public sealed class SalesFileViewModel : INotifyPropertyChanged
         }
 
         var stopwatch = Stopwatch.StartNew();
-        var matchedPaths = await _semanticSearchService.SearchFilesSemanticAsync(query, fileMetadata, cancellationToken);
+        var matchedPaths = await _semanticSearchService.GetResultsFromAI(query, fileMetadata, cancellationToken);
         stopwatch.Stop();
 
         cancellationToken.ThrowIfCancellationRequested();

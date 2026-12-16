@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using AIRatingFeedback.Services;
 
@@ -101,7 +101,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             IsAnalyzing = true;
             ErrorMessage = null;
 
-            double rating = await _openAIService.GetSuggestedRatingAsync(feedback, cancellationToken);
+            double rating = await _openAIService.GetResultsFromAI(feedback, cancellationToken);
 
             // A newer request started while we were awaiting. Discard this result.
             if (requestVersion != Volatile.Read(ref _requestVersion) || cancellationToken.IsCancellationRequested)

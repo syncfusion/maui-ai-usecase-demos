@@ -877,9 +877,11 @@ public class MainViewModel : INotifyPropertyChanged
   Fuel entries: {fuels.Count}, last refuel {daysSinceFuel} days ago, avg ₹{avgFuelSpend:N0}/fill
   Refuel dates and gaps: {(fuels.Any() ? string.Join(", ", fuels.OrderBy(f => f.FuelDate).Select(f => f.FuelDate.ToString("dd MMM yyyy"))) : "none")}
   Average gap between refuels: {(averageFuelInterval > 0 ? $"{averageFuelInterval:0} days" : "not enough entries")}
-  Upcoming reminders (include every reminder, do not omit any): {(upcomingReminders.Any() ? string.Join("; ", upcomingReminders.Select(r => $"{r.Title} on {r.DueDate:dd MMM yyyy}")) : "None")}
+  Today's date: {AppClock.Today:dd MMM yyyy}
+  Upcoming reminders (include every reminder, do not omit any): {(upcomingReminders.Any() ? string.Join("; ", upcomingReminders.Select(r => $"{r.Title} on {r.DueDate:dd MMM yyyy} (in {(r.DueDate.Date - AppClock.Today).Days} days)")) : "None")}
 
  Generate 3 concise, actionable vehicle maintenance insights from the data above.
+ When mentioning when a reminder or service is due, use exactly the "in N days" value given for it; never calculate days yourself.
  For each insight, respond in exactly this format (no extra text):
  TITLE: <alert title, max 7 words>
  SUBTITLE: <one realistic sentence with specific numbers, max 20 words>

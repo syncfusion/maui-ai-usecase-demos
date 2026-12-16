@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using System.Text.Json;
 
 namespace SmartRTEFormatter;
@@ -8,10 +8,9 @@ namespace SmartRTEFormatter;
 /// </summary>
 public sealed class AzureOpenAIFormattingService : IAIFormattingService
 {
-    private const string BaseEndpoint = "ENDPOINT";
-    private const string DeploymentName = "gpt-5-mini";
-    private const string ApiKey = "API_KEY";
-
+    public static readonly string BaseEndpoint = Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT") ?? string.Empty;
+    public static readonly string ApiKey = Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY") ?? string.Empty;
+    public static readonly string DeploymentName = Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT_NAME") ?? string.Empty;
     private readonly HttpClient httpClient = new();
 
     private const string SystemPrompt =
@@ -78,7 +77,7 @@ public sealed class AzureOpenAIFormattingService : IAIFormattingService
     /// <exception cref="JsonException">
     /// Thrown when the service response does not contain a valid formatted document.
     /// </exception>
-    public async Task<FormattingResult> FormatAsync(string content)
+    public async Task<FormattingResult> GetResultsFromAI(string content)
     {
         if (BaseEndpoint.Contains("YOUR_RESOURCE", StringComparison.OrdinalIgnoreCase) ||
             string.IsNullOrWhiteSpace(ApiKey) ||
