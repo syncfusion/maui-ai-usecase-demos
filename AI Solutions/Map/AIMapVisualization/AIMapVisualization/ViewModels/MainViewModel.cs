@@ -223,10 +223,6 @@ public partial class MainViewModel : ObservableObject
 		{
 			SetStatus(ex.Message, isError: true);
 		}
-		catch (OperationCanceledException)
-		{
-			SetStatus("The search was cancelled.", isError: false);
-		}
 		finally
 		{
 			IsBusy = false;
