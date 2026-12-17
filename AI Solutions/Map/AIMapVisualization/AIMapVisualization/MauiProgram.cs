@@ -11,7 +11,12 @@ namespace AIMapVisualization
 	{
 		public static MauiApp CreateMauiApp()
 		{
-			// Register your Syncfusion license key here (or from a developer-managed source). Do not commit it.
+			string? licenseKey = Environment.GetEnvironmentVariable("SYNCFUSION_LICENSE_KEY");
+			if (!string.IsNullOrWhiteSpace(licenseKey))
+			{
+				Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(licenseKey);
+			}
+
 			var builder = MauiApp.CreateBuilder();
 			builder
 				.UseMauiApp<App>()

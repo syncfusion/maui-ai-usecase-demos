@@ -95,6 +95,14 @@ public sealed class AzureOpenAIIntentService : AzureBaseService, IAIIntentServic
 				},
 				timeout.Token);
 
+			switch (result.Value.FinishReason)
+			{
+				case ChatFinishReason.ContentFilter:
+					throw new AIServiceException("The AI service filtered the response. Try rephrasing your search.");
+				case ChatFinishReason.Length:
+					throw new AIServiceException("The AI response was cut off before it finished. Try a shorter search.");
+			}
+
 			json = string.Concat(result.Value.Content.Select(part => part.Text ?? string.Empty));
 		}
 		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
