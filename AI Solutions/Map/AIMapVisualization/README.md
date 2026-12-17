@@ -1,6 +1,6 @@
 # AI-Powered Contextual Map Visualization with .NET MAUI Maps
 
-![AI-Powered Contextual Map Visualization](AI-Powered Contextual Map Visualization windows.gif)
+![AI-Powered Contextual Map Visualization](AI-PoweredContextualMapVisualization.gif)
 
 ## Overview
 
