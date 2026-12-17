@@ -291,11 +291,6 @@
                     <ActivityIndicator IsRunning="{Binding IsBusy}" Color="{StaticResource Accent}"
                                        WidthRequest="40" HeightRequest="40"
                                        HorizontalOptions="Center" VerticalOptions="Center" />
-                    <Button Text="Cancel" Command="{Binding CancelSearchCommand}"
-                            BackgroundColor="{StaticResource Accent}" TextColor="White"
-                            CornerRadius="8" FontSize="13" Padding="16,0" Margin="0,64,0,0"
-                            HorizontalOptions="Center" VerticalOptions="Center"
-                            SemanticProperties.Description="Cancel search" />
                 </Grid>
             </Grid>
 

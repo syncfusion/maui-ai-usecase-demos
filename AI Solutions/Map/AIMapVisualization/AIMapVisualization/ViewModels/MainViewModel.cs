@@ -182,8 +182,6 @@ public partial class MainViewModel : ObservableObject
 		}
 	}
 
-	private CancellationTokenSource? _searchCts;
-
 	private bool CanSearch() => !IsBusy;
 
 	private void SelectLocation(string? id)
@@ -202,11 +200,10 @@ public partial class MainViewModel : ObservableObject
 
 		IsBusy = true;
 		SetStatus(string.Empty, isError: false);
-		_searchCts = new CancellationTokenSource();
 
 		try
 		{
-			SearchIntentResult result = await _aiService.InterpretAsync(query, _searchCts.Token);
+			SearchIntentResult result = await _aiService.InterpretAsync(query);
 
 			if (result.Intent is not { } intent)
 			{
@@ -232,14 +229,9 @@ public partial class MainViewModel : ObservableObject
 		}
 		finally
 		{
-			_searchCts.Dispose();
-			_searchCts = null;
 			IsBusy = false;
 		}
 	}
-
-	[RelayCommand]
-	private void CancelSearch() => _searchCts?.Cancel();
 
 	/// <summary>Builds the list, markers, legend and viewport from one match list so they can never disagree.</summary>
 	private void ApplyResults(

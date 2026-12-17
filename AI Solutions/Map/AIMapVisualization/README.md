@@ -101,7 +101,7 @@ The tile layer uses OpenStreetMap raster tiles (`https://tile.openstreetmap.org/
 - An authorized Syncfusion license where required for your use. Set the `SYNCFUSION_LICENSE_KEY` environment variable if you see a trial banner.
 - Internet access on the device, to load map tiles.
 
-The project targets `net10.0-android`, adds iOS and Mac Catalyst on non-Linux hosts, and adds `net10.0-windows10.0.19041.0` on Windows. iOS and Mac Catalyst require a supported macOS toolchain.
+The project targets `net11.0-android`, adds iOS and Mac Catalyst on non-Linux hosts, and adds `net11.0-windows10.0.19041.0` on Windows. iOS and Mac Catalyst require a supported macOS toolchain.
 
 ### Configure Azure OpenAI
 
@@ -123,7 +123,7 @@ From the repository root:
 
 ```text
 dotnet restore "AI Solutions/Map/AIMapVisualization/AIMapVisualization/AIMapVisualization.csproj"
-dotnet build "AI Solutions/Map/AIMapVisualization/AIMapVisualization/AIMapVisualization.csproj" -f net10.0-android
+dotnet build "AI Solutions/Map/AIMapVisualization/AIMapVisualization/AIMapVisualization.csproj" -f net11.0-android
 ```
 
 Choose another supported target on its required build host. After launching the app from Visual Studio or VS Code, enter a query such as "show vegetarian restaurants" and inspect the markers, legend, and result list.
