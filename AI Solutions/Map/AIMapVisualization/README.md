@@ -1,6 +1,6 @@
 # AI-Powered Contextual Map Visualization with .NET MAUI Maps
 
-![AI-Powered Contextual Map Visualization](AI-Powered Contextual Map Visualization windows.gif)
+![AI-Powered Contextual Map Visualization](AI-PoweredContextualMapVisualization.gif)
 
 ## Overview
 
@@ -98,22 +98,22 @@ The tile layer uses OpenStreetMap raster tiles (`https://tile.openstreetmap.org/
 - .NET 11 SDK and the .NET MAUI workload for your target.
 - An Azure OpenAI resource with a chat deployment.
 - NuGet access to `Azure.AI.OpenAI`, `Syncfusion.Maui.Maps`, and `Syncfusion.Maui.Core`.
-- An authorized Syncfusion license where required for your use. Register the key in `MauiProgram.cs` if you see a trial banner.
+- An authorized Syncfusion license where required for your use. Set the `SYNCFUSION_LICENSE_KEY` environment variable if you see a trial banner.
 - Internet access on the device, to load map tiles.
 
 The project targets `net11.0-android`, adds iOS and Mac Catalyst on non-Linux hosts, and adds `net11.0-windows10.0.19041.0` on Windows. iOS and Mac Catalyst require a supported macOS toolchain.
 
 ### Configure Azure OpenAI
 
-Open `AIMapVisualization/Services/AzureBaseService.cs` and replace the three placeholder values with your own:
+Set these environment variables before you launch the app:
 
-| Setting | Field in `AzureBaseService` |
-|---------|-----------------------------|
-| Endpoint, for example `https://my-resource.openai.azure.com/` | `Endpoint` |
-| Deployment name | `DeploymentName` |
-| API key | `ApiKey` |
+| Setting | Environment variable |
+|---------|----------------------|
+| Endpoint, for example `https://my-resource.openai.azure.com/` | `AZURE_OPENAI_ENDPOINT` |
+| Deployment name | `AZURE_OPENAI_DEPLOYMENT_NAME` |
+| API key | `AZURE_OPENAI_API_KEY` |
 
-These values are hard-coded fields. Setting environment variables with the placeholder names does not configure them. If a value is missing or invalid, the header shows "AI Not Configured" and the status banner explains what to fix.
+If a value is missing or invalid, the header shows "AI Not Configured" and the status banner explains what to fix. To remove the trial banner, set `SYNCFUSION_LICENSE_KEY` the same way.
 
 Do not commit credentials or embed a production key in the app. A key stored in a mobile or desktop app can be extracted by anyone who has the app. A deployed app should call Azure OpenAI through a backend you control, or use short-lived tokens issued by one.
 
@@ -152,7 +152,8 @@ Search queries are sent to Azure OpenAI. Do not enter confidential or personal d
 ## Limitations
 
 - The data is 45 fictional places, not live data.
-- Hard-coded Azure settings are for demonstration only. There is no credential broker.
+- "Nearby" and distances are measured from a fixed reference point in central Chennai (13.0827, 80.2707), not from the device location.
+- Credentials come from environment variables on the device. There is no credential broker.
 - A reply that fails validation shows an error. There is no keyword fallback.
 - The public OpenStreetMap tile server is meant for light use. For a shipped app, switch `UrlTemplate` in `Views/MainPage.xaml` to a commercial tile provider and follow its terms. The page shows the required attribution "OpenStreetMap contributors".
 - The price bands are sample values.
