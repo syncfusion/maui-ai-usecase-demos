@@ -100,7 +100,7 @@ public sealed class MainPageViewModel : INotifyPropertyChanged
 
         try
         {
-            var result = await formattingService.FormatAsync(input);
+            var result = await formattingService.GetResultsFromAI(input);
             FormattedHtml = result.HtmlContent;
         }
         catch (Exception exception)

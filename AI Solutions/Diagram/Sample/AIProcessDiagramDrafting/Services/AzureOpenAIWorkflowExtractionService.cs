@@ -29,7 +29,7 @@ public sealed class AzureOpenAIWorkflowExtractionService : AzureBaseService, IWo
         Do not add unsupported workflow steps.
         """;
 
-    public async Task<WorkflowResponse> ExtractAsync(string processDescription, CancellationToken cancellationToken = default)
+    public async Task<WorkflowResponse> GetResultsFromAI(string processDescription, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(processDescription);
 

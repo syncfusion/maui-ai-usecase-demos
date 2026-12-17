@@ -154,7 +154,7 @@ public class TagViewModel : INotifyPropertyChanged
         try
         {
             // ── Call Azure OpenAI ──
-            var completion = await _aiService.GetCompletionAsync(query, token);
+            var completion = await _aiService.GetResultsFromAI(query, token);
             token.ThrowIfCancellationRequested();
 
             if (string.IsNullOrWhiteSpace(completion))

@@ -95,7 +95,7 @@ public sealed class AzureOpenAITagService : IAzureTagService
     /// completion text. Throws on request failures so the caller can surface
     /// them through its own error channel.
     /// </summary>
-    public async Task<string> GetCompletionAsync(
+    public async Task<string> GetResultsFromAI(
         string prompt,
         CancellationToken cancellationToken = default)
     {

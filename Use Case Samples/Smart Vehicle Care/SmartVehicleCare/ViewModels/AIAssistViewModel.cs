@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using Syncfusion.Maui.AIAssistView;
+using SmartVehicleCare.Helpers;
 using SmartVehicleCare.Models;
 using SmartVehicleCare.Services;
 
@@ -48,8 +49,6 @@ public class AIAssistViewModel : INotifyPropertyChanged
                 OnPropertyChanged(nameof(VehicleVin));
                 OnPropertyChanged(nameof(VehicleOdometer));
                 OnPropertyChanged(nameof(VehicleIconGlyph));
-                OnPropertyChanged(nameof(VehicleHealthLabel));
-                OnPropertyChanged(nameof(VehicleHealthBadgeColor));
                 RebuildRecentInsights();
             }
         }
@@ -244,7 +243,7 @@ public class AIAssistViewModel : INotifyPropertyChanged
             {
                 RecentInsights.Add(new AIRecentInsight
                 {
-                    Text = $"Service due in ~{(int)(180 - daysSince)} days",
+                    Text = BuildServiceDueText(latest, reminders),
                     Badge = "Medium",
                     BadgeColor = Color.FromArgb("#F59E0B"),
                     BadgeBgColor = Color.FromArgb("#30F59E0B")
@@ -267,11 +266,15 @@ public class AIAssistViewModel : INotifyPropertyChanged
         {
             var avgCost = fuels.Average(f => f.TotalCost);
             var latestSpend = fuels.First().TotalCost;
-            var trend = latestSpend < avgCost ? "below average" : latestSpend > avgCost ? "above average" : "at average";
-            
+            var text = fuels.Count == 1
+                ? $"Fuel spending: ₹{latestSpend:N0} for 1 fill so far"
+                : latestSpend < avgCost ? $"Latest fill ₹{latestSpend:N0} is below the ₹{avgCost:N0}/fill average"
+                : latestSpend > avgCost ? $"Latest fill ₹{latestSpend:N0} is above the ₹{avgCost:N0}/fill average"
+                : $"Latest fill matches the ₹{avgCost:N0}/fill average";
+
             RecentInsights.Add(new AIRecentInsight
             {
-                Text = $"Fuel spending is {trend} at ₹{avgCost:N0}/fill",
+                Text = text,
                 Badge = "Info",
                 BadgeColor = Color.FromArgb("#0EA5E9"),
                 BadgeBgColor = Color.FromArgb("#300EA5E9")
@@ -279,6 +282,23 @@ public class AIAssistViewModel : INotifyPropertyChanged
         }
 
         OnPropertyChanged(nameof(HasRecentInsights));
+        OnPropertyChanged(nameof(VehicleHealthLabel));
+        OnPropertyChanged(nameof(VehicleHealthBadgeColor));
+    }
+
+    private string BuildServiceDueText(ServiceRecord latest, List<ScheduleReminder> reminders)
+    {
+        var due = reminders
+            .Where(r => r.ReminderType.Equals("Service", StringComparison.OrdinalIgnoreCase) && r.DueDate.Date >= AppClock.Today)
+            .OrderBy(r => r.DueDate)
+            .Select(r => r.DueDate.Date)
+            .FirstOrDefault();
+
+        if (due == default)
+            due = latest.ServiceDate.Date.AddDays(VehicleCenterCalculations.GetServiceInterval(SelectedVehicle!).Days);
+
+        var daysLeft = (due - AppClock.Today).Days;
+        return daysLeft <= 0 ? "Service is due now" : $"Service due in {daysLeft} day{(daysLeft == 1 ? string.Empty : "s")}";
     }
 
     private void CalculateHealthScore(int vehicleId)
@@ -350,13 +370,15 @@ public class AIAssistViewModel : INotifyPropertyChanged
 
         // Format fuel history
         var fuelHistory = fuels.Any()
-            ? string.Join("\n", fuels.Select(f => $"- {f.FuelDate:dd MMM yyyy}: {f.LitresDisplay} at {f.Station} (₹{f.TotalCost:N0}, odometer {f.OdometerReading:N0} km)"))
+            ? string.Join("\n", fuels.Select(f => $"- {f.FuelDate:dd MMM yyyy}: {f.LitresDisplay} at {f.Station} (₹{f.TotalCost:N0} at ₹{f.CostPerLitre:N2}/L, odometer {f.OdometerReading:N0} km)"))
             : "- No fuel records";
 
-        var odometerReadings = fuels.Where(f => f.OdometerReading > 0).Select(f => f.OdometerReading).ToList();
-        var totalLitres = fuels.Sum(f => f.LitresFilled);
-        var recordedDistance = odometerReadings.Count >= 2 ? odometerReadings.Max() - odometerReadings.Min() : 0;
+        // The first fill only sets the starting odometer, so its litres are not part of the distance covered.
+        var odometerFills = fuels.Where(f => f.OdometerReading > 0).OrderBy(f => f.OdometerReading).ToList();
+        var recordedDistance = odometerFills.Count >= 2 ? odometerFills.Last().OdometerReading - odometerFills.First().OdometerReading : 0;
+        var totalLitres = odometerFills.Skip(1).Sum(f => f.LitresFilled);
         var recordedEfficiency = totalLitres > 0 && recordedDistance > 0 ? recordedDistance / totalLitres : 0;
+        var avgCostPerLitre = fuels.Where(f => f.CostPerLitre > 0).Select(f => f.CostPerLitre).DefaultIfEmpty(0).Average();
 
         // Format reminders
         var reminderStatus = reminders.Any()
@@ -376,8 +398,9 @@ Service History (all records):
 
 Fuel Log (all records):
 {fuelHistory}
-Recorded odometer distance across fuel entries: {(recordedDistance > 0 ? $"{recordedDistance:N0} km" : "not enough readings")}
-Fuel used across these entries: {totalLitres:N1} L
+Average fuel price per litre: {(avgCostPerLitre > 0 ? $"₹{avgCostPerLitre:N2}" : "not available")}
+Recorded odometer distance between the first and last fill: {(recordedDistance > 0 ? $"{recordedDistance:N0} km" : "not enough readings")}
+Fuel used over that distance (all fills except the first): {totalLitres:N1} L
 Calculated fuel efficiency from the recorded odometers: {(recordedEfficiency > 0 ? $"{recordedEfficiency:0.0} km/L" : "not available")}
 
 Reminders:
@@ -390,7 +413,7 @@ User Query: {requestText}
             $"You are a vehicle care specialist for {SelectedVehicle?.Make} {SelectedVehicle?.Model}. " +
             "Analyze the vehicle data provided and give concise, practical advice about maintenance, costs, and care. " +
             "Be specific and reference actual data from the vehicle records. " +
-            "For fuel efficiency, use the recorded odometer readings and calculated km/L; never assume a default efficiency or ask the user to record data that is already present. " +
+            "For fuel efficiency, report exactly the calculated km/L value provided, do not recompute or estimate it, and do not call it low or high unless a benchmark is provided; quote per-litre prices exactly as listed; never assume a default efficiency or ask the user to record data that is already present. " +
             "For service schedule questions, list every reminder supplied in the context. " +
             "Keep answers to 2-3 sentences unless a detailed breakdown is needed.";
 
