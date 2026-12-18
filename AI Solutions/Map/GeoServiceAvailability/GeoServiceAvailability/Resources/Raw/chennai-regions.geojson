@@ -5,286 +5,66 @@
   "features": [
     {
       "type": "Feature",
-      "properties": {
-        "regionId": "REG001",
-        "name": "Anna Nagar"
-      },
+      "properties": { "regionId": "REG001", "name": "Anna Nagar" },
       "geometry": {
         "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              80.13,
-              12.99
-            ],
-            [
-              80.22,
-              13.0
-            ],
-            [
-              80.22,
-              13.08
-            ],
-            [
-              80.13,
-              13.08
-            ],
-            [
-              80.1,
-              13.04
-            ],
-            [
-              80.13,
-              12.99
-            ]
-          ]
-        ]
+        "coordinates": [[[80.092, 13.032], [80.214, 13.062], [80.214, 12.98], [80.132, 12.98], [80.092, 13.032]]]
       }
     },
     {
       "type": "Feature",
-      "properties": {
-        "regionId": "REG002",
-        "name": "T. Nagar"
-      },
+      "properties": { "regionId": "REG002", "name": "T. Nagar" },
       "geometry": {
         "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              80.22,
-              13.0
-            ],
-            [
-              80.29,
-              12.99
-            ],
-            [
-              80.29,
-              13.07
-            ],
-            [
-              80.22,
-              13.08
-            ],
-            [
-              80.22,
-              13.0
-            ]
-          ]
-        ]
+        "coordinates": [[[80.214, 13.062], [80.312, 13.065], [80.314, 12.98], [80.214, 12.98], [80.214, 13.062]]]
       }
     },
     {
       "type": "Feature",
-      "properties": {
-        "regionId": "REG003",
-        "name": "Perambur"
-      },
+      "properties": { "regionId": "REG003", "name": "Perambur" },
       "geometry": {
         "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              80.22,
-              13.08
-            ],
-            [
-              80.29,
-              13.07
-            ],
-            [
-              80.29,
-              13.14
-            ],
-            [
-              80.22,
-              13.15
-            ],
-            [
-              80.22,
-              13.08
-            ]
-          ]
-        ]
+        "coordinates": [[[80.214, 13.148], [80.314, 13.14], [80.312, 13.065], [80.214, 13.062], [80.214, 13.148]]]
       }
     },
     {
       "type": "Feature",
-      "properties": {
-        "regionId": "REG004",
-        "name": "Ambattur"
-      },
+      "properties": { "regionId": "REG004", "name": "Ambattur" },
       "geometry": {
         "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              80.13,
-              13.08
-            ],
-            [
-              80.22,
-              13.08
-            ],
-            [
-              80.22,
-              13.15
-            ],
-            [
-              80.13,
-              13.15
-            ],
-            [
-              80.13,
-              13.08
-            ]
-          ]
-        ]
+        "coordinates": [[[80.12, 13.15], [80.214, 13.148], [80.214, 13.062], [80.092, 13.032], [80.11, 13.08], [80.12, 13.15]]]
       }
     },
     {
       "type": "Feature",
-      "properties": {
-        "regionId": "REG005",
-        "name": "Avadi"
-      },
+      "properties": { "regionId": "REG005", "name": "Avadi" },
       "geometry": {
         "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              80.03,
-              13.07
-            ],
-            [
-              80.1,
-              13.04
-            ],
-            [
-              80.13,
-              13.08
-            ],
-            [
-              80.13,
-              13.15
-            ],
-            [
-              80.04,
-              13.14
-            ],
-            [
-              80.03,
-              13.07
-            ]
-          ]
-        ]
+        "coordinates": [[[80.012, 13.14], [80.12, 13.15], [80.11, 13.08], [80.092, 13.032], [80.0, 13.088], [80.012, 13.14]]]
       }
     },
     {
       "type": "Feature",
-      "properties": {
-        "regionId": "REG006",
-        "name": "Velachery"
-      },
+      "properties": { "regionId": "REG006", "name": "Velachery" },
       "geometry": {
         "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              80.12,
-              12.92
-            ],
-            [
-              80.2,
-              12.91
-            ],
-            [
-              80.22,
-              13.0
-            ],
-            [
-              80.13,
-              12.99
-            ],
-            [
-              80.12,
-              12.92
-            ]
-          ]
-        ]
+        "coordinates": [[[80.132, 12.98], [80.214, 12.98], [80.214, 12.87], [80.125, 12.898], [80.132, 12.98]]]
       }
     },
     {
       "type": "Feature",
-      "properties": {
-        "regionId": "REG007",
-        "name": "Porur"
-      },
+      "properties": { "regionId": "REG007", "name": "Porur" },
       "geometry": {
         "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              80.04,
-              12.93
-            ],
-            [
-              80.12,
-              12.92
-            ],
-            [
-              80.13,
-              12.99
-            ],
-            [
-              80.1,
-              13.04
-            ],
-            [
-              80.03,
-              13.07
-            ],
-            [
-              80.04,
-              12.93
-            ]
-          ]
-        ]
+        "coordinates": [[[80.012, 13.035], [80.092, 13.032], [80.132, 12.98], [80.125, 12.898], [80.01, 12.97], [80.012, 13.035]]]
       }
     },
     {
       "type": "Feature",
-      "properties": {
-        "regionId": "REG008",
-        "name": "Adyar"
-      },
+      "properties": { "regionId": "REG008", "name": "Adyar" },
       "geometry": {
         "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              80.2,
-              12.91
-            ],
-            [
-              80.28,
-              12.91
-            ],
-            [
-              80.29,
-              12.99
-            ],
-            [
-              80.22,
-              13.0
-            ],
-            [
-              80.2,
-              12.91
-            ]
-          ]
-        ]
+        "coordinates": [[[80.214, 12.98], [80.314, 12.98], [80.297, 12.87], [80.214, 12.87], [80.214, 12.98]]]
       }
     }
   ]

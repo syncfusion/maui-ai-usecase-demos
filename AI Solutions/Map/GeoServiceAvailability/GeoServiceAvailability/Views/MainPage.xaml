@@ -170,6 +170,8 @@
 
             <!-- Map section: one SfMaps shape layer for the life of the app -->
             <Grid x:Name="MapSection" Grid.Row="1" Grid.Column="0" Margin="8">
+                <!-- Bay of Bengal: a soft blue coastline strip along the right edge, behind the shapes -->
+                <BoxView HorizontalOptions="End" WidthRequest="64" BackgroundColor="#DCEEFA" InputTransparent="True" />
                 <map:SfMaps BackgroundColor="Transparent">
                     <map:SfMaps.Layer>
                         <map:MapShapeLayer x:Name="ShapeLayer"
