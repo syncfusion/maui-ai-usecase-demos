@@ -301,7 +301,10 @@
                     <!-- Regional insight cards, weakest or strongest first depending on the query -->
                     <CollectionView x:Name="RegionList" Grid.Row="4" IsVisible="{Binding ShowRegionList}"
                                     ItemsSource="{Binding Regions}" SelectionMode="None"
-                                    ItemsLayout="VerticalList, 8" HeightRequest="280">
+                                    HeightRequest="280">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                        </CollectionView.ItemsLayout>
                         <CollectionView.ItemTemplate>
                             <DataTemplate x:DataType="models:RegionAvailabilityModel">
                                 <views:RegionCard>
