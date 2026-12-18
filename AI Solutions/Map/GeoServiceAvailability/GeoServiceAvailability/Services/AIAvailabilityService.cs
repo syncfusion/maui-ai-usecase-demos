@@ -144,8 +144,8 @@ public sealed class AIAvailabilityService : AzureBaseService, IAIAvailabilitySer
 				[new SystemChatMessage(systemPrompt), new UserChatMessage(userMessage)],
 				new ChatCompletionOptions
 				{
-					ResponseFormat = ChatResponseFormat.CreateJsonObjectFormat(),
-					Temperature = 0
+					// No explicit temperature: some deployments (gpt-5, o-series) reject it with HTTP 400.
+					ResponseFormat = ChatResponseFormat.CreateJsonObjectFormat()
 				},
 				timeout.Token);
 
@@ -157,7 +157,7 @@ public sealed class AIAvailabilityService : AzureBaseService, IAIAvailabilitySer
 		}
 		catch (ClientResultException ex)
 		{
-			throw new AIServiceException(DescribeHttpFailure(ex.Status), ex);
+			throw new AIServiceException(DescribeHttpFailure(ex.Status) + (ex.Status == 400 ? " " + ex.Message : string.Empty), ex);
 		}
 		catch (HttpRequestException ex)
 		{
