@@ -1,0 +1,291 @@
+{
+  "type": "FeatureCollection",
+  "name": "chennai-demo-service-zones",
+  "description": "DEMONSTRATION DATA ONLY. Fictional facilities, synthetic populations and illustrative service zones. Not official administrative boundaries.",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "regionId": "REG001",
+        "name": "Anna Nagar"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              80.13,
+              12.99
+            ],
+            [
+              80.22,
+              13.0
+            ],
+            [
+              80.22,
+              13.08
+            ],
+            [
+              80.13,
+              13.08
+            ],
+            [
+              80.1,
+              13.04
+            ],
+            [
+              80.13,
+              12.99
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "regionId": "REG002",
+        "name": "T. Nagar"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              80.22,
+              13.0
+            ],
+            [
+              80.29,
+              12.99
+            ],
+            [
+              80.29,
+              13.07
+            ],
+            [
+              80.22,
+              13.08
+            ],
+            [
+              80.22,
+              13.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "regionId": "REG003",
+        "name": "Perambur"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              80.22,
+              13.08
+            ],
+            [
+              80.29,
+              13.07
+            ],
+            [
+              80.29,
+              13.14
+            ],
+            [
+              80.22,
+              13.15
+            ],
+            [
+              80.22,
+              13.08
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "regionId": "REG004",
+        "name": "Ambattur"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              80.13,
+              13.08
+            ],
+            [
+              80.22,
+              13.08
+            ],
+            [
+              80.22,
+              13.15
+            ],
+            [
+              80.13,
+              13.15
+            ],
+            [
+              80.13,
+              13.08
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "regionId": "REG005",
+        "name": "Avadi"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              80.03,
+              13.07
+            ],
+            [
+              80.1,
+              13.04
+            ],
+            [
+              80.13,
+              13.08
+            ],
+            [
+              80.13,
+              13.15
+            ],
+            [
+              80.04,
+              13.14
+            ],
+            [
+              80.03,
+              13.07
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "regionId": "REG006",
+        "name": "Velachery"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              80.12,
+              12.92
+            ],
+            [
+              80.2,
+              12.91
+            ],
+            [
+              80.22,
+              13.0
+            ],
+            [
+              80.13,
+              12.99
+            ],
+            [
+              80.12,
+              12.92
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "regionId": "REG007",
+        "name": "Porur"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              80.04,
+              12.93
+            ],
+            [
+              80.12,
+              12.92
+            ],
+            [
+              80.13,
+              12.99
+            ],
+            [
+              80.1,
+              13.04
+            ],
+            [
+              80.03,
+              13.07
+            ],
+            [
+              80.04,
+              12.93
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "regionId": "REG008",
+        "name": "Adyar"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              80.2,
+              12.91
+            ],
+            [
+              80.28,
+              12.91
+            ],
+            [
+              80.29,
+              12.99
+            ],
+            [
+              80.22,
+              13.0
+            ],
+            [
+              80.2,
+              12.91
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
