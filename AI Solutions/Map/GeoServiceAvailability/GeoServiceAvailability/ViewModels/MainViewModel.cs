@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Syncfusion.Maui.Maps;
@@ -60,8 +61,19 @@ public partial class MainViewModel : ObservableObject
 	[ObservableProperty]
 	private MapSource? _shapesSource;
 
-	[ObservableProperty]
-	private IReadOnlyList<MapRegionItem> _mapData = [];
+	/// <summary>One collection for the life of the app. It is updated in place so the shape layer re-applies the fills on every change.</summary>
+	public ObservableCollection<MapRegionItem> MapData { get; } = [];
+
+	private void SetMapData(IEnumerable<MapRegionItem> items)
+	{
+		MapData.Clear();
+		foreach (MapRegionItem item in items)
+		{
+			MapData.Add(item);
+		}
+
+		OnPropertyChanged(nameof(MapData));
+	}
 
 	[ObservableProperty]
 	[NotifyPropertyChangedFor(nameof(HasStatus))]
@@ -152,7 +164,7 @@ public partial class MainViewModel : ObservableObject
 		try
 		{
 			_data = await _dataService.LoadAsync();
-			MapData = _visualizationService.BuildNeutralItems(_data.Regions);
+			SetMapData(_visualizationService.BuildNeutralItems(_data.Regions));
 			ShapesSource = MapSource.FromStream(new MemoryStream(_data.GeoJson));
 			SetStatus(string.Empty, isError: false);
 		}
@@ -329,8 +341,9 @@ public partial class MainViewModel : ObservableObject
 		HasResults = true;
 
 		// The same shape layer is reused: only the data items, and with them the fill colors, change.
-		MapData = _visualizationService.BuildItems(sorted);
-		SelectedRegionId ??= sorted[0].RegionId;
+		SetMapData(_visualizationService.BuildItems(sorted));
+		// Every new result starts with its top-priority region selected, so the map, cards and metrics agree.
+		SelectedRegionId = sorted[0].RegionId;
 		SetActiveChip(intent.Category);
 		SetStatus(string.Empty, isError: false);
 	}
@@ -341,7 +354,7 @@ public partial class MainViewModel : ObservableObject
 		HasResults = false;
 		LegendTitle = string.Empty;
 		ResultsTitle = string.Empty;
-		MapData = _visualizationService.BuildNeutralItems(_data!.Regions);
+		SetMapData(_visualizationService.BuildNeutralItems(_data!.Regions));
 		SetActiveChip(intent.Category);
 
 		string label = ServiceCatalog.GetFacilityLabel(intent.Category, intent.FacilitySubtype).ToLowerInvariant();

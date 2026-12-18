@@ -123,7 +123,7 @@ public partial class MainPage : ContentPage
 			Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(150), SyncMapSelection);
 		}
 
-		if (e.PropertyName is nameof(MainViewModel.SelectedRegionId) or nameof(MainViewModel.Regions))
+		if (e.PropertyName == nameof(MainViewModel.SelectedRegionId))
 		{
 			// Deferred so the list has finished binding the new cards; scrolling to an item the native list does not have yet crashes.
 			Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(250), ScrollToSelectedRegion);
