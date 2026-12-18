@@ -119,13 +119,14 @@ public partial class MainPage : ContentPage
 	{
 		if (e.PropertyName is nameof(MainViewModel.MapData) or nameof(MainViewModel.SelectedRegionId))
 		{
-			// Deferred so the shape layer has already received the new data items.
-			Dispatcher.Dispatch(SyncMapSelection);
+			// Deferred so the shape layer has already received and laid out the new data items.
+			Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(150), SyncMapSelection);
 		}
 
-		if (e.PropertyName == nameof(MainViewModel.SelectedRegionId))
+		if (e.PropertyName is nameof(MainViewModel.SelectedRegionId) or nameof(MainViewModel.Regions))
 		{
-			Dispatcher.Dispatch(ScrollToSelectedRegion);
+			// Deferred so the list has finished binding the new cards; scrolling to an item the native list does not have yet crashes.
+			Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(250), ScrollToSelectedRegion);
 		}
 	}
 
@@ -137,6 +138,11 @@ public partial class MainPage : ContentPage
 		_syncingSelection = true;
 		try
 		{
+			if (ShapeLayer.DataSource is null)
+			{
+				return;
+			}
+
 			var selected = ShapeLayer.SelectedItems;
 			if (item is null)
 			{
@@ -151,6 +157,10 @@ public partial class MainPage : ContentPage
 				selected.Add(item);
 			}
 		}
+		catch (Exception ex)
+		{
+			System.Diagnostics.Debug.WriteLine($"Map selection sync failed: {ex}");
+		}
 		finally
 		{
 			_syncingSelection = false;
@@ -159,9 +169,16 @@ public partial class MainPage : ContentPage
 
 	private void ScrollToSelectedRegion()
 	{
-		if (_viewModel.ShowRegionList && _viewModel.SelectedRegion is { } region)
+		if (_viewModel.ShowRegionList && _viewModel.SelectedRegion is { } region && _viewModel.Regions.Contains(region))
 		{
-			RegionList.ScrollTo(region, position: ScrollToPosition.MakeVisible, animate: true);
+			try
+			{
+				RegionList.ScrollTo(region, position: ScrollToPosition.MakeVisible, animate: false);
+			}
+			catch (Exception ex)
+			{
+				System.Diagnostics.Debug.WriteLine($"ScrollTo failed: {ex}");
+			}
 		}
 	}
 
