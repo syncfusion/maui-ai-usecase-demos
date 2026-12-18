@@ -1,0 +1,61 @@
+{
+  "description": "DEMONSTRATION DATA ONLY. Fictional facilities, synthetic populations and illustrative service zones. Not official administrative boundaries.",
+  "regions": [
+    {
+      "regionId": "REG001",
+      "name": "Anna Nagar",
+      "population": 52000,
+      "referenceLatitude": 13.038,
+      "referenceLongitude": 80.16
+    },
+    {
+      "regionId": "REG002",
+      "name": "T. Nagar",
+      "population": 45000,
+      "referenceLatitude": 13.035,
+      "referenceLongitude": 80.255
+    },
+    {
+      "regionId": "REG003",
+      "name": "Perambur",
+      "population": 38000,
+      "referenceLatitude": 13.11,
+      "referenceLongitude": 80.255
+    },
+    {
+      "regionId": "REG004",
+      "name": "Ambattur",
+      "population": 61000,
+      "referenceLatitude": 13.115,
+      "referenceLongitude": 80.175
+    },
+    {
+      "regionId": "REG005",
+      "name": "Avadi",
+      "population": 33000,
+      "referenceLatitude": 13.096,
+      "referenceLongitude": 80.086
+    },
+    {
+      "regionId": "REG006",
+      "name": "Velachery",
+      "population": 47000,
+      "referenceLatitude": 12.955,
+      "referenceLongitude": 80.1675
+    },
+    {
+      "regionId": "REG007",
+      "name": "Porur",
+      "population": 42000,
+      "referenceLatitude": 12.99,
+      "referenceLongitude": 80.084
+    },
+    {
+      "regionId": "REG008",
+      "name": "Adyar",
+      "population": 36000,
+      "referenceLatitude": 12.9525,
+      "referenceLongitude": 80.2475
+    }
+  ]
+}
