@@ -134,18 +134,10 @@
                                     <Button Text="{Binding Label}"
                                             Command="{Binding BindingContext.SearchSuggestionCommand, Source={x:Reference PageRoot}}"
                                             CommandParameter="{Binding .}"
-                                            BackgroundColor="{StaticResource Card}" TextColor="{StaticResource TextStrong}"
-                                            BorderColor="{StaticResource Line}" BorderWidth="1"
+                                            BackgroundColor="{Binding BackgroundColor}" TextColor="{Binding TextColor}"
+                                            BorderColor="{Binding BorderColor}" BorderWidth="1"
                                             CornerRadius="16" FontSize="12" FontFamily="OpenSansSemibold"
-                                            Padding="14,0" Margin="0,0,8,8" HeightRequest="32" MinimumHeightRequest="32">
-                                        <Button.Triggers>
-                                            <DataTrigger TargetType="Button" Binding="{Binding IsActive}" Value="True">
-                                                <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
-                                                <Setter Property="TextColor" Value="White" />
-                                                <Setter Property="BorderColor" Value="{StaticResource Accent}" />
-                                            </DataTrigger>
-                                        </Button.Triggers>
-                                    </Button>
+                                            Padding="14,0" Margin="0,0,8,8" HeightRequest="32" MinimumHeightRequest="32" />
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                     </FlexLayout>

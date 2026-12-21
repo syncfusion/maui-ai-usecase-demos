@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using Syncfusion.Maui.Maps;
 using GeoServiceAvailability.Models;
@@ -11,6 +12,7 @@ public partial class MainPage : ContentPage
 	private const double CollapsedListHeight = 280;
 
 	private readonly MainViewModel _viewModel;
+	private readonly ObservableCollection<MapMarker> _markers = [];
 	private bool _initialized;
 	private bool _layoutApplied;
 	private bool _isWide;
@@ -19,6 +21,7 @@ public partial class MainPage : ContentPage
 	public MainPage(MainViewModel viewModel)
 	{
 		InitializeComponent();
+		ShapeLayer.Markers = _markers;
 		BindingContext = _viewModel = viewModel;
 		_viewModel.PropertyChanged += OnViewModelPropertyChanged;
 	}
@@ -175,14 +178,12 @@ public partial class MainPage : ContentPage
 	/// <summary>Replaces the markers on the shape layer with one marker per facility of the current search.</summary>
 	private void UpdateFacilityMarkers()
 	{
-		// Markers is an IEnumerable<MapMarker> property, so a new collection is assigned instead of editing it in place.
-		ShapeLayer.Markers = _viewModel.MapFacilities
-			.Select(facility => new MapMarker
-			{
-				Latitude = facility.Latitude,
-				Longitude = facility.Longitude
-			})
-			.ToList();
+		// The layer watches this one observable collection, so clearing it removes the previous search's markers from the map.
+		_markers.Clear();
+		foreach (FacilityModel facility in _viewModel.MapFacilities)
+		{
+			_markers.Add(new MapMarker { Latitude = facility.Latitude, Longitude = facility.Longitude });
+		}
 	}
 
 	private void ScrollToSelectedRegion()

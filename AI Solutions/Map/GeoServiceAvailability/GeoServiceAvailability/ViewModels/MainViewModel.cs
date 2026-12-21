@@ -14,7 +14,13 @@ public sealed partial class SuggestionChip(string label, string query, ServiceCa
 	public ServiceCategory Category { get; } = category;
 
 	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(BackgroundColor), nameof(TextColor), nameof(BorderColor))]
 	private bool _isActive;
+
+	// Bound directly, so only the active chip is highlighted and an inactive one always returns to the default look.
+	public Color BackgroundColor => IsActive ? Color.FromArgb("#4F46E5") : Colors.White;
+	public Color TextColor => IsActive ? Colors.White : Color.FromArgb("#0F172A");
+	public Color BorderColor => IsActive ? Color.FromArgb("#4F46E5") : Color.FromArgb("#E2E8F0");
 }
 
 public partial class MainViewModel : ObservableObject
