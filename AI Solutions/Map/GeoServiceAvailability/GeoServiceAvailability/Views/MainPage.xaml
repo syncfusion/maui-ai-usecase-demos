@@ -137,14 +137,14 @@
                                             BackgroundColor="{Binding BackgroundColor}" TextColor="{Binding TextColor}"
                                             BorderColor="{Binding BorderColor}" BorderWidth="1"
                                             CornerRadius="16" FontSize="12" FontFamily="OpenSansSemibold"
-                                            Padding="14,0" Margin="0,0,8,8" HeightRequest="32" MinimumHeightRequest="32" />
+                                            Padding="14,0" Margin="0,4,8,4" HeightRequest="32" MinimumHeightRequest="32" />
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                     </FlexLayout>
 
                     <!-- Status, validation and error messages -->
                     <Border IsVisible="{Binding HasStatus}" StrokeShape="RoundRectangle 8" StrokeThickness="0"
-                            Padding="10,8" BackgroundColor="{StaticResource InfoTint}"
+                            Padding="10,4" BackgroundColor="{StaticResource InfoTint}"
                             SemanticProperties.Description="Search status">
                         <Border.Triggers>
                             <DataTrigger TargetType="Border" Binding="{Binding IsStatusError}" Value="True">
@@ -297,7 +297,7 @@
                            FontSize="12" TextColor="{StaticResource TextMuted}" />
 
                     <!-- Mobile: selected region summary while the list is collapsed -->
-                    <views:RegionCard Grid.Row="3" IsVisible="{Binding ShowCompactRegion}" Margin="0,0,0,4" BindingContext="{Binding SelectedRegion}" />
+                    <!--<views:RegionCard Grid.Row="3" IsVisible="{Binding ShowCompactRegion}" Margin="0,0,0,4" BindingContext="{Binding SelectedRegion}" />-->
 
                     <!-- Regional insight cards, weakest or strongest first depending on the query -->
                     <CollectionView x:Name="RegionList" Grid.Row="4" IsVisible="{Binding ShowRegionList}"
