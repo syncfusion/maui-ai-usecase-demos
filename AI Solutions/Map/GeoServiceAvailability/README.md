@@ -1,6 +1,6 @@
 # AI Geographic Service Availability with .NET MAUI Maps
 
-![AI-powered geographic service availability in Syncfusion Maps](AI-PoweredGeographicServiceAvailabilityVisualization.gif)
+![AI-powered geographic service availability in Syncfusion Maps](GeographicServiceAvailability.gif)
 
 ## Overview
 
