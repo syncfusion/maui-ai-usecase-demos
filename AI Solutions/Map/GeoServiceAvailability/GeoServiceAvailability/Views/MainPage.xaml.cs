@@ -188,10 +188,9 @@ public partial class MainPage : ContentPage
 	/// <summary>Replaces the markers on the shape layer with one marker per facility of the current search.</summary>
 	private void UpdateFacilityMarkers()
 	{
-		ShapeLayer.Markers.Clear();
-		foreach (FacilityModel facility in _viewModel.MapFacilities)
-		{
-			ShapeLayer.Markers.Add(new MapMarker
+		// Markers is an IEnumerable<MapMarker> property, so a new collection is assigned instead of editing it in place.
+		ShapeLayer.Markers = _viewModel.MapFacilities
+			.Select(facility => new MapMarker
 			{
 				Latitude = facility.Latitude,
 				Longitude = facility.Longitude,
@@ -200,8 +199,8 @@ public partial class MainPage : ContentPage
 				IconStroke = Colors.White,
 				IconWidth = 14,
 				IconHeight = 14
-			});
-		}
+			})
+			.ToList();
 	}
 
 	private void ScrollToSelectedRegion()
