@@ -12,8 +12,37 @@
     BackgroundColor="{StaticResource DrawerSurface}">
 
     <ContentView.Resources>
+        <Style TargetType="listView:ListViewItem">
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="CommonStates">
+                        <VisualState x:Name="Normal">
+                            <VisualState.Setters>
+                                <Setter Property="Background" Value="Transparent" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="PointerOver">
+                            <VisualState.Setters>
+                                <Setter Property="Background" Value="Transparent" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Pressed">
+                            <VisualState.Setters>
+                                <Setter Property="Background" Value="Transparent" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Selected">
+                            <VisualState.Setters>
+                                <Setter Property="Background" Value="Transparent" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
         <conv:StringNotNullOrEmptyConverter x:Key="StringNotNullOrEmptyConverter"/>
         <conv:InverseBoolConverter x:Key="InverseBoolConverter"/>
+        <Color x:Key="SfListViewItemRippleBackground">Transparent</Color>
     </ContentView.Resources>
 
     <ScrollView VerticalScrollBarVisibility="Never" HorizontalScrollBarVisibility="Never">
@@ -144,6 +173,12 @@
                 ItemSize="200"
                 ItemsSource="{Binding Itinerary.Days}"
                 Orientation="Horizontal"
+                FocusBorderColor="Transparent"
+                ItemBorderColor="Transparent"
+                ItemBorderThickness="0"
+                FocusBorderThickness="0"
+                MouseHoverColor="Transparent"
+                ScrollBarVisibility="Never"
                 SelectionBackground="Transparent"
                 SelectionMode="Single">
                 <listView:SfListView.ItemTemplate>

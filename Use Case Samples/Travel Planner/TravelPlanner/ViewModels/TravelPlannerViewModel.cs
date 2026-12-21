@@ -213,14 +213,15 @@ public class TravelPlannerViewModel : INotifyPropertyChanged
             if (!PendingStartDate.HasValue || !PendingEndDate.HasValue)
                 return;
 
-            var sText = PendingStartDate.Value.ToString("MM dd, yyyy");
-            var eText = PendingEndDate.Value.ToString("MM dd, yyyy");
+            var sameYear = PendingStartDate.Value.Year == PendingEndDate.Value.Year;
+            var sText = PendingStartDate.Value.ToString(sameYear ? "MMM dd" : "MMM dd, yyyy");
+            var eText = PendingEndDate.Value.ToString("MMM dd, yyyy");
 
             StartDate = PendingStartDate.Value;
             EndDate = PendingEndDate.Value;
 
             // Advance the state machine to TripType so the guided flow continues.
-            AddUserText($"Schedule a trip from {sText} \n to {eText}");
+            AddUserText($"Plan a trip from {sText} to {eText}.");
             Step = ConversationStep.TripType;
             AddBotTextWithSuggestions(
                 "What kind of trip is this? Pick a suggestion below.",

@@ -82,7 +82,6 @@ public partial class MainPage : ContentPage
     // Track the pin pinned for the device current location
     private MapMarker? _currentLocationMarker;
     private int _dayMapVersion;
-    private MapPolylineLayer? _dayRouteLayer;
 
     public ICommand AssistRequestCommand { get; }
 
@@ -583,17 +582,19 @@ public partial class MainPage : ContentPage
         }
     }
 
-    private void OnSuggestionTapped(object? sender, Microsoft.Maui.Controls.TappedEventArgs e)
+    private void OnSuggestionItemSelected(object? sender, SuggestionItemSelectedEventArgs e)
     {
         try
         {
             if (BindingContext is not TravelPlannerViewModel vm)
                 return;
-            var text = e?.Parameter as string;
-            if (string.IsNullOrWhiteSpace(text))
+
+            // The suggestion is routed to the view model here, so the default request is cancelled.
+            e.CancelRequest = true;
+            if (e.SelectedItem is not AssistSuggestion suggestion || string.IsNullOrWhiteSpace(suggestion.Text))
                 return;
 
-            // Add the tapped suggestion as a user request and forward to the ViewModel
+            var text = suggestion.Text;
             vm.AssistItems.Add(new AssistItem { Text = text, IsRequested = true });
 
             if (vm.HandleUserInputCommand.CanExecute(text))
@@ -601,10 +602,9 @@ public partial class MainPage : ContentPage
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"OnSuggestionTapped error: {ex}");
+            System.Diagnostics.Debug.WriteLine($"OnSuggestionItemSelected error: {ex}");
         }
     }
-
     private void OnCalendarOkClicked(object? sender, EventArgs e)
     {
         try
@@ -719,7 +719,6 @@ public partial class MainPage : ContentPage
         if (day == null)
         {
             mainLayer.Markers = new MapMarkerCollection();
-            RemoveRouteLayer(mainLayer);
             return;
         }
 
@@ -774,35 +773,8 @@ public partial class MainPage : ContentPage
         foreach (var stop in stops)
             markers.Add(stop);
         mainLayer.Markers = markers;
-        ShowRouteLayer(mainLayer, stops);
-
         if (stops.Count > 0)
             CenterMap(mainLayer, stops[0].Latitude, stops[0].Longitude, 13);
-    }
-
-    // Connects the day's stops in visiting order with one line.
-    private void ShowRouteLayer(MapTileLayer layer, List<CustomMarker> stops)
-    {
-        RemoveRouteLayer(layer);
-        if (stops.Count < 2)
-            return;
-
-        var route = new MapPolylineLayer();
-        route.Polylines.Add(new MapPolyline
-        {
-            Points = new ObservableCollection<MapLatLng>(stops.Select(s => new MapLatLng { Latitude = s.Latitude, Longitude = s.Longitude })),
-            Stroke = Microsoft.Maui.Graphics.Color.FromArgb("#1E88E5"),
-            StrokeThickness = 3
-        });
-        layer.Sublayers.Add(route);
-        _dayRouteLayer = route;
-    }
-
-    private void RemoveRouteLayer(MapTileLayer layer)
-    {
-        if (_dayRouteLayer != null)
-            layer.Sublayers.Remove(_dayRouteLayer);
-        _dayRouteLayer = null;
     }
 
     // Zooms the map to a place picked in the day plan, with its stop in the centre.

@@ -33,10 +33,6 @@
                 CornerRadius="12"
                 Padding="8,4"
                 BackgroundColor="{StaticResource SfAIAssistViewSuggestionItemBackground}">
-                <chips:SfChip.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnSuggestionTapped"
-                                          CommandParameter="{Binding Text}"/>
-                </chips:SfChip.GestureRecognizers>
             </chips:SfChip>
         </DataTemplate>
 
@@ -332,6 +328,7 @@
                                                 HeaderText="Let's plan your trip step by step."
                                                 InputTransparent="{Binding Step, Converter={StaticResource EqualsConverter}, ConverterParameter=Done}"
                                                 RequestCommand="{Binding Source={x:Reference RootPage}, Path=AssistRequestCommand}"
+                                                SuggestionItemSelected="OnSuggestionItemSelected"
                                                 SuggestionTemplate="{StaticResource CustomSuggestionTemplate}"
                                                 ShowHeader="False"
                                                 ShowResponseLoader="True"
@@ -700,6 +697,7 @@
                                         HeaderText="Let's plan your trip step by step."
                                         InputTransparent="{Binding Step, Converter={StaticResource EqualsConverter}, ConverterParameter=Done}"
                                         RequestCommand="{Binding Source={x:Reference RootPage}, Path=AssistRequestCommand}"
+                                        SuggestionItemSelected="OnSuggestionItemSelected"
                                         SuggestionTemplate="{StaticResource CustomSuggestionTemplate}"
                                         Suggestions="{Binding Suggestions}"
                                         ShowHeader="False"

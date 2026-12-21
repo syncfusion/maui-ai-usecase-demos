@@ -79,6 +79,8 @@ public class ItineraryBlock
     public string PhotoCaption => Attractions.FirstOrDefault()?.Name ?? "";
 }
 
+public record RoutePoint(double Latitude, double Longitude);
+
 public class Attraction
 {
     public string Name { get; set; } = "";
@@ -92,6 +94,9 @@ public class Attraction
     public string? ImageUrl { get; set; }
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
+
+    // Road points from this stop to the next stop in visiting order, as suggested by the AI.
+    public List<RoutePoint> RouteToNext { get; set; } = new();
 
     public string EntryFeeText => string.IsNullOrWhiteSpace(EntryFee) ? "Free or not available" : EntryFee;
     public string ImageSourceOrPlaceholder => string.IsNullOrWhiteSpace(ImageUrl) ? PlaceImages.For(Category, Name) : ImageUrl;

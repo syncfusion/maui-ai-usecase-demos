@@ -103,7 +103,7 @@ namespace TravelPlanner.Services
                 "\"experiences\": [ { \"name\": string, \"duration\": string, \"bestTime\": string, \"whyRecommended\": string, \"priceRange\": string|null } ], " +
                 "\"summary\": { \"budgetInsights\": string, \"travelTips\": [string] } } " +
                 "Block = { \"title\": string, \"startTime\": \"HH:mm\", \"duration\": string, \"description\": string, \"tip\": string|null, \"sunsetPoint\": string|null, " +
-                "\"attractions\": [ { \"name\": string, \"description\": string, \"category\": string, \"duration\": string, \"durationMinutes\": int, \"bestTime\": string, \"entryFee\": string|null, \"highlights\": string, \"latitude\": number|null, \"longitude\": number|null } ], " +
+                "\"attractions\": [ { \"name\": string, \"description\": string, \"category\": string, \"duration\": string, \"durationMinutes\": int, \"bestTime\": string, \"entryFee\": string|null, \"highlights\": string, \"latitude\": number|null, \"longitude\": number|null, \"routeToNext\": [ { \"latitude\": number, \"longitude\": number } ] } ], " +
                 "\"transit\": [ { \"from\": string, \"to\": string, \"distanceKm\": number|null, \"travelMinutes\": int|null, \"mode\": string, \"trafficNote\": string|null } ] } " +
                 "Restaurant = { \"name\": string, \"cuisine\": string, \"costRange\": string, \"popularDishes\": string, \"distanceFromPreviousStop\": string, \"rating\": number|null }. " +
                 "Rules: " +
@@ -115,6 +115,7 @@ namespace TravelPlanner.Services
                 "6. Give a transit entry for every pair of consecutive stops, including the pair across two blocks, with distance, time, mode and any traffic consideration. " +
                 "7. Give 3 to 5 experiences for the whole trip, covering local cultural shows, food tours, adventure activities, cruises, shopping districts and hidden gems where they fit the destination. " +
                 "8. Use null for any value you do not know; never invent a rating. " +
+                "9. For each attraction, give routeToNext: 3 to 8 latitude and longitude points that follow the real streets from that attraction to the next stop in visiting order (the next attraction in the same day, or the first attraction of the next block). Use an empty array for the last stop of each day. " +
                 "Pace: " + pace;
         }
 
@@ -256,8 +257,15 @@ namespace TravelPlanner.Services
                 Highlights = TryGetString(a, "highlights"),
                 Latitude = TryGetOptionalDouble(a, "latitude"),
                 Longitude = TryGetOptionalDouble(a, "longitude"),
+                RouteToNext = ParseRoutePoints(a),
             };
         }
+
+        static List<RoutePoint> ParseRoutePoints(JsonElement attraction) => GetArray(attraction, "routeToNext")
+            .Select(p => (Lat: TryGetOptionalDouble(p, "latitude"), Lon: TryGetOptionalDouble(p, "longitude")))
+            .Where(p => p.Lat.HasValue && p.Lon.HasValue)
+            .Select(p => new RoutePoint(p.Lat!.Value, p.Lon!.Value))
+            .ToList();
 
         static Restaurant ParseRestaurant(JsonElement r) => new()
         {
