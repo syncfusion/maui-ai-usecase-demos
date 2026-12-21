@@ -123,6 +123,11 @@ public partial class MainPage : ContentPage
 			Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(150), SyncMapSelection);
 		}
 
+		if (e.PropertyName == nameof(MainViewModel.MapFacilities))
+		{
+			UpdateFacilityMarkers();
+		}
+
 		if (e.PropertyName == nameof(MainViewModel.SelectedRegionId))
 		{
 			// Deferred so the list has finished binding the new cards; scrolling to an item the native list does not have yet crashes.
@@ -164,6 +169,38 @@ public partial class MainPage : ContentPage
 		finally
 		{
 			_syncingSelection = false;
+		}
+	}
+
+	private static readonly Dictionary<string, Color> MarkerColors = new()
+	{
+		["Hospital"] = Color.FromArgb("#DC2626"),
+		["Clinic"] = Color.FromArgb("#F97316"),
+		["Playground"] = Color.FromArgb("#16A34A"),
+		["SportsComplex"] = Color.FromArgb("#0D9488"),
+		["RecreationCenter"] = Color.FromArgb("#65A30D"),
+		["School"] = Color.FromArgb("#2563EB"),
+		["College"] = Color.FromArgb("#7C3AED"),
+		["BusStop"] = Color.FromArgb("#D97706"),
+		["RailwayStation"] = Color.FromArgb("#DB2777")
+	};
+
+	/// <summary>Replaces the markers on the shape layer with one marker per facility of the current search.</summary>
+	private void UpdateFacilityMarkers()
+	{
+		ShapeLayer.Markers.Clear();
+		foreach (FacilityModel facility in _viewModel.MapFacilities)
+		{
+			ShapeLayer.Markers.Add(new MapMarker
+			{
+				Latitude = facility.Latitude,
+				Longitude = facility.Longitude,
+				IconType = MapIconType.Circle,
+				IconFill = MarkerColors.GetValueOrDefault(facility.Subtype, Colors.Gray),
+				IconStroke = Colors.White,
+				IconWidth = 14,
+				IconHeight = 14
+			});
 		}
 	}
 

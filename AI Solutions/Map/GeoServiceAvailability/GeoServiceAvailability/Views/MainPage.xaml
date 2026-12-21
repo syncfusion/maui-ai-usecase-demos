@@ -118,8 +118,8 @@
                     </Border>
 
                     <!-- Suggested searches: each executes its search immediately -->
-                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
-                        <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding SuggestedSearches}">
+                    <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Start" AlignContent="Start"
+                                BindableLayout.ItemsSource="{Binding SuggestedSearches}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="vm:SuggestionChip">
                                     <Button Text="{Binding Label}"
@@ -128,7 +128,7 @@
                                             BackgroundColor="{StaticResource Card}" TextColor="{StaticResource TextStrong}"
                                             BorderColor="{StaticResource Line}" BorderWidth="1"
                                             CornerRadius="16" FontSize="12" FontFamily="OpenSansSemibold"
-                                            Padding="14,0" HeightRequest="32" MinimumHeightRequest="32">
+                                            Padding="14,0" Margin="0,0,8,8" HeightRequest="32" MinimumHeightRequest="32">
                                         <Button.Triggers>
                                             <DataTrigger TargetType="Button" Binding="{Binding IsActive}" Value="True">
                                                 <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
@@ -139,8 +139,7 @@
                                     </Button>
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
-                        </HorizontalStackLayout>
-                    </ScrollView>
+                    </FlexLayout>
 
                     <!-- Status, validation and error messages -->
                     <Border IsVisible="{Binding HasStatus}" StrokeShape="RoundRectangle 8" StrokeThickness="0"
@@ -170,8 +169,6 @@
 
             <!-- Map section: one SfMaps shape layer for the life of the app -->
             <Grid x:Name="MapSection" Grid.Row="1" Grid.Column="0" Margin="8">
-                <!-- Bay of Bengal: a soft blue coastline strip along the right edge, behind the shapes -->
-                <BoxView HorizontalOptions="End" WidthRequest="64" BackgroundColor="#DCEEFA" InputTransparent="True" />
                 <map:SfMaps BackgroundColor="Transparent">
                     <map:SfMaps.Layer>
                         <map:MapShapeLayer x:Name="ShapeLayer"

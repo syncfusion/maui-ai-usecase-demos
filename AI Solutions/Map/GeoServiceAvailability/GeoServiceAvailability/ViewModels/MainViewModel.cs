@@ -75,6 +75,10 @@ public partial class MainViewModel : ObservableObject
 		OnPropertyChanged(nameof(MapData));
 	}
 
+	/// <summary>Facilities of the searched category (and subtype), shown as markers on the map.</summary>
+	[ObservableProperty]
+	private IReadOnlyList<FacilityModel> _mapFacilities = [];
+
 	[ObservableProperty]
 	[NotifyPropertyChangedFor(nameof(HasStatus))]
 	private string _statusMessage = string.Empty;
@@ -339,6 +343,10 @@ public partial class MainViewModel : ObservableObject
 		LegendItems = items;
 		Regions = sorted;
 		HasResults = true;
+		MapFacilities = _data!.Facilities
+			.Where(f => f.Category == intent.Category &&
+				(intent.FacilitySubtype is null || string.Equals(f.Subtype, intent.FacilitySubtype, StringComparison.OrdinalIgnoreCase)))
+			.ToList();
 
 		// The same shape layer is reused: only the data items, and with them the fill colors, change.
 		SetMapData(_visualizationService.BuildItems(sorted));
@@ -352,6 +360,7 @@ public partial class MainViewModel : ObservableObject
 	{
 		Regions = [];
 		HasResults = false;
+		MapFacilities = [];
 		LegendTitle = string.Empty;
 		ResultsTitle = string.Empty;
 		SetMapData(_visualizationService.BuildNeutralItems(_data!.Regions));
