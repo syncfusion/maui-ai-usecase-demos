@@ -7,8 +7,8 @@
       "category": "Healthcare",
       "subtype": "Hospital",
       "regionId": "REG001",
-      "latitude": 13.05291,
-      "longitude": 80.15695
+      "latitude": 13.02,
+      "longitude": 80.17
     },
     {
       "id": "HC002",
@@ -16,8 +16,8 @@
       "category": "Healthcare",
       "subtype": "Hospital",
       "regionId": "REG001",
-      "latitude": 13.06508,
-      "longitude": 80.13998
+      "latitude": 13.012,
+      "longitude": 80.14
     },
     {
       "id": "HC003",
@@ -25,8 +25,8 @@
       "category": "Healthcare",
       "subtype": "Clinic",
       "regionId": "REG001",
-      "latitude": 13.05202,
-      "longitude": 80.15083
+      "latitude": 13.04,
+      "longitude": 80.185
     },
     {
       "id": "HC004",
@@ -169,8 +169,8 @@
       "category": "Sports",
       "subtype": "SportsComplex",
       "regionId": "REG005",
-      "latitude": 13.06982,
-      "longitude": 80.11216
+      "latitude": 13.1,
+      "longitude": 80.06
     },
     {
       "id": "SP005",
@@ -223,8 +223,8 @@
       "category": "Sports",
       "subtype": "RecreationCenter",
       "regionId": "REG007",
-      "latitude": 13.05737,
-      "longitude": 80.0577
+      "latitude": 13.0,
+      "longitude": 80.06
     },
     {
       "id": "SP011",
@@ -241,8 +241,8 @@
       "category": "Sports",
       "subtype": "RecreationCenter",
       "regionId": "REG008",
-      "latitude": 12.98037,
-      "longitude": 80.24487
+      "latitude": 12.95,
+      "longitude": 80.25
     },
     {
       "id": "SP013",
@@ -259,8 +259,8 @@
       "category": "Sports",
       "subtype": "Playground",
       "regionId": "REG008",
-      "latitude": 12.98829,
-      "longitude": 80.23293
+      "latitude": 12.9,
+      "longitude": 80.235
     },
     {
       "id": "SP015",
@@ -277,8 +277,8 @@
       "category": "Education",
       "subtype": "School",
       "regionId": "REG001",
-      "latitude": 13.05041,
-      "longitude": 80.12632
+      "latitude": 13.025,
+      "longitude": 80.12
     },
     {
       "id": "ED002",
@@ -295,8 +295,8 @@
       "category": "Education",
       "subtype": "School",
       "regionId": "REG001",
-      "latitude": 13.04972,
-      "longitude": 80.1301
+      "latitude": 13.03,
+      "longitude": 80.15
     },
     {
       "id": "ED004",
@@ -421,8 +421,8 @@
       "category": "PublicTransport",
       "subtype": "BusStop",
       "regionId": "REG001",
-      "latitude": 13.05094,
-      "longitude": 80.14517
+      "latitude": 13.035,
+      "longitude": 80.175
     },
     {
       "id": "PT003",
@@ -529,8 +529,8 @@
       "category": "PublicTransport",
       "subtype": "BusStop",
       "regionId": "REG006",
-      "latitude": 12.99284,
-      "longitude": 80.17487
+      "latitude": 12.95,
+      "longitude": 80.18
     },
     {
       "id": "PT015",
