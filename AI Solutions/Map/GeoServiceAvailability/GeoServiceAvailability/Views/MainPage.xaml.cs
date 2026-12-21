@@ -172,36 +172,17 @@ public partial class MainPage : ContentPage
 		}
 	}
 
-	private static readonly Dictionary<string, Color> MarkerColors = new()
-	{
-		["Hospital"] = Color.FromArgb("#DC2626"),
-		["Clinic"] = Color.FromArgb("#F97316"),
-		["Playground"] = Color.FromArgb("#16A34A"),
-		["SportsComplex"] = Color.FromArgb("#0D9488"),
-		["RecreationCenter"] = Color.FromArgb("#65A30D"),
-		["School"] = Color.FromArgb("#2563EB"),
-		["College"] = Color.FromArgb("#7C3AED"),
-		["BusStop"] = Color.FromArgb("#D97706"),
-		["RailwayStation"] = Color.FromArgb("#DB2777")
-	};
-
 	/// <summary>Replaces the markers on the shape layer with one marker per facility of the current search.</summary>
 	private void UpdateFacilityMarkers()
 	{
-		ShapeLayer.Markers.Clear();
-		foreach (FacilityModel facility in _viewModel.MapFacilities)
-		{
-			ShapeLayer.Markers.Add(new MapMarker
+		// Markers is an IEnumerable<MapMarker> property, so a new collection is assigned instead of editing it in place.
+		ShapeLayer.Markers = _viewModel.MapFacilities
+			.Select(facility => new MapMarker
 			{
 				Latitude = facility.Latitude,
-				Longitude = facility.Longitude,
-				IconType = MapIconType.Circle,
-				IconFill = MarkerColors.GetValueOrDefault(facility.Subtype, Colors.Gray),
-				IconStroke = Colors.White,
-				IconWidth = 14,
-				IconHeight = 14
-			});
-		}
+				Longitude = facility.Longitude
+			})
+			.ToList();
 	}
 
 	private void ScrollToSelectedRegion()

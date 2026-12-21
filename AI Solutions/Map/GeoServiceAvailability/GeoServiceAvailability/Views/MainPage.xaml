@@ -35,6 +35,15 @@
                 <Setter Property="MinimumHeightRequest" Value="40" />
             </Style>
 
+            <!-- Facility marker: white disc, gray ring, dark center dot -->
+            <DataTemplate x:Key="FacilityMarkerTemplate">
+                <Grid WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Ellipse Fill="White" Stroke="#64748B" StrokeThickness="1.5" />
+                    <Ellipse Fill="#64748B" WidthRequest="5" HeightRequest="5"
+                             HorizontalOptions="Center" VerticalOptions="Center" />
+                </Grid>
+            </DataTemplate>
+
             <Style x:Key="CountLabel" TargetType="Label">
                 <Setter Property="FontSize" Value="12" />
                 <Setter Property="FontFamily" Value="OpenSansSemibold" />
@@ -172,6 +181,7 @@
                 <map:SfMaps BackgroundColor="Transparent">
                     <map:SfMaps.Layer>
                         <map:MapShapeLayer x:Name="ShapeLayer"
+                                           MarkerTemplate="{StaticResource FacilityMarkerTemplate}"
                                            ShapesSource="{Binding ShapesSource}"
                                            DataSource="{Binding MapData}"
                                            ShapeDataField="regionId"
