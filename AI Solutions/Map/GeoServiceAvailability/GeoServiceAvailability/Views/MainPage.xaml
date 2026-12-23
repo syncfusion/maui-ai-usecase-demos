@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:map="clr-namespace:Syncfusion.Maui.Maps;assembly=Syncfusion.Maui.Maps"
+             xmlns:models="clr-namespace:GeoServiceAvailability.Models"
+             xmlns:vm="clr-namespace:GeoServiceAvailability.ViewModels"
+             xmlns:views="clr-namespace:GeoServiceAvailability.Views"
+             x:Class="GeoServiceAvailability.Views.MainPage"
+             x:Name="PageRoot"
+             x:DataType="vm:MainViewModel"
+             Title="GeoService AI"
+             BackgroundColor="{StaticResource Surface}">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Style x:Key="Pill" TargetType="Border">
+                <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="Stroke" Value="{StaticResource Line}" />
+                <Setter Property="BackgroundColor" Value="{StaticResource Card}" />
+                <Setter Property="Padding" Value="10,4" />
+            </Style>
+
+            <Style x:Key="MapButton" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="{StaticResource Card}" />
+                <Setter Property="TextColor" Value="{StaticResource TextStrong}" />
+                <Setter Property="BorderColor" Value="{StaticResource Line}" />
+                <Setter Property="BorderWidth" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="FontSize" Value="18" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="WidthRequest" Value="40" />
+                <Setter Property="HeightRequest" Value="40" />
+                <Setter Property="MinimumWidthRequest" Value="40" />
+                <Setter Property="MinimumHeightRequest" Value="40" />
+            </Style>
+
+            <!-- Facility marker: white disc, gray ring, dark center dot -->
+            <DataTemplate x:Key="FacilityMarkerTemplate">
+                <Grid WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Ellipse Fill="White" Stroke="#64748B" StrokeThickness="1.5" />
+                    <Ellipse Fill="#64748B" WidthRequest="5" HeightRequest="5"
+                             HorizontalOptions="Center" VerticalOptions="Center" />
+                </Grid>
+            </DataTemplate>
+
+            <Style x:Key="CountLabel" TargetType="Label">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontFamily" Value="OpenSansSemibold" />
+                <Setter Property="TextColor" Value="{StaticResource TextStrong}" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid x:Name="Root" RowDefinitions="Auto,*" SafeAreaEdges="Container">
+
+        <!-- Desktop header -->
+        <Border Grid.Row="0" IsVisible="{Binding IsWide}" StrokeThickness="0" BackgroundColor="{StaticResource Card}" Padding="20,10">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                <Border Grid.Column="0" WidthRequest="36" HeightRequest="36" StrokeShape="RoundRectangle 10"
+                        StrokeThickness="0" BackgroundColor="{StaticResource AccentTint}">
+                    <Label Text="&#x25CE;" TextColor="{StaticResource Accent}" FontSize="18"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                    <Label Text="GeoService AI" FontFamily="OpenSansSemibold" FontSize="17"
+                           TextColor="{StaticResource TextStrong}" SemanticProperties.HeadingLevel="Level1" />
+                    <Label Text="Service Availability Explorer" FontSize="11" TextColor="{StaticResource TextMuted}" />
+                </VerticalStackLayout>
+                <Border Grid.Column="2" Style="{StaticResource Pill}" VerticalOptions="Center">
+                    <Label Text="&#x1F4CD; Chennai, India" FontSize="12" FontFamily="OpenSansSemibold" TextColor="{StaticResource TextStrong}" />
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource Pill}" VerticalOptions="Center"
+                        BackgroundColor="{StaticResource AccentTint}" Stroke="{StaticResource AccentBorder}">
+                    <Label Text="&#x2726; AI Powered" FontSize="12" FontFamily="OpenSansSemibold" TextColor="{StaticResource Accent}" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Body. Row/column placement is switched between the mobile and desktop layouts in MainPage.xaml.cs. -->
+        <Grid x:Name="Body" Grid.Row="1" RowDefinitions="Auto,*,Auto" ColumnDefinitions="*">
+
+            <!-- Search section -->
+            <Border x:Name="SearchSection" Grid.Row="0" Grid.Column="0" StrokeThickness="0"
+                    BackgroundColor="{StaticResource Card}" Padding="16,10,16,12">
+                <VerticalStackLayout Spacing="10">
+
+                    <!-- Mobile title -->
+                    <Grid IsVisible="{Binding IsNarrow}" ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout>
+                            <Label Text="GeoService AI" FontFamily="OpenSansSemibold" FontSize="18"
+                                   TextColor="{StaticResource TextStrong}" SemanticProperties.HeadingLevel="Level1" />
+                            <Label Text="Chennai, India" FontSize="12" TextColor="{StaticResource TextMuted}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1" Text="&#x2726;" FontSize="20" TextColor="{StaticResource Accent}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <!-- Desktop heading -->
+                    <VerticalStackLayout IsVisible="{Binding IsWide}" Spacing="2">
+                        <Label Text="Explore Service Availability" FontFamily="OpenSansSemibold" FontSize="18"
+                               TextColor="{StaticResource TextStrong}" />
+                        <Label Text="Discover how essential services are distributed across geographic regions."
+                               FontSize="12" TextColor="{StaticResource TextMuted}" />
+                    </VerticalStackLayout>
+
+                    <!-- Natural-language search -->
+                    <Border StrokeShape="RoundRectangle 12" Stroke="{StaticResource Line}" StrokeThickness="1"
+                            BackgroundColor="{StaticResource Surface}" Padding="12,0,4,0">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                            <Entry Grid.Column="0" Text="{Binding SearchText}"
+                                   Placeholder="Ask about service availability..."
+                                   ReturnType="Search" ReturnCommand="{Binding SearchCommand}"
+                                   FontSize="14" TextColor="{StaticResource TextStrong}"
+                                   PlaceholderColor="{StaticResource TextMuted}"
+                                   BackgroundColor="Transparent" VerticalOptions="Center"
+                                   SemanticProperties.Description="Ask about service availability" />
+                            <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                                               Color="{StaticResource Accent}" WidthRequest="22" HeightRequest="22"
+                                               VerticalOptions="Center" />
+                            <Button Grid.Column="2" Text="Search" Command="{Binding SearchCommand}"
+                                    BackgroundColor="{StaticResource Accent}" TextColor="White"
+                                    CornerRadius="10" FontSize="13" FontFamily="OpenSansSemibold"
+                                    HeightRequest="36" MinimumHeightRequest="36" Padding="16,0" Margin="0,4"
+                                    VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Suggested searches: each executes its search immediately -->
+                    <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Start" AlignContent="Start"
+                                BindableLayout.ItemsSource="{Binding SuggestedSearches}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SuggestionChip">
+                                    <Button Text="{Binding Label}"
+                                            Command="{Binding BindingContext.SearchSuggestionCommand, Source={x:Reference PageRoot}}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="{Binding BackgroundColor}" TextColor="{Binding TextColor}"
+                                            BorderColor="{Binding BorderColor}" BorderWidth="1"
+                                            CornerRadius="16" FontSize="12" FontFamily="OpenSansSemibold"
+                                            Padding="14,0" Margin="0,4,8,4" HeightRequest="32" MinimumHeightRequest="32" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+
+                    <!-- Status, validation and error messages -->
+                    <Border IsVisible="{Binding HasStatus}" StrokeShape="RoundRectangle 8" StrokeThickness="0"
+                            Padding="10,4" BackgroundColor="{StaticResource InfoTint}"
+                            SemanticProperties.Description="Search status">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsStatusError}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{StaticResource ErrorTint}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Label Text="{Binding StatusMessage}" FontSize="12" TextColor="{StaticResource InfoText}" VerticalOptions="Center">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsStatusError}" Value="True">
+                                        <Setter Property="TextColor" Value="{StaticResource ErrorText}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Button Grid.Column="1" Text="Retry" Command="{Binding RetryCommand}" IsVisible="{Binding CanRetry}"
+                                    BackgroundColor="{StaticResource ErrorText}" TextColor="White" CornerRadius="8"
+                                    FontSize="12" FontFamily="OpenSansSemibold" Padding="12,0"
+                                    HeightRequest="30" MinimumHeightRequest="30" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Map section: one SfMaps shape layer for the life of the app -->
+            <Grid x:Name="MapSection" Grid.Row="1" Grid.Column="0" Margin="8">
+                <map:SfMaps BackgroundColor="Transparent">
+                    <map:SfMaps.Layer>
+                        <map:MapShapeLayer x:Name="ShapeLayer"
+                                           MarkerTemplate="{StaticResource FacilityMarkerTemplate}"
+                                           ShapesSource="{Binding ShapesSource}"
+                                           DataSource="{Binding MapData}"
+                                           ShapeDataField="regionId"
+                                           PrimaryValuePath="RegionId"
+                                           ShapeColorValuePath="Fill"
+                                           ShapeFill="#D5DAE1"
+                                           ShapeStroke="White"
+                                           ShapeStrokeThickness="1.5"
+                                           ShapeHoverFill="Transparent"
+                                           ShapeHoverStroke="Transparent"
+                                           EnableSelection="True"
+                                           SelectedShapeFill="Transparent"
+                                           SelectedShapeStroke="#4F46E5"
+                                           SelectedShapeStrokeThickness="3"
+                                           ShowDataLabels="True"
+                                           ShapeSelected="OnShapeSelected">
+                            <map:MapShapeLayer.DataLabelSettings>
+                                <map:MapDataLabelSettings DataLabelPath="Name" OverflowMode="Trim">
+                                    <map:MapDataLabelSettings.DataLabelStyle>
+                                        <map:MapLabelStyle FontSize="11" FontFamily="OpenSansSemibold" TextColor="#1E293B" />
+                                    </map:MapDataLabelSettings.DataLabelStyle>
+                                </map:MapDataLabelSettings>
+                            </map:MapShapeLayer.DataLabelSettings>
+                            <map:MapShapeLayer.ZoomPanBehavior>
+                                <map:MapZoomPanBehavior x:Name="ZoomPan" ZoomLevel="1" MinZoomLevel="1" MaxZoomLevel="8"
+                                                        EnableZooming="True" EnablePanning="True" EnableDoubleTapZooming="True" />
+                            </map:MapShapeLayer.ZoomPanBehavior>
+                        </map:MapShapeLayer>
+                    </map:SfMaps.Layer>
+                </map:SfMaps>
+
+                <!-- Zoom controls -->
+                <VerticalStackLayout HorizontalOptions="End" VerticalOptions="Start" Margin="4" Spacing="8">
+                    <Button Text="+" Style="{StaticResource MapButton}" Clicked="OnZoomInClicked"
+                            SemanticProperties.Description="Zoom in" />
+                    <Button Text="&#x2212;" Style="{StaticResource MapButton}" Clicked="OnZoomOutClicked"
+                            SemanticProperties.Description="Zoom out" />
+                    <Button Text="&#x2316;" Style="{StaticResource MapButton}" Clicked="OnZoomResetClicked"
+                            SemanticProperties.Description="Reset zoom" />
+                </VerticalStackLayout>
+
+                <!-- Floating legend -->
+                <Border IsVisible="{Binding IsLegendVisible}" HorizontalOptions="Start" VerticalOptions="End"
+                        Margin="4" Padding="12,8" StrokeShape="RoundRectangle 12"
+                        Stroke="{StaticResource Line}" StrokeThickness="1" BackgroundColor="#F2FFFFFF"
+                        SemanticProperties.Description="Map legend">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding LegendTitle}" FontSize="11" FontFamily="OpenSansSemibold"
+                               TextColor="{StaticResource TextStrong}" />
+                        <HorizontalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding LegendItems}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:LegendItemModel">
+                                    <HorizontalStackLayout Spacing="5">
+                                        <Ellipse WidthRequest="10" HeightRequest="10" Fill="{Binding Color}" VerticalOptions="Center" />
+                                        <Label Text="{Binding Label}" FontSize="11" TextColor="{StaticResource TextMuted}" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Results section: regional insights -->
+            <Border x:Name="ResultsSection" Grid.Row="2" Grid.Column="0" IsVisible="{Binding ShowResultsPanel}"
+                    StrokeThickness="0" BackgroundColor="{StaticResource Card}" Padding="16,10,16,12">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="0">
+
+                    <!-- Mobile: collapsible header -->
+                    <Grid Grid.Row="0" IsVisible="{Binding ShowInsightsToggle}" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleInsightsCommand}" />
+                        </Grid.GestureRecognizers>
+                        <VerticalStackLayout>
+                            <Label Text="Regional Insights" FontFamily="OpenSansSemibold" FontSize="15" TextColor="{StaticResource TextStrong}" />
+                            <Label Text="{Binding ResultsTitle}" FontSize="11" TextColor="{StaticResource TextMuted}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1" Text="&#x25B2;" FontSize="12" TextColor="{StaticResource TextMuted}" VerticalOptions="Center"
+                               SemanticProperties.Description="Expand or collapse regional insights">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding IsInsightsExpanded}" Value="True">
+                                    <Setter Property="Text" Value="&#x25BC;" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </Grid>
+
+                    <!-- Desktop: availability summary -->
+                    <VerticalStackLayout Grid.Row="1" IsVisible="{Binding ShowSummary}" Spacing="8" Margin="0,0,0,10">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Label Text="{Binding ResultsTitle}" FontFamily="OpenSansSemibold" FontSize="16"
+                                   TextColor="{StaticResource TextStrong}" VerticalOptions="Center" />
+                            <Border Grid.Column="1" Style="{StaticResource Pill}" BackgroundColor="{StaticResource AccentTint}"
+                                    Stroke="{StaticResource AccentBorder}" VerticalOptions="Center">
+                                <Label Text="&#x2726; AI Analyzed &#x00B7; 8 Regions" FontSize="10" FontFamily="OpenSansSemibold"
+                                       TextColor="{StaticResource Accent}" />
+                            </Border>
+                        </Grid>
+                        <Label Text="{Binding SummaryText}" FontSize="12" TextColor="{StaticResource TextMuted}" />
+                        <HorizontalStackLayout Spacing="14">
+                            <HorizontalStackLayout Spacing="5">
+                                <Ellipse WidthRequest="10" HeightRequest="10" Fill="#7BC896" VerticalOptions="Center" />
+                                <Label Text="{Binding HighCount, StringFormat='High  {0}'}" Style="{StaticResource CountLabel}" />
+                            </HorizontalStackLayout>
+                            <HorizontalStackLayout Spacing="5">
+                                <Ellipse WidthRequest="10" HeightRequest="10" Fill="#F2CF5B" VerticalOptions="Center" />
+                                <Label Text="{Binding ModerateCount, StringFormat='Moderate  {0}'}" Style="{StaticResource CountLabel}" />
+                            </HorizontalStackLayout>
+                            <HorizontalStackLayout Spacing="5">
+                                <Ellipse WidthRequest="10" HeightRequest="10" Fill="#E57A73" VerticalOptions="Center" />
+                                <Label Text="{Binding LowCount, StringFormat='Low  {0}'}" Style="{StaticResource CountLabel}" />
+                            </HorizontalStackLayout>
+                        </HorizontalStackLayout>
+                        <Label Text="REGIONAL INSIGHTS" FontSize="10" FontFamily="OpenSansSemibold"
+                               TextColor="{StaticResource TextMuted}" Margin="0,4,0,0" />
+                    </VerticalStackLayout>
+
+                    <!-- Desktop: empty state before the first search -->
+                    <Label Grid.Row="2" IsVisible="{Binding ShowEmptyHint}" Margin="0,0,0,10"
+                           Text="Pick a category or ask a question. Every region starts neutral gray until its availability has been analyzed."
+                           FontSize="12" TextColor="{StaticResource TextMuted}" />
+
+                    <!-- Mobile: selected region summary while the list is collapsed -->
+                    <!--<views:RegionCard Grid.Row="3" IsVisible="{Binding ShowCompactRegion}" Margin="0,0,0,4" BindingContext="{Binding SelectedRegion}" />-->
+
+                    <!-- Regional insight cards, weakest or strongest first depending on the query -->
+                    <CollectionView x:Name="RegionList" Grid.Row="4" IsVisible="{Binding ShowRegionList}"
+                                    ItemsSource="{Binding Regions}" SelectionMode="None"
+                                    HeightRequest="280">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:RegionAvailabilityModel">
+                                <views:RegionCard>
+                                    <views:RegionCard.GestureRecognizers>
+                                        <TapGestureRecognizer CommandParameter="{Binding RegionId}"
+                                                              Command="{Binding BindingContext.SelectRegionCommand, Source={x:Reference PageRoot}}" />
+                                    </views:RegionCard.GestureRecognizers>
+                                </views:RegionCard>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

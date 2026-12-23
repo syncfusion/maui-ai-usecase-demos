@@ -1,0 +1,545 @@
+{
+  "description": "DEMONSTRATION DATA ONLY. Fictional facilities, synthetic populations and illustrative service zones. Not official administrative boundaries.",
+  "facilities": [
+    {
+      "id": "HC001",
+      "name": "Amber Hospital (Demo)",
+      "category": "Healthcare",
+      "subtype": "Hospital",
+      "regionId": "REG001",
+      "latitude": 13.02,
+      "longitude": 80.17
+    },
+    {
+      "id": "HC002",
+      "name": "Wren Hospital (Demo)",
+      "category": "Healthcare",
+      "subtype": "Hospital",
+      "regionId": "REG001",
+      "latitude": 13.012,
+      "longitude": 80.14
+    },
+    {
+      "id": "HC003",
+      "name": "Cedar Clinic (Demo)",
+      "category": "Healthcare",
+      "subtype": "Clinic",
+      "regionId": "REG001",
+      "latitude": 13.04,
+      "longitude": 80.185
+    },
+    {
+      "id": "HC004",
+      "name": "Rosewood Clinic (Demo)",
+      "category": "Healthcare",
+      "subtype": "Clinic",
+      "regionId": "REG002",
+      "latitude": 13.01551,
+      "longitude": 80.24103
+    },
+    {
+      "id": "HC005",
+      "name": "Dune Hospital (Demo)",
+      "category": "Healthcare",
+      "subtype": "Hospital",
+      "regionId": "REG002",
+      "latitude": 13.03487,
+      "longitude": 80.2736
+    },
+    {
+      "id": "HC006",
+      "name": "Garnet Clinic (Demo)",
+      "category": "Healthcare",
+      "subtype": "Clinic",
+      "regionId": "REG002",
+      "latitude": 13.05242,
+      "longitude": 80.24999
+    },
+    {
+      "id": "HC007",
+      "name": "Horizon Clinic (Demo)",
+      "category": "Healthcare",
+      "subtype": "Clinic",
+      "regionId": "REG002",
+      "latitude": 13.02043,
+      "longitude": 80.28256
+    },
+    {
+      "id": "HC008",
+      "name": "Crescent Hospital (Demo)",
+      "category": "Healthcare",
+      "subtype": "Hospital",
+      "regionId": "REG003",
+      "latitude": 13.11132,
+      "longitude": 80.26714
+    },
+    {
+      "id": "HC009",
+      "name": "Lotus Clinic (Demo)",
+      "category": "Healthcare",
+      "subtype": "Clinic",
+      "regionId": "REG003",
+      "latitude": 13.12718,
+      "longitude": 80.23753
+    },
+    {
+      "id": "HC010",
+      "name": "Tamarind Clinic (Demo)",
+      "category": "Healthcare",
+      "subtype": "Clinic",
+      "regionId": "REG004",
+      "latitude": 13.12744,
+      "longitude": 80.17259
+    },
+    {
+      "id": "HC011",
+      "name": "Beacon Clinic (Demo)",
+      "category": "Healthcare",
+      "subtype": "Clinic",
+      "regionId": "REG004",
+      "latitude": 13.09408,
+      "longitude": 80.20345
+    },
+    {
+      "id": "HC012",
+      "name": "Lagoon Hospital (Demo)",
+      "category": "Healthcare",
+      "subtype": "Hospital",
+      "regionId": "REG005",
+      "latitude": 13.08691,
+      "longitude": 80.05647
+    },
+    {
+      "id": "HC013",
+      "name": "Palm Hospital (Demo)",
+      "category": "Healthcare",
+      "subtype": "Hospital",
+      "regionId": "REG006",
+      "latitude": 12.94348,
+      "longitude": 80.1321
+    },
+    {
+      "id": "HC014",
+      "name": "Glade Hospital (Demo)",
+      "category": "Healthcare",
+      "subtype": "Hospital",
+      "regionId": "REG008",
+      "latitude": 12.92588,
+      "longitude": 80.23899
+    },
+    {
+      "id": "HC015",
+      "name": "Moonrise Hospital (Demo)",
+      "category": "Healthcare",
+      "subtype": "Hospital",
+      "regionId": "REG008",
+      "latitude": 12.97473,
+      "longitude": 80.264
+    },
+    {
+      "id": "SP001",
+      "name": "Echo Playground (Demo)",
+      "category": "Sports",
+      "subtype": "Playground",
+      "regionId": "REG001",
+      "latitude": 13.02362,
+      "longitude": 80.14881
+    },
+    {
+      "id": "SP002",
+      "name": "Granite Playground (Demo)",
+      "category": "Sports",
+      "subtype": "Playground",
+      "regionId": "REG002",
+      "latitude": 13.0294,
+      "longitude": 80.23722
+    },
+    {
+      "id": "SP003",
+      "name": "Quartz Sports Complex (Demo)",
+      "category": "Sports",
+      "subtype": "SportsComplex",
+      "regionId": "REG004",
+      "latitude": 13.09799,
+      "longitude": 80.16096
+    },
+    {
+      "id": "SP004",
+      "name": "Neem Sports Complex (Demo)",
+      "category": "Sports",
+      "subtype": "SportsComplex",
+      "regionId": "REG005",
+      "latitude": 13.1,
+      "longitude": 80.06
+    },
+    {
+      "id": "SP005",
+      "name": "Azure Playground (Demo)",
+      "category": "Sports",
+      "subtype": "Playground",
+      "regionId": "REG005",
+      "latitude": 13.06946,
+      "longitude": 80.04184
+    },
+    {
+      "id": "SP006",
+      "name": "Silver Oak Recreation Center (Demo)",
+      "category": "Sports",
+      "subtype": "RecreationCenter",
+      "regionId": "REG006",
+      "latitude": 12.94117,
+      "longitude": 80.19886
+    },
+    {
+      "id": "SP007",
+      "name": "Ivory Playground (Demo)",
+      "category": "Sports",
+      "subtype": "Playground",
+      "regionId": "REG006",
+      "latitude": 12.97829,
+      "longitude": 80.20875
+    },
+    {
+      "id": "SP008",
+      "name": "Falcon Sports Complex (Demo)",
+      "category": "Sports",
+      "subtype": "SportsComplex",
+      "regionId": "REG006",
+      "latitude": 12.92532,
+      "longitude": 80.16291
+    },
+    {
+      "id": "SP009",
+      "name": "Topaz Recreation Center (Demo)",
+      "category": "Sports",
+      "subtype": "RecreationCenter",
+      "regionId": "REG007",
+      "latitude": 13.00785,
+      "longitude": 80.11046
+    },
+    {
+      "id": "SP010",
+      "name": "Zephyr Recreation Center (Demo)",
+      "category": "Sports",
+      "subtype": "RecreationCenter",
+      "regionId": "REG007",
+      "latitude": 13.0,
+      "longitude": 80.06
+    },
+    {
+      "id": "SP011",
+      "name": "Lilac Sports Complex (Demo)",
+      "category": "Sports",
+      "subtype": "SportsComplex",
+      "regionId": "REG007",
+      "latitude": 12.95639,
+      "longitude": 80.06919
+    },
+    {
+      "id": "SP012",
+      "name": "Jade Recreation Center (Demo)",
+      "category": "Sports",
+      "subtype": "RecreationCenter",
+      "regionId": "REG008",
+      "latitude": 12.95,
+      "longitude": 80.25
+    },
+    {
+      "id": "SP013",
+      "name": "Cobalt Sports Complex (Demo)",
+      "category": "Sports",
+      "subtype": "SportsComplex",
+      "regionId": "REG008",
+      "latitude": 12.946,
+      "longitude": 80.21794
+    },
+    {
+      "id": "SP014",
+      "name": "Meridian Playground (Demo)",
+      "category": "Sports",
+      "subtype": "Playground",
+      "regionId": "REG008",
+      "latitude": 12.9,
+      "longitude": 80.235
+    },
+    {
+      "id": "SP015",
+      "name": "Marina Playground (Demo)",
+      "category": "Sports",
+      "subtype": "Playground",
+      "regionId": "REG008",
+      "latitude": 12.95194,
+      "longitude": 80.28356
+    },
+    {
+      "id": "ED001",
+      "name": "Pinnacle School (Demo)",
+      "category": "Education",
+      "subtype": "School",
+      "regionId": "REG001",
+      "latitude": 13.025,
+      "longitude": 80.12
+    },
+    {
+      "id": "ED002",
+      "name": "Kestrel College (Demo)",
+      "category": "Education",
+      "subtype": "College",
+      "regionId": "REG001",
+      "latitude": 13.02258,
+      "longitude": 80.19684
+    },
+    {
+      "id": "ED003",
+      "name": "Kite School (Demo)",
+      "category": "Education",
+      "subtype": "School",
+      "regionId": "REG001",
+      "latitude": 13.03,
+      "longitude": 80.15
+    },
+    {
+      "id": "ED004",
+      "name": "Nectar School (Demo)",
+      "category": "Education",
+      "subtype": "School",
+      "regionId": "REG002",
+      "latitude": 13.06128,
+      "longitude": 80.23108
+    },
+    {
+      "id": "ED005",
+      "name": "Willow School (Demo)",
+      "category": "Education",
+      "subtype": "School",
+      "regionId": "REG003",
+      "latitude": 13.08624,
+      "longitude": 80.22551
+    },
+    {
+      "id": "ED006",
+      "name": "Orchid College (Demo)",
+      "category": "Education",
+      "subtype": "College",
+      "regionId": "REG003",
+      "latitude": 13.09982,
+      "longitude": 80.26713
+    },
+    {
+      "id": "ED007",
+      "name": "Breeze School (Demo)",
+      "category": "Education",
+      "subtype": "School",
+      "regionId": "REG003",
+      "latitude": 13.1306,
+      "longitude": 80.2301
+    },
+    {
+      "id": "ED008",
+      "name": "Umber School (Demo)",
+      "category": "Education",
+      "subtype": "School",
+      "regionId": "REG004",
+      "latitude": 13.11269,
+      "longitude": 80.15506
+    },
+    {
+      "id": "ED009",
+      "name": "Maple College (Demo)",
+      "category": "Education",
+      "subtype": "College",
+      "regionId": "REG004",
+      "latitude": 13.11641,
+      "longitude": 80.15692
+    },
+    {
+      "id": "ED010",
+      "name": "Vista College (Demo)",
+      "category": "Education",
+      "subtype": "College",
+      "regionId": "REG004",
+      "latitude": 13.14308,
+      "longitude": 80.17011
+    },
+    {
+      "id": "ED011",
+      "name": "Peacock School (Demo)",
+      "category": "Education",
+      "subtype": "School",
+      "regionId": "REG004",
+      "latitude": 13.08947,
+      "longitude": 80.15212
+    },
+    {
+      "id": "ED012",
+      "name": "Harvest College (Demo)",
+      "category": "Education",
+      "subtype": "College",
+      "regionId": "REG006",
+      "latitude": 12.92714,
+      "longitude": 80.15284
+    },
+    {
+      "id": "ED013",
+      "name": "Dawn College (Demo)",
+      "category": "Education",
+      "subtype": "College",
+      "regionId": "REG007",
+      "latitude": 12.96238,
+      "longitude": 80.09434
+    },
+    {
+      "id": "ED014",
+      "name": "Ember School (Demo)",
+      "category": "Education",
+      "subtype": "School",
+      "regionId": "REG007",
+      "latitude": 12.95838,
+      "longitude": 80.04665
+    },
+    {
+      "id": "ED015",
+      "name": "Harbor School (Demo)",
+      "category": "Education",
+      "subtype": "School",
+      "regionId": "REG008",
+      "latitude": 12.9461,
+      "longitude": 80.22208
+    },
+    {
+      "id": "PT001",
+      "name": "Sunrise Railway Station (Demo)",
+      "category": "PublicTransport",
+      "subtype": "RailwayStation",
+      "regionId": "REG001",
+      "latitude": 13.01428,
+      "longitude": 80.16156
+    },
+    {
+      "id": "PT002",
+      "name": "Saffron Bus Stop (Demo)",
+      "category": "PublicTransport",
+      "subtype": "BusStop",
+      "regionId": "REG001",
+      "latitude": 13.035,
+      "longitude": 80.175
+    },
+    {
+      "id": "PT003",
+      "name": "Juniper Bus Stop (Demo)",
+      "category": "PublicTransport",
+      "subtype": "BusStop",
+      "regionId": "REG001",
+      "latitude": 13.04148,
+      "longitude": 80.19058
+    },
+    {
+      "id": "PT004",
+      "name": "Indigo Bus Stop (Demo)",
+      "category": "PublicTransport",
+      "subtype": "BusStop",
+      "regionId": "REG002",
+      "latitude": 13.03838,
+      "longitude": 80.28071
+    },
+    {
+      "id": "PT005",
+      "name": "Opal Bus Stop (Demo)",
+      "category": "PublicTransport",
+      "subtype": "BusStop",
+      "regionId": "REG002",
+      "latitude": 13.05187,
+      "longitude": 80.28095
+    },
+    {
+      "id": "PT006",
+      "name": "Aster Bus Stop (Demo)",
+      "category": "PublicTransport",
+      "subtype": "BusStop",
+      "regionId": "REG002",
+      "latitude": 13.00582,
+      "longitude": 80.26294
+    },
+    {
+      "id": "PT007",
+      "name": "Banyan Railway Station (Demo)",
+      "category": "PublicTransport",
+      "subtype": "RailwayStation",
+      "regionId": "REG003",
+      "latitude": 13.08453,
+      "longitude": 80.22857
+    },
+    {
+      "id": "PT008",
+      "name": "Lantern Railway Station (Demo)",
+      "category": "PublicTransport",
+      "subtype": "RailwayStation",
+      "regionId": "REG003",
+      "latitude": 13.13765,
+      "longitude": 80.27461
+    },
+    {
+      "id": "PT009",
+      "name": "Fern Railway Station (Demo)",
+      "category": "PublicTransport",
+      "subtype": "RailwayStation",
+      "regionId": "REG003",
+      "latitude": 13.08198,
+      "longitude": 80.26184
+    },
+    {
+      "id": "PT010",
+      "name": "Jasmine Bus Stop (Demo)",
+      "category": "PublicTransport",
+      "subtype": "BusStop",
+      "regionId": "REG003",
+      "latitude": 13.09207,
+      "longitude": 80.25525
+    },
+    {
+      "id": "PT011",
+      "name": "Coral Railway Station (Demo)",
+      "category": "PublicTransport",
+      "subtype": "RailwayStation",
+      "regionId": "REG004",
+      "latitude": 13.12879,
+      "longitude": 80.18142
+    },
+    {
+      "id": "PT012",
+      "name": "Summit Bus Stop (Demo)",
+      "category": "PublicTransport",
+      "subtype": "BusStop",
+      "regionId": "REG004",
+      "latitude": 13.09271,
+      "longitude": 80.14915
+    },
+    {
+      "id": "PT013",
+      "name": "Cascade Bus Stop (Demo)",
+      "category": "PublicTransport",
+      "subtype": "BusStop",
+      "regionId": "REG005",
+      "latitude": 13.13663,
+      "longitude": 80.04727
+    },
+    {
+      "id": "PT014",
+      "name": "Mango Bus Stop (Demo)",
+      "category": "PublicTransport",
+      "subtype": "BusStop",
+      "regionId": "REG006",
+      "latitude": 12.95,
+      "longitude": 80.18
+    },
+    {
+      "id": "PT015",
+      "name": "Pearl Bus Stop (Demo)",
+      "category": "PublicTransport",
+      "subtype": "BusStop",
+      "regionId": "REG007",
+      "latitude": 13.00641,
+      "longitude": 80.09178
+    }
+  ]
+}
