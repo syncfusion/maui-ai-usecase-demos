@@ -42,7 +42,7 @@ namespace TravelPlanner
             });
         }
 
-        private static bool IsKeyboardVisible(View root)
+        private static bool IsKeyboardVisible(Android.Views.View root)
         {
             // API 30+: dedicated IME inset avoids false positives from system bars.
             if (Build.VERSION.SdkInt >= BuildVersionCodes.R)

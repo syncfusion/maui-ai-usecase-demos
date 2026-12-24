@@ -51,8 +51,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <MauiImage Remove="Resources\Images\travel_planner.gif" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.8" />
+    <PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
 
     <!-- Syncfusion packages (keep versions consistent) -->
     <PackageReference Include="Syncfusion.Maui.Core" Version="*" /> 
@@ -62,6 +67,8 @@
     <PackageReference Include="Syncfusion.Maui.Inputs" Version="*" />
     <PackageReference Include="Syncfusion.Maui.Calendar" Version="*" />
     <PackageReference Include="Syncfusion.Maui.Maps" Version="*" />
+    <PackageReference Include="Syncfusion.Maui.Expander" Version="*" />
+    <PackageReference Include="Syncfusion.Maui.TabView" Version="*" />
 
   </ItemGroup>
 

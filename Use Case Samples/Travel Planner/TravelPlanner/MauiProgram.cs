@@ -14,7 +14,7 @@ public static class MauiProgram
 {
 	public static MauiApp CreateMauiApp()
 	{
-		var builder = MauiApp.CreateBuilder();
+        var builder = MauiApp.CreateBuilder();
 		builder
 			.UseMauiApp<App>()
             .ConfigureSyncfusionToolkit()
@@ -29,6 +29,8 @@ public static class MauiProgram
 				fonts.AddFont("MauiMaterialAssets.ttf", "MaterialAssets");
 				fonts.AddFont("Roboto-Bold.ttf", "RobotoBold");
 				fonts.AddFont("Roboto-Light.ttf", "RobotoLight");
+				fonts.AddFont("Epilogue-Variable.ttf", "Epilogue");
+				fonts.AddFont("PlusJakartaSans-Variable.ttf", "PlusJakartaSans");
 			});
 
 		builder.Services.AddSingleton<OpenAIServices>();
