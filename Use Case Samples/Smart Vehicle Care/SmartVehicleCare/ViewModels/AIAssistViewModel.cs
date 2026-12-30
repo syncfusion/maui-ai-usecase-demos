@@ -422,29 +422,24 @@ User Query: {requestText}
         {
             _requestCts?.Cancel();
             _requestCts = new CancellationTokenSource();
+
+            // SfAIAssistView adds the prompt only after this command returns, so yield before a response can be added.
+            await Task.Yield();
             var aiText = await _ai.GetResultsFromAI(vehicleInfo, systemMsg, cancellationToken: _requestCts.Token);
 
             if (string.IsNullOrEmpty(aiText))
                 aiText = $"I'm having trouble reaching the AI right now ({_ai.LastError ?? "no response"}). Please try again shortly.";
 
-            var requestItem = args.RequestItem ?? new AssistItem
-            {
-                Text = requestText,
-                IsRequested = true,
-                DateTime = AppClock.Now
-            };
-
             AssistItems.Add(new AssistItem
             {
                 Text        = aiText,
                 IsRequested = false,
-                RequestItem = requestItem,
-                DateTime    = AppClock.Now,
+                // The chat sorts by DateTime and stamps prompts with the real clock, so AppClock's fixed time would misplace the response.
+                DateTime    = DateTime.Now,
             });
 
             OnPropertyChanged(nameof(HasChatItems));
             RefreshConversationHistory();
-            args.Handled = true;
         }
         finally
         {
