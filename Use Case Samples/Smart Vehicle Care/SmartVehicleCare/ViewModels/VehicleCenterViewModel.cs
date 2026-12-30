@@ -1263,7 +1263,6 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
         var spendChange = previousTotal > 0 ? ((recentTotal - previousTotal) / previousTotal) * 100 : 0;
 
         var deltaText = previousTotal > 0 ? $"{(spendChange >= 0 ? "up" : "down")} ₹{Math.Abs(recentTotal - previousTotal):N0}" : "stable";
-        var fuelSaving = Math.Round(recentFuelSpend * 0.10);
         var spendContext = previousTotal > 0
             ? $"Your {vehicle.Make} {vehicle.Model} spent ₹{recentTotal:N0} in the last 90 days ({deltaText} from ₹{previousTotal:N0} the prior period) — fuel ₹{recentFuelSpend:N0}, maintenance ₹{recentServiceSpend:N0}."
             : $"Your {vehicle.Make} {vehicle.Model} spent ₹{recentTotal:N0} in the last 90 days — fuel ₹{recentFuelSpend:N0}, maintenance ₹{recentServiceSpend:N0}.";
@@ -1271,7 +1270,7 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
         var fuelTrendDirection = monthlyFuelChange > 10 ? "higher" : monthlyFuelChange < -10 ? "lower" : "stable";
         var avgFuelCostPerFill = fuels.Count > 0 ? recentFuelSpend / fuels.Count : 0;
         var recommendation = recentFuelSpend >= recentServiceSpend
-            ? $"To improve fuel consumption, keep tyre pressure correct, avoid unnecessary short trips during peak traffic, and service the air filter/engine on schedule to save roughly ₹{fuelSaving:N0} over the next 90 days."
+            ? "To improve fuel consumption, keep tyre pressure correct, avoid unnecessary short trips during peak traffic, and service the air filter/engine on schedule."
             : $"Keep tyre pressure in check and avoid stop-start driving patterns to maintain fuel efficiency and protect your maintenance budget over the next 90 days.";
 
         var trendText = fuelTrendDirection == "higher"
@@ -1291,16 +1290,16 @@ public class VehicleCenterViewModel : INotifyPropertyChanged
         var avgFuelCost = fuels.Any() ? fuels.Average(f => f.CostPerLitre) : 0;
         var prompt = $"""
 Vehicle: {vehicle.Make} {vehicle.Model} {vehicle.Year}, odometer {odometer} km
-  Last 90-day fuel spend: ₹{recentFuelSpend:N0}; previous 90-day fuel spend: ₹{previousFuelSpend:N0}; fuel trend: {fuelTrendDirection}
+  Last 90-day fuel spend: ₹{recentFuelSpend:N0}; previous 90-day fuel spend: ₹{previousFuelSpend:N0}; fuel trend: {(hasFuelComparison ? fuelTrendDirection : "not available, fewer than two months of fuel records")}
   Monthly fuel spend (compare one month with one month only): {(monthlyFuelSpend.Any() ? string.Join(", ", monthlyFuelSpend.Select(m => $"{m.Date:MMM yyyy}=₹{m.Amount:N0}")) : "none")}
 Last 90-day maintenance spend: ₹{recentServiceSpend:N0}; previous 90-day maintenance spend: ₹{previousServiceSpend:N0}
 Total spends: ₹{recentTotal:N0} in last 90 days vs ₹{previousTotal:N0} in previous 90 days
 Average fuel cost per litre: ₹{avgFuelCost:N2}; average fuel spend per fill-up: ₹{avgFuelCostPerFill:N0}; last service: {lastServiceDate}; last refuel: {lastFuelDate}
 
-Return exactly these three lines and nothing else. Use the monthly fuel values for TREND and DETAIL; never compare one month with a multi-month total:
+Return exactly these three lines and nothing else. Use the monthly fuel values for TREND and DETAIL; never compare one month with a multi-month total. If the fuel trend is not available, say so in TREND and DETAIL and still give an ACTION:
 TREND: one short headline, such as "Fuel spending is rising"
 DETAIL: one sentence using the actual rupee amounts and percentage above
-ACTION: one specific, practical fuel-saving action for this vehicle
+ACTION: one specific, practical fuel-saving action for this vehicle, without stating or estimating any saving amount or percentage
 Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use markdown, bullets, greetings, or extra explanation.
 """;
 
@@ -1316,9 +1315,7 @@ Keep each line under 140 characters. Use the Indian Rupee symbol ₹. Do not use
         if (refreshVersion != _spendingOptimizationRefreshVersion)
             return;
 
-        if (!hasFuelComparison)
-            SetSpendingInsight(trendText, trendDetail, recommendation);
-        else if (!TryApplyStructuredInsight(aiResponse, trendText, trendDetail))
+        if (!TryApplyStructuredInsight(aiResponse, trendText, trendDetail))
             SetSpendingInsight(trendText, trendDetail, recommendation);
     }
 

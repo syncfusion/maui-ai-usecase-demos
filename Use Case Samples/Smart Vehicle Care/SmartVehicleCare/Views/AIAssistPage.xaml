@@ -49,9 +49,7 @@
                     Suggestions="{Binding Suggestions}"
                     ShowHeader="True"
                     ShowToolbar="False"
-                                           
-                                           EnableVoiceInput="False"
-                                          
+                    EnableVoiceInput="False"                     
                     ShowActionButtons="False"
                     Background="{AppThemeBinding Light={StaticResource AppBackground}, Dark={StaticResource AppBackgroundDark}}"
                     EnableConversationHistory="False">
