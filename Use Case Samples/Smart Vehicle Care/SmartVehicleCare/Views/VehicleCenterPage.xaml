@@ -1592,13 +1592,19 @@
                                             <!-- SfScheduler with month view by default -->
                                             <scheduler:SfScheduler x:Name="ScheduleCalendar"
                                                 View="{Binding CurrentSchedulerView}"
+                                                DisplayDate="{Binding CurrentMonthDisplayDate}"
+                                                SelectedDate="{Binding CalendarSelectedDate, Mode=OneWay}"
                                                 AppointmentsSource="{Binding ServiceAppointments}"
                                                 HeightRequest="{Binding Source={x:Reference RootGrid}, Path=Width, Converter={StaticResource WidthToDoubleConverter}, ConverterParameter='460,320'}"
                                                 BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1C1917}"
                                                 CellBorderBrush="{AppThemeBinding Light=#E5E0D8, Dark=#3D2E24}"
+                                                TodayHighlightBrush="Transparent"
                                                 ViewChanged="OnScheduleViewChanged"
                                                 ShowTodayButton="False"
                                                 ShowNavigationArrows="False">
+                                                <scheduler:SfScheduler.TodayTextStyle>
+                                                    <scheduler:SchedulerTextStyle TextColor="{AppThemeBinding Light=#1E293B, Dark=#EDF6FF}"/>
+                                                </scheduler:SfScheduler.TodayTextStyle>
                                                 <scheduler:SfScheduler.Triggers>
                                                     <DataTrigger TargetType="scheduler:SfScheduler"
                                                                  Binding="{Binding CurrentSchedulerView}"
@@ -1654,7 +1660,8 @@
                                                         <scheduler:SchedulerMonthView.CellStyle>
                                                             <scheduler:SchedulerMonthCellStyle Background="{AppThemeBinding Light=#FAF9F5, Dark=#1C1917}"
                                                                                               LeadingMonthBackground="{AppThemeBinding Light=#FAF9F5, Dark=#1C1917}"
-                                                                                              TrailingMonthBackground="{AppThemeBinding Light=#FAF9F5, Dark=#1C1917}">
+                                                                                              TrailingMonthBackground="{AppThemeBinding Light=#FAF9F5, Dark=#1C1917}"
+                                                                                              TodayBackground="{AppThemeBinding Light=#FAF9F5, Dark=#1C1917}">
                                                                 <scheduler:SchedulerMonthCellStyle.TextStyle>
                                                                     <scheduler:SchedulerTextStyle TextColor="{AppThemeBinding Light=#1E293B, Dark=#EDF6FF}"
                                                                                                  FontSize="12"/>

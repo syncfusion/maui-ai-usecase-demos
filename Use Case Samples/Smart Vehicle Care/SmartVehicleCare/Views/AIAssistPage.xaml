@@ -336,9 +336,6 @@
                                             </Border.Shadow>
                                             <Grid ColumnDefinitions="*,Auto">
                                                 <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
-                                                    <Label Text="&#xE65F;" FontFamily="MaterialIcons" Margin="0,3,0,0" FontSize="12"
-                                                           TextColor="{AppThemeBinding Light=#0EA5E9, Dark=#5EE7FF}"
-                                                           VerticalOptions="Center"/>
                                                     <Label Text="{Binding Text}"
                                                            FontSize="12"
                                                            LineBreakMode="TailTruncation"

@@ -11,9 +11,9 @@ public partial class MainPage : ContentPage
         SizeChanged += OnSizeChanged;
 
         // Wire quick-action alert events (view owns the dialogs, MVVM-compliant)
-        viewModel.OnShowOilChangeAlert += message => _ = DisplayAlert("Oil Change", message, "OK");
-        viewModel.OnShowLastFuelAlert += message => _ = DisplayAlert("Last Fuel Log", message, "OK");
-        viewModel.OnShowAddActionAlert += message => _ = DisplayAlert("Add Action", message, "OK");
+        viewModel.OnShowOilChangeAlert += message => _ = DisplayAlertAsync("Oil Change", message, "OK");
+        viewModel.OnShowLastFuelAlert += message => _ = DisplayAlertAsync("Last Fuel Log", message, "OK");
+        viewModel.OnShowAddActionAlert += message => _ = DisplayAlertAsync("Add Action", message, "OK");
         viewModel.OnSignOutRequested += OnSignOut;
     }
 
